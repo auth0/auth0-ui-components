@@ -324,8 +324,8 @@ importers:
   examples/react-spa-shadcn:
     dependencies:
       '@auth0/auth0-react':
-        specifier: ^2.15.1
-        version: 2.15.1(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
+        specifier: ^2.30.0
+        version: 2.30.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       '@auth0/universal-components-core':
         specifier: workspace:*
         version: link:../../packages/core
