@@ -417,10 +417,15 @@ describe('MfaWizard', () => {
   });
 
   describe('when it cannot continue', () => {
-    it('ends the step-up with the failure, so the page tells the user', async () => {
+    it('tells the user why, and ends the step-up with the failure once they close it', async () => {
+      const user = userEvent.setup();
       renderWizard();
 
-      await waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
+      expect(await screen.findByText('mfa.no_authenticators')).toBeInTheDocument();
+      expect(onCancel).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'mfa.cancel' }));
+
+      expect(onCancel).toHaveBeenCalledTimes(1);
       expect(onCancel).toHaveBeenCalledWith(expect.objectContaining({ code: 'no_authenticators' }));
     });
 

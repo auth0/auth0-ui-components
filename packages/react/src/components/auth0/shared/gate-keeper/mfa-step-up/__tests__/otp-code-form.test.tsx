@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
@@ -110,13 +110,32 @@ describe('OtpCodeForm', () => {
 
     it('calls onResend when resend link is clicked', async () => {
       const user = userEvent.setup();
-      const mockOnResend = vi.fn().mockResolvedValue(undefined);
+      const mockOnResend = vi.fn().mockResolvedValue(true);
 
       renderWithProviders(<OtpCodeForm {...defaultProps} onResend={mockOnResend} />);
 
       await user.click(await screen.findByText('mfa.challenge.resend'));
 
       expect(mockOnResend).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['clears the typed code when a new code was sent', true, ''],
+      ['keeps the typed code when nothing was sent', false, 'ABC123'],
+    ])('%s', async (_name, wasSent, expected) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <OtpCodeForm
+          {...defaultProps}
+          isRecoveryCode
+          onResend={vi.fn().mockResolvedValue(wasSent)}
+        />,
+      );
+      await user.type(await screen.findByRole('textbox'), 'ABC123');
+
+      await user.click(screen.getByText('mfa.challenge.resend'));
+
+      await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(expected));
     });
   });
 });

@@ -21,9 +21,9 @@ const PHASE_ICONS: Record<
   Exclude<MfaPushPhase, 'waiting'>,
   { icon: ComponentType<{ className?: string }>; className: string }
 > = {
-  approved: { icon: CircleCheck, className: 'bg-success/15 text-success' },
-  denied: { icon: CircleAlert, className: 'bg-destructive/15 text-destructive' },
-  expired: { icon: TriangleAlert, className: 'bg-warning/15 text-warning' },
+  approved: { icon: CircleCheck, className: 'bg-success/15 text-success-foreground' },
+  denied: { icon: CircleAlert, className: 'bg-destructive/15 text-destructive-foreground' },
+  expired: { icon: TriangleAlert, className: 'bg-warning/15 text-warning-foreground' },
 };
 
 /**
@@ -58,6 +58,7 @@ function PhaseIcon({
  * @param props.title - What the dialog is about.
  * @param props.description - Why, in a sentence.
  * @param props.children - What the user can do.
+ * @param props.role - Makes screen readers announce the message when it appears: `alert` for a failure, `status` otherwise.
  * @returns A centered message.
  * @internal
  */
@@ -65,15 +66,17 @@ function PushMessage({
   title,
   description,
   children,
+  role,
   classes,
 }: {
   title: string;
   description: string;
   children?: ReactNode;
+  role?: 'alert' | 'status';
   classes?: MfaStepUpClasses;
 }) {
   return (
-    <div className="space-y-6 text-center">
+    <div className="space-y-6 text-center" role={role}>
       <MfaDialogHeader classes={classes} className="items-center text-center">
         {children}
         <MfaDialogTitle classes={classes}>{title}</MfaDialogTitle>
@@ -118,6 +121,7 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
     return (
       <PushMessage
         classes={classes}
+        role="status"
         title={t('mfa.challenge.push_approved_title')}
         description={t('mfa.challenge.push_approved_description')}
       >
@@ -131,6 +135,7 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
       <div className="space-y-6">
         <PushMessage
           classes={classes}
+          role="alert"
           title={t('mfa.challenge.push_denied_title')}
           description={
             device
@@ -155,6 +160,7 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
       <div className="space-y-6">
         <PushMessage
           classes={classes}
+          role="alert"
           title={t('mfa.challenge.push_expired_title')}
           description={t('mfa.challenge.push_expired_description')}
         >

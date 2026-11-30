@@ -20,7 +20,7 @@ interface OtpCodeFormProps {
   cancelLabel?: string;
   isLoading: boolean;
   isRecoveryCode?: boolean;
-  onResend?: () => Promise<void>;
+  onResend?: () => Promise<boolean>;
   footer?: ReactNode;
   classes?: MfaStepUpClasses;
 }
@@ -68,8 +68,8 @@ export function OtpCodeForm({
 
   const handleResend = async () => {
     setIsResending(true);
-    await onResend?.();
-    form.reset();
+    const wasSent = await onResend?.();
+    if (wasSent) form.reset();
     setIsResending(false);
   };
 

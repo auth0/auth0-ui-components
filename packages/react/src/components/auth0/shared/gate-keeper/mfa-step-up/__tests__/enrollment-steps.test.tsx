@@ -160,6 +160,12 @@ describe('enrollment steps', () => {
       expect(screen.getByDisplayValue('SECRET123')).toBeInTheDocument();
     });
 
+    it('names the secret field for screen readers', async () => {
+      renderInDialog(<QrStep snapshot={otpSnapshot} machine={createMockStepUpMachine()} />);
+
+      expect(await screen.findByLabelText('mfa.enroll.secret_label')).toHaveValue('SECRET123');
+    });
+
     it('shows the push description and no secret, for push', async () => {
       renderInDialog(
         <QrStep
@@ -212,6 +218,12 @@ describe('enrollment steps', () => {
       expect(await screen.findByDisplayValue('code-one')).toBeInTheDocument();
       expect(screen.getByDisplayValue('code-two')).toBeInTheDocument();
       expect(screen.getByDisplayValue('code-three')).toBeInTheDocument();
+    });
+
+    it('names each recovery code field for screen readers', async () => {
+      renderInDialog(<RecoveryStep snapshot={snapshot} machine={createMockStepUpMachine()} />);
+
+      expect(await screen.findAllByLabelText('mfa.enroll.backup_code_label')).toHaveLength(3);
     });
 
     it.each([
