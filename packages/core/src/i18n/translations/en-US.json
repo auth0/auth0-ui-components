@@ -127,6 +127,8 @@
         "scan_helper": "Complete the setup by scanning this code with your Authenticator App. If you can't scan the code, manually enter the code below.",
         "push_scan_description": "Scan this QR code with the Guardian app",
         "qr_alt": "Enrollment QR code",
+        "secret_label": "Setup key",
+        "backup_code_label": "Backup code",
         "invalid_email": "Please enter a valid email address.",
         "invalid_phone_number": "Please enter a valid phone number.",
         "backup_code_title": "Create backup code",

@@ -86,6 +86,12 @@ export function VerifyForm({ snapshot, machine, classes }: MfaStepScreenProps) {
   }
 
   const isRecoveryCode = facts.factor === FACTOR_TYPE_RECOVERY_CODE;
+  const resend = async () => {
+    const { resendAvailableAt } = snapshot;
+    await machine.resend();
+    return machine.getSnapshot().resendAvailableAt !== resendAvailableAt;
+  };
+
   const sentTo = isEnrolling ? snapshot.contact : selected?.authenticator?.name;
   const { title, description } = TEXTS[getTextsVariant(facts.factor, isGuardianCode, sentTo)];
 
@@ -113,7 +119,7 @@ export function VerifyForm({ snapshot, machine, classes }: MfaStepScreenProps) {
         cancelLabel={isEnrolling ? t('mfa.back') : undefined}
         isLoading={snapshot.request.isLoading}
         isRecoveryCode={isRecoveryCode}
-        onResend={snapshot.canResend && !isGuardianCode ? machine.resend : undefined}
+        onResend={snapshot.canResend && !isGuardianCode ? resend : undefined}
         footer={footer}
       />
     </>

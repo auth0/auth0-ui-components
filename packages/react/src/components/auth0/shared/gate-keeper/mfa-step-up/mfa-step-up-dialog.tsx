@@ -4,6 +4,7 @@ import { mfaStepUpStore, type MfaStepUpError } from '@auth0/universal-components
 import { MfaWizard } from './mfa-wizard';
 
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { useSyncExternalStore } from '@/lib/utils/use-sync-external-store-compat';
 import type { MfaStepUpSettings } from '@/types/mfa-step-up-types';
 
@@ -32,7 +33,12 @@ export function MfaStepUpDialog({ settings }: { settings?: MfaStepUpSettings }) 
 
   return (
     <Dialog open onOpenChange={(open) => !open && request.cancel()}>
-      <DialogContent className={settings?.classes?.['MfaStepUp-dialogContent']}>
+      <DialogContent
+        className={cn(
+          'max-h-[calc(100dvh-2rem)] overflow-y-auto',
+          settings?.classes?.['MfaStepUp-dialogContent'],
+        )}
+      >
         <MfaWizard
           error={request.error}
           onComplete={request.complete}

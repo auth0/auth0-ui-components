@@ -157,10 +157,7 @@ function MfaWizardContent({ error, onComplete, onCancel, flow, screens, classes 
   const failure = snapshot?.failure;
   useEffect(() => {
     if (status === 'done') callbacks.current.onComplete();
-    const isCancelled = status === 'cancelled' && reason !== 'disposed';
-    if (isCancelled || status === 'blocked') {
-      callbacks.current.onCancel(failure);
-    }
+    if (status === 'cancelled' && reason !== 'disposed') callbacks.current.onCancel(failure);
   }, [status, reason, failure]);
 
   if (!machine || !snapshot || snapshot.status === 'loading') {

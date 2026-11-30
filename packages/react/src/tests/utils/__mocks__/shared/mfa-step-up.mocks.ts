@@ -50,7 +50,7 @@ export const createMockSnapshot = (
 
 export const createMockStepUpMachine = (): MfaStepUpMachine => ({
   start: vi.fn().mockResolvedValue(undefined),
-  getSnapshot: vi.fn(),
+  getSnapshot: vi.fn(() => createMockSnapshot()),
   subscribe: vi.fn(),
   next: vi.fn().mockResolvedValue(undefined),
   back: vi.fn(),
