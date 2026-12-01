@@ -60,7 +60,7 @@ The suite needs a correctly configured Auth0 tenant before any env var below exi
 
    `update:authentication_methods` and the `actions`, `triggers`, `guardian_factors` and `tenant_settings` grants are for step-up MFA: setup provisions the tenant side and the spec gives its throwaway user a TOTP secret the test knows (see [Step-up MFA setup](#step-up-mfa-setup)). `update:triggers` lets CI change what runs on every login, so only grant it on a test tenant.
 
-   `read:clients` / `update:clients` are used for one thing: `setup-org.ts` raises the SPA client's refresh-token rotation **leeway** to 300s so overlapping exchanges don't fail with "invalid refresh token". Setup warns and continues if these grants are missing.
+   `read:clients` is **required**: `setup-org.ts` reads the SPA client's My Organization settings to build the org template, and setup fails if the grant is missing. `update:clients` is optional: it lets setup raise the SPA client's refresh-token rotation **leeway** to 300s so overlapping exchanges don't fail with "invalid refresh token". Setup warns and continues if `update:clients` is missing.
 
    **Specs never write org details through the Management API:** only the component under test may modify org details (via the My Organization API), or an assertion could pass while the component is broken. Kept separate from the SPA client so CI credentials rotate independently.
 
