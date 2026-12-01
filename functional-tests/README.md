@@ -14,8 +14,7 @@ functional-tests/
 ├── lib/            # Shared utilities (management-api, i18n, run-state, toast, poll)
 ├── scripts/        # setup-org.ts, teardown-org.ts, cleanup-stale-resources.ts, run-tests.sh
 ├── apps/           # App adapters (baseURL, webServer config, route map per example app)
-├── tenant/         # Tenant-side code to deploy by hand (step-up Action)
-└── plan/           # Local design notes (not shipped)
+└── tenant/         # Tenant-side code that setup-org.ts deploys (step-up Action)
 ```
 
 The suite runs against `examples/react-spa-npm`, a Vite React SPA that consumes the built packages. Tests run as an **end user** (real browser login, My Organization API). Setup and verification run as a **machine** (M2M credentials, Management API, no browser). Each run creates a throwaway org via `scripts/setup-org.ts`, runs all tests, then always deletes it via `scripts/teardown-org.ts`, pass or fail.
