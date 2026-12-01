@@ -3,14 +3,14 @@ import type { MfaPushPhase } from '@auth0/universal-components-core';
 import { Bell, CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
 
-import { ActionRow } from './elements/action-row';
+import { ActionRow } from './shared/action-row';
 import {
   MfaButton,
   MfaDialogDescription,
   MfaDialogHeader,
   MfaDialogTitle,
   MfaLink,
-} from './elements/dialog-elements';
+} from './shared/dialog-elements';
 
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslator } from '@/hooks/shared/use-translator';

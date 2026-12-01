@@ -2,14 +2,14 @@
 import type { MfaStepUpMachine, MfaStepUpSnapshot } from '@auth0/universal-components-core';
 import { useState } from 'react';
 
-import { ActionRow } from './elements/action-row';
+import { ActionRow } from './shared/action-row';
 import {
   AuthenticatorCard,
   METHOD_GROUPS,
   OTHER_GROUP,
   getMethodGroup,
-} from './elements/authenticator-card';
-import { MfaButton } from './elements/dialog-elements';
+} from './shared/authenticator-card';
+import { MfaButton } from './shared/dialog-elements';
 
 import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card';
 import { List, ListItem } from '@/components/ui/list';

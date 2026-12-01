@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { ActionRow } from './elements/action-row';
-import { MfaButton, MfaLink } from './elements/dialog-elements';
+import { ActionRow } from './shared/action-row';
+import { MfaButton, MfaLink } from './shared/dialog-elements';
 
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { OTPField } from '@/components/ui/otp-field';
