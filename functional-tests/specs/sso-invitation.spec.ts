@@ -47,23 +47,10 @@ for (const strategy of strategies) {
       // Providers only show up in the invite modal when created through the wizard.
       const ssoProviderCreate = new SsoProviderCreatePage(page);
       await ssoProviderCreate.goto(reactSpaNpmApp.routes.ssoProviderCreate);
-      if (strategy === 'oidc') {
-        await ssoProviderCreate.createOidcProvider({
-          name: connectionName,
-          displayName: connectionName,
-          discoveryUrl: `https://${env.FT_OKTA_DOMAIN}/.well-known/openid-configuration`,
-          clientId: env.FT_OKTA_CLIENT_ID,
-          clientSecret: env.FT_OKTA_CLIENT_SECRET,
-        });
-      } else {
-        await ssoProviderCreate.createOktaProvider({
-          name: connectionName,
-          displayName: connectionName,
-          domain: env.FT_OKTA_DOMAIN,
-          clientId: env.FT_OKTA_CLIENT_ID,
-          clientSecret: env.FT_OKTA_CLIENT_SECRET,
-        });
-      }
+      await ssoProviderCreate.createOktaBackedProvider(strategy, {
+        name: connectionName,
+        displayName: connectionName,
+      });
       connectionId = await findSsoConnectionIdByProviderName(connectionName);
 
       const enabledSwitch = new SsoProviderTablePage(page).enabledSwitch(connectionName);

@@ -12,6 +12,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 2 : 0,
+  // On CI, end a broken or slow run (the whole run, not one test) after 25 min or 5 tests that
+  // failed every retry, so it fails with a report instead of being killed by the job timeout.
+  ...(process.env.CI ? { globalTimeout: 25 * 60_000, maxFailures: 5 } : {}),
   reporter: [['list'], ['html', { open: 'never' }]],
   // CI runners are slower and shared, so tests get double the local time.
   timeout: process.env.CI ? 120_000 : 60_000,
