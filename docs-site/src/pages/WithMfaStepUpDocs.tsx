@@ -72,7 +72,7 @@ export default function WithMfaStepUpDocs() {
                   name: 'classes',
                   type: 'MfaStepUpClasses',
                   description:
-                    'Class overrides for the parts of the dialog, such as MfaStepUp-title, MfaStepUp-primaryButton and MfaStepUp-dialogContent.',
+                    'Class names added to the parts of the dialog. All 19 keys are listed below.',
                 },
               ].map(({ name, type, description }) => (
                 <tr key={name}>
@@ -87,6 +87,73 @@ export default function WithMfaStepUpDocs() {
               ))}
             </tbody>
           </table>
+        </div>
+
+        <div className="mt-6 space-y-3">
+          <h3 className="text-lg font-medium text-gray-900">classes</h3>
+          <p className="text-gray-600">
+            Each key adds your class names to one part of the dialog. They are added to the
+            defaults, not instead of them.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full border border-gray-200 rounded-lg">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/3">
+                    Key
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Styles
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {[
+                  ['MfaStepUp-dialogContent', 'The dialog box itself.'],
+                  [
+                    'MfaStepUp-header',
+                    'The header of each screen, holding its title and description.',
+                  ],
+                  ['MfaStepUp-title', 'The title of each screen.'],
+                  ['MfaStepUp-description', 'The description under the title.'],
+                  ['MfaStepUp-actions', 'The row of buttons at the bottom of a screen.'],
+                  [
+                    'MfaStepUp-primaryButton',
+                    'The main button of a screen, such as Continue or Verify.',
+                  ],
+                  ['MfaStepUp-secondaryButton', 'The other buttons, such as Back and Cancel.'],
+                  ['MfaStepUp-link', 'Actions that look like links, such as Resend.'],
+                  [
+                    'MfaStepUp-field',
+                    'Inputs: the code, the phone number or email, and the copyable fields.',
+                  ],
+                  [
+                    'MfaStepUp-methodGroup',
+                    'A group of methods in the list, such as all authenticator apps.',
+                  ],
+                  ['MfaStepUp-methodGroupTitle', 'The heading of a group of methods.'],
+                  ['MfaStepUp-card', 'The card of one method the user can pick.'],
+                  ['MfaStepUp-qrCode', 'The box around the QR code.'],
+                  ['MfaStepUp-storeCard', 'The app store cards on the Guardian install screen.'],
+                  ['MfaStepUp-recoveryCode', 'Each recovery code field.'],
+                  [
+                    'MfaStepUp-statusIcon',
+                    'The round icon on the push approved, denied and expired screens.',
+                  ],
+                  ['MfaStepUp-pushStatus', 'The "waiting for approval" line on the push screen.'],
+                  ['MfaStepUp-message', 'The message when the step-up cannot continue.'],
+                  ['MfaStepUp-loading', 'The loading state while the flow starts.'],
+                ].map(([key, styles]) => (
+                  <tr key={key}>
+                    <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                      <code className="text-xs">{key}</code>
+                    </td>
+                    <td className="px-4 py-2 text-sm text-gray-500">{styles}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="my-4 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 space-y-2">
