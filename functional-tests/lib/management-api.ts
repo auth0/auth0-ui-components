@@ -248,6 +248,15 @@ export function getOrganizationByName(name: string): Promise<Organization> {
   return mgmt<Organization>('GET', `organizations/name/${name}`);
 }
 
+export async function findOrganizationByName(name: string): Promise<Organization | undefined> {
+  try {
+    return await getOrganizationByName(name);
+  } catch (error) {
+    if (error instanceof ManagementApiError && error.status === 404) return undefined;
+    throw error;
+  }
+}
+
 export function deleteOrganization(organizationId: string): Promise<void> {
   return mgmt<void>('DELETE', `organizations/${organizationId}`);
 }

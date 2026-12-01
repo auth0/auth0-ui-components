@@ -85,6 +85,16 @@ The test computes the code itself from the secret (`lib/totp.ts`), the same way 
 
 ---
 
+## Organization specs (create and delete)
+
+The create and delete tests in `specs/organization-management.spec.ts` drive the example's `/organizations` page (table and switcher), `/organizations/create`, and the delete section on `/organization-management`. Nothing is set up by hand: the template setup above covers them. What shapes them:
+
+- **Delete acts on the session's org.** Each delete test seeds a throwaway org B (`fixtures/organization.fixture.ts`, set up like the run org, template included), switches the session to it, deletes it, then signs back in to the run org. These tests use `freshSession` from `fixtures/auth.fixture.ts`: an empty context per test whose session is never written back. The other tests in that file run on the run org, so they must never click Delete.
+- **Every switch shows an "Authorize App" prompt.** With a localhost callback, Auth0 asks the user to confirm the app on each sign-in that reuses the session (its check against app impersonation). `completeOrganizationSignIn` in the same file accepts it.
+- **The My Account org list and create each allow one call per user per minute** on the FT tenant. `OrganizationTablePage.waitForOrganizations` waits out the window and reloads the list once, and the create test waits a minute before a CI retry. Keep the example's switcher on the table's page size, so both share one list request.
+
+---
+
 ## Okta console setup (SSO invitation spec)
 
 One Okta app serves both strategies: the `oidc` test points Auth0's `Custom OIDC` connection at the org's discovery URL (`https://<okta host>/.well-known/openid-configuration`), and the `okta` test points Auth0's `Okta` connection at the org host. Both use the same client ID and secret. Nothing is set up by hand in Auth0; the test creates and deletes its connection through the SSO wizard. The Okta org is shared, so scope every change to this one app and user, and don't edit built-in or shared policies.

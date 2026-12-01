@@ -1,9 +1,24 @@
 import { OrganizationDetailsEdit } from '@auth0/universal-components-react';
+import { useMemo } from 'react';
+
+import { useOrganizationSignIn } from '../hooks/use-organization-sign-in';
 
 const OrganizationManagementPage = () => {
+  const { signInToOrganization } = useOrganizationSignIn();
+
+  // The session's organization is gone, so sign back in to the default one.
+  const deleteAction = useMemo(
+    () => ({
+      onAfter: () => {
+        void signInToOrganization(undefined, '/organization-management');
+      },
+    }),
+    [signInToOrganization],
+  );
+
   return (
     <div className="p-6 pt-8 space-y-6">
-      <OrganizationDetailsEdit />
+      <OrganizationDetailsEdit deleteAction={deleteAction} />
     </div>
   );
 };
