@@ -267,6 +267,19 @@ describe('scrollToStart', () => {
     expect(root().scrollTop).toBe(300);
   });
 
+  it('resets the page when body is the only overflow ancestor', () => {
+    document.body.style.overflowX = 'hidden';
+    document.body.innerHTML = '<h2 id="title"></h2>';
+    Object.defineProperty(document.body, 'scrollHeight', { value: 500, configurable: true });
+    Object.defineProperty(document.body, 'clientHeight', { value: 100, configurable: true });
+    root().scrollTop = 300;
+
+    scrollToStart(document.getElementById('title'));
+
+    expect(root().scrollTop).toBe(0);
+    document.body.style.overflowX = '';
+  });
+
   it('resets the page when no ancestor scrolls', () => {
     document.body.innerHTML = '<div><h2 id="title"></h2></div>';
     root().scrollTop = 300;
