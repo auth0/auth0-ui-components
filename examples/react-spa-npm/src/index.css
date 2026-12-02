@@ -27,6 +27,7 @@
 }
 
 :root {
+  --auth0-scroll-offset: 4.5rem;
   --radius: 0.625rem;
   --color-background: oklch(1 0 0);
   --color-foreground: oklch(0.145 0 0);
