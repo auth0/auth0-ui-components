@@ -121,7 +121,7 @@ test.describe('Step-up MFA on invite', () => {
 
     // The toast only marks the mutation as settled; its text is the SDK's, so it isn't asserted.
     await toasts.expectAnyError();
-    // The API call never left the browser (no token was issued), so there is nothing to wait for.
+    // The error toast proves the invite was rejected. The list check is just a backup, since it can lag.
     const invitations = await listOrgInvitations(org.orgId);
     expect(invitations.some((invitation) => invitation.invitee.email === email)).toBe(false);
   });
