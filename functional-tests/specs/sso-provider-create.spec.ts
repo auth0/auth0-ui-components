@@ -60,7 +60,9 @@ for (const { strategy, select, firstConfigureField, fillConfigure } of guidedStr
       );
     });
 
-    test('creates the provider mid-flow and lands on its edit page', async ({ page }) => {
+    test('creates the provider at the create step of guided setup, and lands on its edit page after Done', async ({
+      page,
+    }) => {
       test.setTimeout(180_000);
       const stamp = Date.now();
       const name = `e2e-guided-${strategy}-${stamp}`;
@@ -166,7 +168,9 @@ for (const testCase of samlFamilyCases) {
       if (connectionId) await deleteSsoProvider(connectionId).catch(() => undefined);
     });
 
-    test('creates the provider from an uploaded file and stores it', async ({ page }) => {
+    test("creates the provider from an uploaded cert or metadata file and stores the endpoint and the cert's thumbprint", async ({
+      page,
+    }) => {
       connectionId = await createThroughWizard(page, testCase);
 
       const connection = await getConnection(connectionId);

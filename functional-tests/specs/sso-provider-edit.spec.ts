@@ -363,7 +363,7 @@ test.describe('Limited access provider', () => {
     });
   }
 
-  test('enables and disables the provider from the table', async ({ page }) => {
+  test('enables and disables a limited access provider from the table', async ({ page }) => {
     const provider = await seedLimitedProvider(page, 'limtoggle');
     await openLimitedEditPage(page, provider);
 
@@ -386,7 +386,9 @@ test.describe('Limited access provider', () => {
     }
   });
 
-  test('removes the provider from the organization', async ({ page }) => {
+  test('removes a limited access provider from the organization without deleting the connection', async ({
+    page,
+  }) => {
     const provider = await seedLimitedProvider(page, 'limremove');
     const providerEdit = await openLimitedEditPage(page, provider);
 
