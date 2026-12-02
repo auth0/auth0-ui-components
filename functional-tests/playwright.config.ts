@@ -12,8 +12,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 2 : 0,
-  // On CI, end a broken or slow run (the whole run, not one test) after 25 min or 5 tests that
-  // failed every retry, so it fails with a report instead of being killed by the job timeout.
+  // On CI, stop a broken or slow Playwright run after 25 min or 5 tests that failed every retry.
+  // The 35-min job timeout also covers setup, so the run ends with a report only if setup takes
+  // under 10 min. A longer setup lets GitHub cancel the job first.
   ...(process.env.CI ? { globalTimeout: 25 * 60_000, maxFailures: 5 } : {}),
   reporter: [['list'], ['html', { open: 'never' }]],
   // CI runners are slower and shared, so tests get double the local time.

@@ -51,7 +51,7 @@ async function waitForSelfClose(popup: Page): Promise<void> {
 }
 
 for (const strategy of strategies) {
-  test.describe(`Test SSO provider (${strategy})`, () => {
+  test.describe(`Provider connection test (${strategy})`, () => {
     test.setTimeout(180_000);
 
     let connectionId: string | undefined;

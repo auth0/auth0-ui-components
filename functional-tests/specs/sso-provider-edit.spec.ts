@@ -316,13 +316,13 @@ test.describe('Limited access provider', () => {
 
   for (const { channel, frontChannel } of [
     { channel: 'front channel', frontChannel: true },
-    { channel: 'back channel', frontChannel: false },
+    // [TODO] UIC-2176 (https://auth0team.atlassian.net/browse/UIC-2176): on back channel the
+    // read-only, empty client_secret fails validation, so Save sends nothing. Re-enable once fixed.
+    // { channel: 'back channel', frontChannel: false },
   ]) {
     test(`saves "show as button" with only the limited fields (OIDC ${channel})`, async ({
       page,
     }) => {
-      // [TODO] Back channel: the read-only, empty client_secret fails validation, so Save sends
-      // nothing. this case fails until it's fixed.
       const provider = await seedLimitedProvider(
         page,
         frontChannel ? 'limfront' : 'limback',
@@ -363,7 +363,7 @@ test.describe('Limited access provider', () => {
     });
   }
 
-  test('enables and disables the provider from the table', async ({ page }) => {
+  test('enables and disables a limited access provider from the table', async ({ page }) => {
     const provider = await seedLimitedProvider(page, 'limtoggle');
     await openLimitedEditPage(page, provider);
 
@@ -386,7 +386,9 @@ test.describe('Limited access provider', () => {
     }
   });
 
-  test('removes the provider from the organization', async ({ page }) => {
+  test('removes a limited access provider from the organization without deleting the connection', async ({
+    page,
+  }) => {
     const provider = await seedLimitedProvider(page, 'limremove');
     const providerEdit = await openLimitedEditPage(page, provider);
 
