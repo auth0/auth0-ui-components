@@ -117,7 +117,7 @@ test.describe('Create organization', () => {
     }
   });
 
-  test('creates an org from the UI that the backend sets up from the template and lists for the user', async ({
+  test('creates an org, makes the creator an admin member, enables the demo connection, and lists it', async ({
     page,
   }, testInfo) => {
     // The tenant allows one org create and one org-list call per user per minute, so a retry may
@@ -189,7 +189,7 @@ test.describe('Create organization', () => {
 test.describe('Delete organization', () => {
   test.use(freshSession);
 
-  test('deletes another org from the table by switching to it, then returns to the run org', async ({
+  test('deletes another org from the table, then signs back in to the original org', async ({
     page,
     secondOrg,
   }) => {
