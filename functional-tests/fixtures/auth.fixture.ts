@@ -139,21 +139,18 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     { auto: true },
   ],
 
-  // Browser calls the UI makes aren't paced or retried by mgmt(), so flag their 429s and blocked
-  // requests in the report.
+  // Browser calls the UI makes aren't paced or retried by mgmt(), so record their 429s and blocked
+  // requests, and print them only for a failed attempt.
   rateLimitLog: [
     async ({ context }, use, testInfo) => {
-      const flag = (type: string, method: string, rawUrl: string) => {
-        const url = new URL(rawUrl);
-        const where = `${method} ${url.host}${url.pathname}`;
-        testInfo.annotations.push({ type, description: where });
-        console.warn(`${type}: ${where}`);
+      const counts = new Map<string, number>();
+      const record = (kind: string, method: string, rawUrl: string) => {
+        const key = `${kind} ${method} ${new URL(rawUrl).pathname.replace(/\/con_\w+/g, '/:id')}`;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
       };
 
       context.on('response', (response) => {
-        if (response.status() === 429) {
-          flag('rate-limited', response.request().method(), response.url());
-        }
+        if (response.status() === 429) record('429', response.request().method(), response.url());
       });
 
       // A 429 on a CORS preflight has no CORS headers, so the browser fails the request and the
@@ -161,10 +158,17 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       context.on('requestfailed', (request) => {
         if (new URL(request.url()).host !== env.FT_AUTH0_DOMAIN) return;
         if (request.failure()?.errorText === 'net::ERR_ABORTED') return;
-        flag('request-failed', request.method(), request.url());
+        record('blocked', request.method(), request.url());
       });
 
       await use();
+
+      if (counts.size === 0) return;
+      const lines = [...counts].map(([key, count]) => `${key}${count > 1 ? ` x${count}` : ''}`);
+      testInfo.annotations.push({ type: 'browser-rate-limits', description: lines.join('\n') });
+      if (testInfo.status !== testInfo.expectedStatus) {
+        console.warn(`Rate limited or blocked browser requests:\n  ${lines.join('\n  ')}`);
+      }
     },
     { auto: true },
   ],

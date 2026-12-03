@@ -102,11 +102,14 @@ test.describe('OrganizationDetailsEdit', () => {
 });
 
 /**
- * Creating an org doesn't change the session's org, so this uses the shared session. The backend
- * applies the tenant's default template: the creator becomes a member with the template's admin
- * role, and the connection they signed in with is enabled on the new org.
+ * The backend applies the tenant's default template: the creator becomes a member with the
+ * template's admin role, and the connection they signed in with is enabled on the new org.
  */
 test.describe('Create organization', () => {
+  // A My Account token exchange replaces the cached ID token with one that has no My Org
+  // permissions, which would leave later specs on the shared session with every action disabled.
+  test.use(freshSession);
+
   // Recorded before submit, so a retry that created the org but then failed still cleans it up.
   const createdNames: string[] = [];
 
@@ -138,6 +141,7 @@ test.describe('Create organization', () => {
 
     const create = new OrganizationDetailsPage(page);
     const organizations = new OrganizationTablePage(page);
+    await signInAsCiUser(page);
     await create.goto(routes.organizationCreate);
     await create.fillNewOrganization(name, displayName);
 
