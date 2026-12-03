@@ -164,6 +164,9 @@ export const CONNECTION_ACCESS_FIELDS = [
   'cross_app_access_resource_app',
 ] as const;
 
+/** Configure form fields for the login settings, the only ones an admin with limited access can change. */
+export const LOGIN_SETTING_FIELDS = ['show_as_button', 'assign_membership_on_login'] as const;
+
 export const ATTRIBUTE_MAPPING_CONTENT_TYPE = 'attribute_mapping_list_component';
 
 export const TEST_RESPONSE_PROTOCOL: Record<IdpStrategy, string> = {

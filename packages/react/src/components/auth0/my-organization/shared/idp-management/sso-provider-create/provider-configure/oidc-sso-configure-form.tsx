@@ -53,6 +53,7 @@ export const OidcProviderForm = React.forwardRef<OidcConfigureFormHandle, OidcCo
     const form = useStrategyConfigureForm(ref, {
       schema,
       readOnly,
+      isLoginSettingsReadOnly,
       onFormDirty,
       defaultValues: {
         discovery_url: oidcData?.discovery_url || '',
