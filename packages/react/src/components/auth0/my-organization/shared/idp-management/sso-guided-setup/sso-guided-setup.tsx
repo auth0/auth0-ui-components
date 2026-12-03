@@ -22,6 +22,7 @@ import { useGuidedSetupPages } from '@/hooks/my-organization/idp-management/sso-
 import { useTranslator } from '@/hooks/shared/use-translator';
 import { ATTRIBUTE_MAPPING_CONTENT_TYPE } from '@/lib/constants/my-organization/idp-management/idp-management-constants';
 import { cn } from '@/lib/utils';
+import { scrollToStart } from '@/lib/utils/shared/helper-utils';
 import { useId } from '@/lib/utils/use-id-compat';
 import type {
   InstructionSetup,
@@ -103,7 +104,10 @@ export function SsoGuidedSetup({
     const previousKey = shownPageKey.current;
     shownPageKey.current = currentPage?.key;
     if ((previousKey || autoFocus) && previousKey !== currentPage?.key) {
-      pageTitleRef.current?.focus();
+      const title = pageTitleRef.current;
+      if (previousKey) scrollToStart(title);
+      title?.scrollIntoView({ block: 'nearest' });
+      title?.focus({ preventScroll: true });
     }
   }, [currentPage?.key]);
 
@@ -225,7 +229,7 @@ export function SsoGuidedSetup({
               id={pageTitleId}
               data-slot="sso-guided-setup-page-title"
               tabIndex={-1}
-              className="text-lg font-medium text-foreground outline-none"
+              className="scroll-mt-[var(--auth0-scroll-offset,0px)] text-lg font-medium text-foreground outline-none"
             >
               {currentPage.title}
             </h3>
@@ -266,10 +270,9 @@ export function SsoGuidedSetup({
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           const primaryButton = primaryButtonRef.current;
-          (primaryButton && !primaryButton.disabled
-            ? primaryButton
-            : pageTitleRef.current
-          )?.focus();
+          (primaryButton && !primaryButton.disabled ? primaryButton : pageTitleRef.current)?.focus({
+            preventScroll: true,
+          });
         }}
         customMessages={customMessages}
       />

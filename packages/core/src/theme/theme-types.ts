@@ -10,6 +10,8 @@
  */
 export interface StylingVariables {
   common?: {
+    /** Space kept clear above scrolled-to headings, e.g. a sticky header's height (default `0px`). */
+    '--auth0-scroll-offset'?: string;
     // Font sizes
     '--font-size-page-header'?: string;
     '--font-size-page-description'?: string;

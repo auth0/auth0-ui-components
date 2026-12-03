@@ -58,7 +58,7 @@ The suite needs a correctly configured Auth0 tenant before any env var below exi
 
    `read:organization_connections` / `update:organization_connections` read a provider's org link and downgrade it to `limited` access for the limited-access tests in the provider edit spec. `read:scim_config`, `read:scim_token` and `delete:scim_token` let the provisioning spec check SCIM config and tokens and revoke leftovers; `read:connection_profiles` checks the SCIM token limits exist first.
 
-   `update:authentication_methods` and the `actions`, `triggers`, `guardian_factors` and `tenant_settings` grants are for step-up MFA: setup provisions the tenant side and the spec gives its throwaway user a TOTP secret the test knows (see [Step-up MFA setup](#step-up-mfa-setup)). `update:triggers` lets CI change what runs on every login, so only grant it on a test tenant.
+   `update:authentication_methods` and the `actions`, `triggers`, `guardian_factors` and `tenant_settings` grants are for step-up MFA: setup provisions the tenant side and the spec gives its throwaway user a TOTP secret the test knows (see [Step-up MFA setup](#step-up-mfa-setup-step-up-spec)). `update:triggers` lets CI change what runs on every login, so only grant it on a test tenant.
 
    `read:clients` is **required**: `setup-org.ts` reads the SPA client's My Organization settings to build the org template, and setup fails if the grant is missing. `update:clients` is optional: it lets setup raise the SPA client's refresh-token rotation **leeway** to 300s so overlapping exchanges don't fail with "invalid refresh token". Setup warns and continues if `update:clients` is missing.
 

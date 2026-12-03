@@ -30,6 +30,12 @@ describe('DomainCreateModal', () => {
     vi.clearAllMocks();
   });
 
+  it('has a domain URL label that sets its own color, so it is readable on any background', () => {
+    renderWithProviders(<DomainCreateModal {...createMockDomainCreateModalProps()} />);
+
+    expect(screen.getByText('field.label')).toHaveClass('text-foreground');
+  });
+
   describe('use for discovery option', () => {
     const typeDomainAndSubmit = async (
       user: ReturnType<typeof userEvent.setup>,

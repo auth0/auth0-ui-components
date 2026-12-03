@@ -14,12 +14,16 @@ import type { SsoProviderTabProps } from '@/types/my-organization/idp-management
 
 // Mock hooks
 vi.mock('@/hooks/shared/use-translator', () => ({
-  useTranslator: () => ({
-    t: createMockI18nService().translator('idp_management.edit_sso_provider.tabs.sso'),
-    changeLanguage: vi.fn(),
-    currentLanguage: 'en',
-    fallbackLanguage: 'en',
-  }),
+  useTranslator: (namespace: string) => {
+    const t = createMockI18nService().translator(namespace);
+    const isTabTranslator = namespace === 'idp_management.edit_sso_provider.tabs.sso.content';
+    return {
+      t: isTabTranslator ? Object.assign((key: string) => `tab:${key}`, { trans: t.trans }) : t,
+      changeLanguage: vi.fn(),
+      currentLanguage: 'en',
+      fallbackLanguage: 'en',
+    };
+  },
 }));
 
 vi.mock('@/hooks/shared/use-theme', () => ({
@@ -68,8 +72,8 @@ describe('SsoProviderTab', () => {
     it('should render the component with title and description', () => {
       renderWithProviders(<SsoProviderTab {...mockProps} />);
 
-      expect(screen.getByText('content.title')).toBeInTheDocument();
-      expect(screen.getByText('content.description')).toBeInTheDocument();
+      expect(screen.getByText('tab:title')).toBeInTheDocument();
+      expect(screen.getByText('tab:description')).toBeInTheDocument();
     });
 
     describe('when provider is provided', () => {
@@ -77,7 +81,7 @@ describe('SsoProviderTab', () => {
         renderWithProviders(<SsoProviderTab {...mockProps} />);
 
         // The component renders, verify by checking that content is present
-        expect(screen.getByText('content.title')).toBeInTheDocument();
+        expect(screen.getByText('tab:title')).toBeInTheDocument();
       });
     });
 
@@ -87,7 +91,7 @@ describe('SsoProviderTab', () => {
         renderWithProviders(<SsoProviderTab {...props} />);
 
         // Component still renders with title even without provider
-        expect(screen.getByText('content.title')).toBeInTheDocument();
+        expect(screen.getByText('tab:title')).toBeInTheDocument();
       });
     });
 
@@ -377,7 +381,7 @@ describe('SsoProviderTab', () => {
       const props = { ...mockProps, styling: customStyling };
       renderWithProviders(<SsoProviderTab {...props} />);
 
-      expect(screen.getByText('content.title')).toBeInTheDocument();
+      expect(screen.getByText('tab:title')).toBeInTheDocument();
     });
 
     it('should apply custom styling classes', () => {
@@ -417,7 +421,7 @@ describe('SsoProviderTab', () => {
     it('shows no alert and leaves everything editable with full access', () => {
       renderWithAccess('full');
 
-      expect(screen.queryByText(/content\.access_alerts/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/tab:access_alerts/)).not.toBeInTheDocument();
       expect(displayNameField()).not.toHaveAttribute('readonly');
       expect(showAsButtonCheckbox()).toBeEnabled();
       expect(screen.getByRole('button', { name: 'delete_button_label' })).toBeEnabled();
@@ -426,7 +430,7 @@ describe('SsoProviderTab', () => {
     it('lets limited access change only the login settings and remove the provider', () => {
       renderWithAccess('limited');
 
-      expect(screen.getByText('content.access_alerts.limited')).toBeInTheDocument();
+      expect(screen.getByText('tab:access_alerts.limited')).toBeInTheDocument();
       expect(displayNameField()).toHaveAttribute('readonly');
       expect(showAsButtonCheckbox()).toBeEnabled();
       expect(screen.getByRole('button', { name: 'remove_button_label' })).toBeEnabled();
@@ -459,7 +463,7 @@ describe('SsoProviderTab', () => {
     it('locks every field and action with read-only access', () => {
       renderWithAccess('readonly');
 
-      expect(screen.getByText('content.access_alerts.readonly')).toBeInTheDocument();
+      expect(screen.getByText('tab:access_alerts.readonly')).toBeInTheDocument();
       expect(displayNameField()).toHaveAttribute('readonly');
       expect(showAsButtonCheckbox()).toBeDisabled();
       expect(screen.getByRole('button', { name: 'remove_button_label' })).toBeDisabled();
