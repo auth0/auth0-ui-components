@@ -14,7 +14,7 @@ vi.mock(
 
 vi.mock('@/hooks/shared/use-translator', () => ({
   useTranslator: () => ({
-    t: createMockI18nService().translator('idp_management.edit_sso_provider.tabs.sso.content'),
+    t: createMockI18nService().translator('idp_management.edit_sso_provider.tabs.sso'),
     changeLanguage: vi.fn(),
     currentLanguage: 'en',
     fallbackLanguage: 'en',

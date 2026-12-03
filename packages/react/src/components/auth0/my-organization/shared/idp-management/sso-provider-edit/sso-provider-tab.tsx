@@ -82,7 +82,7 @@ export function SsoProviderTab({
   resolveSamlMetadata,
   showSignRequest,
 }: SsoProviderTabProps) {
-  const { t } = useTranslator('idp_management.edit_sso_provider.tabs.sso.content', customMessages);
+  const { t } = useTranslator('idp_management.edit_sso_provider.tabs.sso', customMessages);
 
   const { isDarkMode } = useTheme();
   const currentStyles = React.useMemo(
@@ -97,8 +97,8 @@ export function SsoProviderTab({
     readOnly || !canUpdateProvider || !effectiveAccess.canEditLoginSettings;
 
   const accessAlertMessages: Partial<Record<IdpAccessLevel, string>> = {
-    [IDP_ACCESS_LEVELS.LIMITED]: t('access_alerts.limited'),
-    [IDP_ACCESS_LEVELS.READONLY]: t('access_alerts.readonly'),
+    [IDP_ACCESS_LEVELS.LIMITED]: t('content.access_alerts.limited'),
+    [IDP_ACCESS_LEVELS.READONLY]: t('content.access_alerts.readonly'),
   };
   const accessAlertMessage = accessAlertMessages[effectiveAccess.accessLevel];
 
@@ -136,9 +136,9 @@ export function SsoProviderTab({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <div className="space-y-1">
-            <CardTitle className="text-lg text-left font-medium">{t('title')}</CardTitle>
+            <CardTitle className="text-lg text-left font-medium">{t('content.title')}</CardTitle>
             <CardDescription className="text-sm text-left text-muted-foreground">
-              {t('description')}
+              {t('content.description')}
             </CardDescription>
           </div>
         </CardHeader>

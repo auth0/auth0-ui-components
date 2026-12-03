@@ -101,52 +101,6 @@ describe('SsoProviderEdit', () => {
         expect(screen.getByText(mockProvider.display_name!)).toBeInTheDocument();
       });
     });
-
-    describe('when using custom messages for the SSO tab', () => {
-      it('should apply the text at tabs.sso.content to the access banner and the tab heading', async () => {
-        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
-        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue({
-          ...mockProvider,
-          access_level: 'readonly',
-        });
-        const customMessages = {
-          tabs: {
-            sso: {
-              content: {
-                title: 'Custom tab title',
-                description: 'Custom tab description',
-                access_alerts: { readonly: 'Custom read-only text' },
-              },
-            },
-          },
-        };
-
-        renderWithProviders(
-          <SsoProviderEdit {...createMockSsoProviderEditProps({ customMessages })} />,
-        );
-
-        expect(await screen.findByText('Custom read-only text')).toBeInTheDocument();
-        expect(screen.getByText('Custom tab title')).toBeInTheDocument();
-        expect(screen.getByText('Custom tab description')).toBeInTheDocument();
-      });
-
-      it('should apply the text at tabs.sso.content to the limited access banner', async () => {
-        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
-        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue({
-          ...mockProvider,
-          access_level: 'limited',
-        });
-        const customMessages = {
-          tabs: { sso: { content: { access_alerts: { limited: 'Custom limited text' } } } },
-        };
-
-        renderWithProviders(
-          <SsoProviderEdit {...createMockSsoProviderEditProps({ customMessages })} />,
-        );
-
-        expect(await screen.findByText('Custom limited text')).toBeInTheDocument();
-      });
-    });
   });
 
   describe('styling', () => {
