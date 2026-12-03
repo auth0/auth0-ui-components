@@ -75,7 +75,8 @@ const MAX_RETRY_AFTER_MS = 5_000;
 
 // Space requests out to stay under Auth0's per-tenant rate limit rather than trip it and recover via
 // 429 backoff — that backoff was the real cause of the CI-only flakes.
-const MIN_REQUEST_INTERVAL_MS = 120;
+// Tune this to the tenant's rate limit; it can be lowered once the dedicated FT tenant's limit is raised.
+const MIN_REQUEST_INTERVAL_MS = 250;
 let nextRequestAt = 0;
 
 async function rateLimitGate(): Promise<void> {

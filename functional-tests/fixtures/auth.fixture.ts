@@ -110,7 +110,12 @@ interface WorkerFixtures {
 interface TestFixtures {
   persistSession: boolean;
   sessionPersistence: void;
+  rateLimitLog: void;
+  testGap: void;
 }
+
+// Idle time after each test so the tenant's rate-limit bucket refills before the next one.
+const TEST_GAP_MS = Number(process.env.FT_TEST_GAP_MS ?? (process.env.CI ? 2_000 : 0));
 
 /**
  * persistSession (option, default true) — set false via test.use({ persistSession: false }) so a
@@ -130,6 +135,46 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       if (shouldPersist) {
         await context.storageState({ path: workerStorageState });
       }
+    },
+    { auto: true },
+  ],
+
+  // Browser calls the UI makes aren't paced or retried by mgmt(), so flag their 429s and blocked
+  // requests in the report.
+  rateLimitLog: [
+    async ({ context }, use, testInfo) => {
+      const flag = (type: string, method: string, rawUrl: string) => {
+        const url = new URL(rawUrl);
+        const where = `${method} ${url.host}${url.pathname}`;
+        testInfo.annotations.push({ type, description: where });
+        console.warn(`${type}: ${where}`);
+      };
+
+      context.on('response', (response) => {
+        if (response.status() === 429) {
+          flag('rate-limited', response.request().method(), response.url());
+        }
+      });
+
+      // A 429 on a CORS preflight has no CORS headers, so the browser fails the request and the
+      // 429 itself never reaches the response event. ERR_ABORTED is the app cancelling a fetch.
+      context.on('requestfailed', (request) => {
+        if (new URL(request.url()).host !== env.FT_AUTH0_DOMAIN) return;
+        if (request.failure()?.errorText === 'net::ERR_ABORTED') return;
+        flag('request-failed', request.method(), request.url());
+      });
+
+      await use();
+    },
+    { auto: true },
+  ],
+
+  // Allows the tenant's rate limit to recover between tests. Remove once the dedicated FT tenant has a higher limit.
+  testGap: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      await use();
+      if (TEST_GAP_MS > 0) await new Promise((resolve) => setTimeout(resolve, TEST_GAP_MS));
     },
     { auto: true },
   ],
