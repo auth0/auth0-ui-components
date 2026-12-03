@@ -14,7 +14,9 @@ import {
   fetchOrganizationTemplates,
 } from "./clients.mjs"
 import {
+  addConnectionClients,
   checkConnectionProfileChanges,
+  DEFAULT_CONNECTION_NAME,
   checkDatabaseConnectionChanges,
 } from "./connections.mjs"
 import { checkUserAttributeProfileChanges } from "./profiles.mjs"
@@ -64,8 +66,12 @@ export async function discoverExistingResources() {
     resources.roles = JSON.parse(rolesStdout) || []
 
     // Get connections
-    const { stdout: connectionsStdout } = await $({ timeout: CLI_TIMEOUT })`auth0 api get connections --no-input`
-    resources.connections = JSON.parse(connectionsStdout) || []
+    const { stdout: connectionsStdout } = await $({ timeout: CLI_TIMEOUT })`auth0 api get connections -q name=${DEFAULT_CONNECTION_NAME} --no-input`
+    const connections = JSON.parse(connectionsStdout)
+    if (!Array.isArray(connections)) {
+      throw new Error(connections?.message || "Failed to read the database connection")
+    }
+    resources.connections = await addConnectionClients(connections)
 
     // Get resource servers
     const { stdout: rsStdout } = await $({ timeout: CLI_TIMEOUT })`auth0 apis list --json --no-input`

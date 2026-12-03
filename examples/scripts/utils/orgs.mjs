@@ -1,7 +1,7 @@
 import { $ } from "execa"
 import ora from "ora"
 
-import { auth0ApiCall } from "./auth0-api.mjs"
+import { auth0ApiCall, throwIfApiError } from "./auth0-api.mjs"
 import { ChangeAction, createChangeItem } from "./change-plan.mjs"
 
 // Constants
@@ -114,9 +114,7 @@ export async function applyOrgsChanges(changePlan, connection) {
         }
       )
 
-      if (!result) {
-        throw new Error("Failed to set up connection for Org")
-      }
+      throwIfApiError(result, "Failed to set up connection for Org")
 
       spinner.succeed(`Created demo Org`)
 
@@ -136,7 +134,7 @@ export async function applyOrgsChanges(changePlan, connection) {
       const { existing, updates } = changePlan
 
       if (updates.addConnection) {
-        await auth0ApiCall(
+        const result = await auth0ApiCall(
           "post",
           `organizations/${existing.id}/enabled_connections`,
           {
@@ -145,6 +143,7 @@ export async function applyOrgsChanges(changePlan, connection) {
             "is_signup_enabled": false,
           }
         )
+        throwIfApiError(result, "Failed to add connection to Org")
       }
 
       spinner.succeed("Updated Organization configuration")
