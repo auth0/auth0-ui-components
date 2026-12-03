@@ -22,6 +22,11 @@ const ATTEMPT_TIMEOUT_MS = 2_000;
 // side), and a token refresh can precede the write — so on a slow/loaded CI tenant the redirect can
 // land past 20s. 30s matches the toast/poll budgets; errors still surface at once via the toast.
 const CREATE_TIMEOUT_MS = 30_000;
+// The My Org API rate-limits CORS preflights (2 at once, about 1 more a second). A blocked one fails
+// the create before the POST is sent, so submitting again is safe. Remove once the FT tenant's limit
+// is raised.
+const BLOCKED_CREATE_RETRIES = 2;
+const NETWORK_ERROR = t('common.error.network');
 // Upper bound on guided pages, so a flow that never reaches the wanted button fails instead of looping.
 const MAX_GUIDED_PAGES = 15;
 const GUIDED = 'idp_management.sso_guided_setup';
@@ -236,39 +241,53 @@ export class SsoProviderCreatePage {
 
   // Submits and waits for the redirect; surfaces any error toast immediately so failures don't look like timeouts.
   async submitCreate(): Promise<void> {
-    await expect(this.createProviderButton).toBeEnabled();
-
     const errorToast = this.page.locator('[data-sonner-toast][data-type="error"]');
-    // An error toast from earlier in the wizard is not this submit's failure, so ignore those.
-    const preexistingErrors = await errorToast.allInnerTexts();
+    const networkErrorToast = errorToast.filter({ hasText: NETWORK_ERROR });
 
-    await this.createProviderButton.click();
+    for (let attempt = 0; ; attempt += 1) {
+      // An open toast with the same text would hide this submit's failure, so let it close first.
+      // Hovering a toast pauses its timer, so move the mouse away.
+      if ((await networkErrorToast.count()) > 0) {
+        await this.page.mouse.move(0, 0);
+        await expect(networkErrorToast).toHaveCount(0, { timeout: 10_000 });
+      }
+      await expect(this.createProviderButton).toBeEnabled();
 
-    const newErrors = async () =>
-      (await errorToast.allInnerTexts()).filter((text) => !preexistingErrors.includes(text));
-    const status = async () => {
-      if (new URL(this.page.url()).pathname.endsWith('/sso-providers')) return 'done';
-      return (await newErrors()).length > 0 ? 'error' : 'waiting';
-    };
+      // An error toast from earlier in the wizard is not this submit's failure, so ignore those.
+      const preexistingErrors = await errorToast.allInnerTexts();
 
-    let outcome: string | undefined;
-    try {
-      await expect
-        .poll(async () => (outcome = await status()), {
-          timeout: CREATE_TIMEOUT_MS,
-          intervals: [200],
-        })
-        .not.toBe('waiting');
-    } catch {
-      const messages = await this.validationMessages();
-      throw new Error(
-        'SSO provider create did not navigate to the providers list' +
-          (messages.length > 0 ? `; form validation says: ${messages.join(' | ')}` : ''),
-      );
-    }
+      await this.createProviderButton.click();
 
-    if (outcome === 'error') {
-      throw new Error(`SSO provider create failed: ${(await newErrors()).join(' | ')}`);
+      const newErrors = async () =>
+        (await errorToast.allInnerTexts()).filter((text) => !preexistingErrors.includes(text));
+      const status = async () => {
+        if (new URL(this.page.url()).pathname.endsWith('/sso-providers')) return 'done';
+        return (await newErrors()).length > 0 ? 'error' : 'waiting';
+      };
+
+      let outcome: string | undefined;
+      try {
+        await expect
+          .poll(async () => (outcome = await status()), {
+            timeout: CREATE_TIMEOUT_MS,
+            intervals: [200],
+          })
+          .not.toBe('waiting');
+      } catch {
+        const messages = await this.validationMessages();
+        throw new Error(
+          'SSO provider create did not navigate to the providers list' +
+            (messages.length > 0 ? `; form validation says: ${messages.join(' | ')}` : ''),
+        );
+      }
+
+      if (outcome === 'done') return;
+
+      const errors = await newErrors();
+      const blocked = errors.length > 0 && errors.every((text) => text.includes(NETWORK_ERROR));
+      if (!blocked || attempt >= BLOCKED_CREATE_RETRIES) {
+        throw new Error(`SSO provider create failed: ${errors.join(' | ')}`);
+      }
     }
   }
 

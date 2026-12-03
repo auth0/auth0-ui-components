@@ -385,13 +385,21 @@ export function createDiscoveryDomain(
   status: DiscoveryDomain['status'] = 'pending',
   useForOrganizationDiscovery?: boolean,
 ): Promise<DiscoveryDomain> {
-  return mgmt<DiscoveryDomain>('POST', `organizations/${organizationId}/discovery-domains`, {
-    domain: domainName,
-    status,
-    ...(useForOrganizationDiscovery === undefined
-      ? {}
-      : { use_for_organization_discovery: useForOrganizationDiscovery }),
-  });
+  return createOrRecover(
+    () =>
+      mgmt<DiscoveryDomain>('POST', `organizations/${organizationId}/discovery-domains`, {
+        domain: domainName,
+        status,
+        ...(useForOrganizationDiscovery === undefined
+          ? {}
+          : { use_for_organization_discovery: useForOrganizationDiscovery }),
+      }),
+    async () => {
+      const existing = await getDiscoveryDomainByName(organizationId, domainName);
+      if (!existing) throw new Error(`Discovery domain "${domainName}" not found after a 409`);
+      return existing;
+    },
+  );
 }
 
 export function getDiscoveryDomain(
