@@ -106,9 +106,7 @@ test.describe('SCIM tokens', () => {
       await expect
         .poll(
           pollRead(async () => (await listScimTokens(connectionId)).length, -1),
-          {
-            timeout: POLL_TIMEOUT_MS,
-          },
+          { timeout: POLL_TIMEOUT_MS },
         )
         .toBe(1);
       const [minted] = await listScimTokens(connectionId);
@@ -125,9 +123,7 @@ test.describe('SCIM tokens', () => {
       await expect
         .poll(
           pollRead(() => scimStatus(connectionId, scimToken, 'GET', '/Users'), 0),
-          {
-            timeout: POLL_TIMEOUT_MS,
-          },
+          { timeout: POLL_TIMEOUT_MS },
         )
         .toBe(200);
       expect(
@@ -144,18 +140,14 @@ test.describe('SCIM tokens', () => {
       await expect
         .poll(
           pollRead(async () => (await listScimTokens(connectionId)).length, -1),
-          {
-            timeout: POLL_TIMEOUT_MS,
-          },
+          { timeout: POLL_TIMEOUT_MS },
         )
         .toBe(0);
 
       await expect
         .poll(
           pollRead(() => scimStatus(connectionId, scimToken, 'GET', '/Users'), 0),
-          {
-            timeout: POLL_TIMEOUT_MS,
-          },
+          { timeout: POLL_TIMEOUT_MS },
         )
         .toBe(401);
 

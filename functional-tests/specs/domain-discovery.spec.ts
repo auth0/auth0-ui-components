@@ -108,7 +108,7 @@ test.describe('Domain discovery', () => {
         .toEqual({ status: 'pending', use: false });
     } finally {
       const stored = await getDiscoveryDomainByName(org.orgId, domainName).catch(() => null);
-      if (stored) await deleteDiscoveryDomain(org.orgId, stored.id);
+      if (stored) await deleteDiscoveryDomain(org.orgId, stored.id).catch(() => undefined);
     }
   });
 });
