@@ -46,7 +46,6 @@ export interface SsoProviderEditMessages extends SharedMessages {
 }
 
 export interface SsoProviderTabMessages {
-  title?: string;
   access_alerts?: {
     limited?: string;
     readonly?: string;
