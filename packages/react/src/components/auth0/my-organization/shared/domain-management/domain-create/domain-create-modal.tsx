@@ -146,7 +146,10 @@ export function DomainCreateModal({
                 name="domain_url"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel htmlFor="domain-url" className="text-label font-medium">
+                    <FormLabel
+                      htmlFor="domain-url"
+                      className="text-label font-medium text-foreground"
+                    >
                       {t('field.label')}
                     </FormLabel>
                     <FormControl>
