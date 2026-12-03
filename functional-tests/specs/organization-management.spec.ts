@@ -112,7 +112,7 @@ test.describe('Create organization', () => {
 
   test.afterEach(async () => {
     for (const name of createdNames.splice(0)) {
-      const organization = await findOrganizationByName(name).catch(() => undefined);
+      const organization = await findOrganizationByName(name);
       if (organization) await deleteOrganizationIfExists(organization.id);
     }
   });
@@ -172,9 +172,8 @@ test.describe('Create organization', () => {
     expect((await listOrgMemberRoles(organization.id, userId)).map((role) => role.id)).toContain(
       adminRoleId,
     );
-    expect((await listOrgConnections(organization.id)).map((link) => link.connection_id)).toContain(
-      connectionId,
-    );
+    const links = await listOrgConnections(organization.id);
+    expect(links.find((link) => link.connection_id === connectionId)?.is_enabled).toBe(true);
 
     await expect(page).toHaveURL((url) => url.pathname === routes.organizations);
     await organizations.waitForOrganizations([organization.id]);

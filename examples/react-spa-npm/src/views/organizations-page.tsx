@@ -3,6 +3,7 @@ import { OrganizationSwitcher, OrganizationTable } from '@auth0/universal-compon
 import { useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
+import { config } from '../config/env';
 import { useOrganizationSignIn } from '../hooks/use-organization-sign-in';
 
 const DELETE_PARAM = 'deleteOrg';
@@ -24,6 +25,8 @@ const OrganizationsPage = () => {
           organization.id,
           `/organizations?${DELETE_PARAM}=${encodeURIComponent(organization.id)}`,
         ),
+      // The sign-in after a delete falls back to the default organization, so it is not deletable.
+      onBefore: (organization: { id: string }) => organization.id !== config.auth0.organization,
       // The session's organization is gone, so sign back in to the default one.
       onAfter: () => {
         void signInToOrganization(undefined, '/organizations');
