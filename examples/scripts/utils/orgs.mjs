@@ -1,7 +1,7 @@
 import { $ } from "execa"
 import ora from "ora"
 
-import { auth0ApiCall, throwIfApiError } from "./auth0-api.mjs"
+import { auth0ApiCall, auth0ApiGetAll, throwIfApiError } from "./auth0-api.mjs"
 import { ChangeAction, createChangeItem } from "./change-plan.mjs"
 
 // Constants
@@ -67,6 +67,59 @@ export async function checkOrgChanges(
     resource: "Org",
     name: "Demo Org",
     existing: existingOrg,
+  })
+}
+
+/**
+ * Whether an org's members can log in through the client. An org with app entitlement active
+ * only accepts logins through the clients added to it; anything else fails with
+ * "user does not belong to any organization".
+ * @returns {Promise<{ entitlementActive: boolean, hasAccess: boolean }|null>} null when it can't be read
+ */
+async function readOrgClientAccess(orgId, clientId) {
+  try {
+    const org = await auth0ApiCall("get", `organizations/${orgId}`)
+    if (!org || !org.is_app_entitlement_active) {
+      return { entitlementActive: false, hasAccess: true }
+    }
+
+    const entries = await auth0ApiGetAll(`organizations/${orgId}/clients`, "clients")
+    if (!entries) return null
+
+    const hasAccess = Boolean(
+      clientId &&
+        entries.some((e) => e.client_id === clientId && e.use_for_member_access)
+    )
+    return { entitlementActive: true, hasAccess }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Check if the dashboard client has to be added to the org's applications
+ */
+export async function checkOrgClientAccessChanges(existingOrgs, dashboardClient) {
+  const resource = "Org Application"
+  const existingOrg = existingOrgs.find((r) => r.name === DEMO_ORG_NAME)
+
+  if (!existingOrg) {
+    return createChangeItem(ChangeAction.SKIP, { resource, name: "Demo Org" })
+  }
+
+  const access = await readOrgClientAccess(
+    existingOrg.id,
+    dashboardClient?.existing?.client_id
+  )
+
+  if (!access || !access.entitlementActive || access.hasAccess) {
+    return createChangeItem(ChangeAction.SKIP, { resource, name: "Demo Org" })
+  }
+
+  return createChangeItem(ChangeAction.UPDATE, {
+    resource,
+    name: "Demo Org",
+    summary: "Add the dashboard client to the Org's applications for member login",
   })
 }
 
@@ -152,5 +205,29 @@ export async function applyOrgsChanges(changePlan, connection) {
       spinner.fail(`Failed to update Organization configuration`)
       throw e
     }
+  }
+}
+
+/**
+ * Add the dashboard client to the org's applications when the org has app entitlement active.
+ * Reads the org's current state, so it is safe for an org created in this run.
+ */
+export async function applyOrgClientAccessChanges(orgId, clientId) {
+  const access = await readOrgClientAccess(orgId, clientId)
+  if (!access || !access.entitlementActive || access.hasAccess) return
+
+  const spinner = ora({
+    text: `Adding the client to the Organization's applications`,
+  }).start()
+
+  try {
+    const result = await auth0ApiCall("post", `organizations/${orgId}/clients`, {
+      clients: [{ client_id: clientId, use_for_member_access: true }],
+    })
+    throwIfApiError(result, "Failed to add the client to the Org's applications")
+    spinner.succeed("Added the client to the Organization's applications")
+  } catch (e) {
+    spinner.fail("Failed to add the client to the Organization's applications")
+    throw e
   }
 }

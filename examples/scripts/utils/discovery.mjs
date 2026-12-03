@@ -27,7 +27,7 @@ import {
   getAvailableMyAccountScopes,
 } from "./resource-servers.mjs"
 import { checkAdminRoleChanges } from "./roles.mjs"
-import { checkOrgChanges } from "./orgs.mjs"
+import { checkOrgChanges, checkOrgClientAccessChanges } from "./orgs.mjs"
 import { checkOrgMembers } from "./members.mjs"
 import {
   checkPromptSettingsChanges,
@@ -280,6 +280,15 @@ export async function buildChangePlan(resources, domain, exampleType, featureCon
       })
     }
 
+    // Org Application access - only if MyOrg enabled
+    plan.orgClientAccess = featureConfig.enableMyOrg
+      ? await checkOrgClientAccessChanges(resources.orgs, plan.clients.dashboard)
+      : createChangeItem(ChangeAction.SKIP, {
+          resource: "Org Application",
+          name: "Demo Org",
+          reason: "Organization Management feature disabled",
+        })
+
     // Org Members - only if MyOrg enabled
     if (featureConfig.enableMyOrg) {
       spinner.stop('Analyzing required changes for Org Members');
@@ -371,6 +380,7 @@ export function displayChangePlan(plan) {
   categorize(plan.roles.admin)
   categorize(plan.roles.member)
   categorize(plan.orgs)
+  categorize(plan.orgClientAccess)
   categorize(plan.orgMembers)
   categorize(plan.organizationTemplate)
   categorize(plan.tenantConfig.settings)
@@ -566,6 +576,7 @@ export function displayChangePlan(plan) {
     showDetails(plan.roles.admin, "Admin Role")
     showDetails(plan.roles.member, "Member Role")
     showDetails(plan.orgs, "Organization")
+    showDetails(plan.orgClientAccess, "Organization Application")
     showDetails(plan.orgMembers, "Organization Members")
     showDetails(plan.organizationTemplate, "Organization Template")
     console.log("\n" + "=".repeat(80))

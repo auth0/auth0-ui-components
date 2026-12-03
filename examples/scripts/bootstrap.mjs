@@ -29,7 +29,7 @@ import {
 import {
   applyAdminRoleChanges,
 } from "./utils/roles.mjs"
-import { applyOrgsChanges} from "./utils/orgs.mjs"
+import { applyOrgsChanges, applyOrgClientAccessChanges } from "./utils/orgs.mjs"
 import { applyOrgMemberChanges} from "./utils/members.mjs"
 import {
   applyPromptSettingsChanges,
@@ -288,6 +288,7 @@ async function main() {
     // 8h. Orgs
     console.log("Creating Organization...")
     org = await applyOrgsChanges(plan.orgs, connection.id)
+    await applyOrgClientAccessChanges(org.id, dashboardClient.client_id)
     console.log("")
 
     // 8i. Org Members
@@ -366,6 +367,7 @@ function checkForChanges(plan) {
       plan.resourceServer.action !== "skip" ||
       plan.roles.admin.action !== "skip" ||
       plan.orgs.action !== "skip" ||
+      plan.orgClientAccess.action !== "skip" ||
       plan.orgMembers.action !== "skip" ||
       plan.organizationTemplate.action !== "skip"
   }
