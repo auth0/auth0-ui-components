@@ -34,6 +34,7 @@ const guidedStrategies = [
         clientId: 'ft-test-client-id',
         clientSecret: 'ft-test-client-secret',
       }),
+    storedOptions: { client_id: 'ft-test-client-id' },
   },
   {
     strategy: 'okta',
@@ -44,10 +45,17 @@ const guidedStrategies = [
       await create.clientIdInput.fill(env.FT_OKTA_CLIENT_ID);
       await create.clientSecretInput.fill(env.FT_OKTA_CLIENT_SECRET);
     },
+    storedOptions: { domain: env.FT_OKTA_DOMAIN, client_id: env.FT_OKTA_CLIENT_ID },
   },
 ] as const;
 
-for (const { strategy, select, firstConfigureField, fillConfigure } of guidedStrategies) {
+for (const {
+  strategy,
+  select,
+  firstConfigureField,
+  fillConfigure,
+  storedOptions,
+} of guidedStrategies) {
   test.describe(`Guided setup create (${strategy})`, () => {
     const names: string[] = [];
 
@@ -98,10 +106,7 @@ for (const { strategy, select, firstConfigureField, fillConfigure } of guidedStr
       const connection = await getConnection(connectionId);
       expect(connection.strategy).toBe(strategy);
       expect(connection.display_name).toBe(displayName);
-      if (strategy === 'okta') {
-        expect(connection.options?.domain).toBe(env.FT_OKTA_DOMAIN);
-        expect(connection.options?.client_id).toBe(env.FT_OKTA_CLIENT_ID);
-      }
+      expect(connection.options).toMatchObject(storedOptions);
       const sameName = (await listConnections()).filter((c) => c.name.endsWith(`-${name}`));
       expect(sameName).toHaveLength(1);
     });
@@ -183,7 +188,7 @@ for (const testCase of samlFamilyCases) {
       // [TODO] UIC-2148 (https://auth0team.atlassian.net/browse/UIC-2148): the page builds SP
       // values from the bare provider name instead of the registered con-org-<orgId>-<name>, so
       // the URL 404s. Revisit once that's fixed.
-      test.skip('the SP metadata URL shown on the edit page resolves', async ({ page }) => {
+      test.fixme('the SP metadata URL shown on the edit page resolves', async ({ page }) => {
         const edit = new SsoProviderEditPage(page);
         await edit.goto(reactSpaNpmApp.routes.ssoProviderEdit(connectionId!));
 

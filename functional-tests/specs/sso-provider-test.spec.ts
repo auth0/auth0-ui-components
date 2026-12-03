@@ -93,6 +93,7 @@ for (const strategy of strategies) {
         { timeout: RESULT_TIMEOUT_MS },
       );
       const popupOpened = page.waitForEvent('popup');
+      for (const pending of [created, finished, popupOpened]) pending.catch(() => undefined);
 
       await edit.testProviderButton.click();
       await expect(edit.testOverlay).toBeVisible();

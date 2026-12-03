@@ -15,7 +15,7 @@
  *   4. POST   /organizations/{id}/members/{uid}/roles — grant admin, or the token carries no `my_org` scopes
  *   4b. PUT   /organizations/{id}/organization-templates/{tid} — the template carries the My Org settings
  *                                                       (discovery policy, deletion behavior); a new org gets none
- *                                                       unless assigned. Skipped with a warning if the ensure failed
+ *                                                       unless assigned. Setup aborts if the template cannot be ensured
  *   5. PATCH  client refresh-token leeway             — overlapping exchanges (parallel mounts) die with
  *                                                       "invalid refresh token" without it; left in place by teardown
  *   6. Step-up MFA tenant config                      — OTP factor, MFA-in-Actions setting, and the step-up Action
@@ -360,7 +360,7 @@ async function main(): Promise<void> {
   console.log(`✔ ephemeral organization ${orgName} (${organization.id})`);
   console.log(
     `  admin: ${userEmail} · connection: ${connectionName} · role: ${adminRoleName}` +
-      (template ? ` · template: ${templateName}` : ''),
+      ` · template: ${templateName}`,
   );
 }
 

@@ -316,13 +316,14 @@ test.describe('Limited access provider', () => {
 
   for (const { channel, frontChannel } of [
     { channel: 'front channel', frontChannel: true },
-    // [TODO] UIC-2176 (https://auth0team.atlassian.net/browse/UIC-2176): on back channel the
-    // read-only, empty client_secret fails validation, so Save sends nothing. Re-enable once fixed.
-    // { channel: 'back channel', frontChannel: false },
+    { channel: 'back channel', frontChannel: false },
   ]) {
     test(`saves "show as button" with only the limited fields (OIDC ${channel})`, async ({
       page,
     }) => {
+      // [TODO] UIC-2176 (https://auth0team.atlassian.net/browse/UIC-2176): on back channel the
+      // read-only, empty client_secret fails validation, so Save sends nothing.
+      test.fixme(!frontChannel, 'UIC-2176: back channel Save sends nothing');
       const provider = await seedLimitedProvider(
         page,
         frontChannel ? 'limfront' : 'limback',

@@ -455,7 +455,7 @@ export function getConnection(connectionId: string): Promise<SsoProvider> {
 
 // A provider's assigned domains live on its connection as options.domain_aliases.
 export async function getConnectionDomainAliases(connectionId: string): Promise<unknown> {
-  return (await getConnection(connectionId)).options?.domain_aliases;
+  return (await getConnection(connectionId)).options?.domain_aliases ?? [];
 }
 
 export async function connectionExists(connectionId: string): Promise<boolean> {
