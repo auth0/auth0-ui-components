@@ -5,14 +5,24 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as React from 'react';
-import { useForm, type UseFormReturn } from 'react-hook-form';
+import { useForm, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
 import type { z } from 'zod';
 
 import { FORM_REVALIDATE_MODE, FORM_VALIDATION_MODE } from '@/lib/constants/form-constants';
+import { LOGIN_SETTING_FIELDS } from '@/lib/constants/my-organization/idp-management/idp-management-constants';
 import type {
   StrategyConfigureFormHandle,
   UseStrategyConfigureFormOptions,
 } from '@/types/my-organization/idp-management/sso-provider/sso-provider-shared-types';
+
+/**
+ * Whether a form field is one of the login settings.
+ * @param name - Field name.
+ * @returns `true` when the field is a login setting.
+ */
+function isLoginSettingField<TValues extends FieldValues>(name: string): name is Path<TValues> {
+  return LOGIN_SETTING_FIELDS.some((field) => field === name);
+}
 
 /**
  * Creates a strategy configure form with an imperative handle.
@@ -20,7 +30,8 @@ import type {
  * @param options - Form options.
  * @param options.schema - Validation schema.
  * @param options.defaultValues - Initial values.
- * @param options.readOnly - Validate on submit only.
+ * @param options.readOnly - Connection fields are read-only: validate on submit only.
+ * @param options.isLoginSettingsReadOnly - Login settings are read-only; defaults to `readOnly`.
  * @param options.onFormDirty - Dirty state callback.
  * @param options.getData - Custom `getData`.
  * @param options.reset - Custom `reset`.
@@ -32,6 +43,7 @@ export function useStrategyConfigureForm<TSchema extends z.ZodTypeAny>(
     schema,
     defaultValues,
     readOnly = false,
+    isLoginSettingsReadOnly = readOnly,
     onFormDirty,
     getData,
     reset,
@@ -46,12 +58,17 @@ export function useStrategyConfigureForm<TSchema extends z.ZodTypeAny>(
 
   const { isDirty } = form.formState;
 
+  const onlyLoginSettingsEditable = readOnly && !isLoginSettingsReadOnly;
+
   React.useEffect(() => {
     onFormDirty?.(isDirty);
   }, [isDirty, onFormDirty]);
 
   React.useImperativeHandle(ref, () => ({
-    validate: () => form.trigger(),
+    validate: () =>
+      onlyLoginSettingsEditable
+        ? form.trigger(Object.keys(form.getValues()).filter(isLoginSettingField<z.infer<TSchema>>))
+        : form.trigger(),
     getData: () => (getData ? getData(form) : form.getValues()),
     getValues: () => form.getValues(),
     isDirty: () => form.formState.isDirty,

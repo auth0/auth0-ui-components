@@ -57,6 +57,7 @@ export const WaadProviderForm = React.forwardRef<WaadConfigureFormHandle, WaadCo
     const form = useStrategyConfigureForm(ref, {
       schema,
       readOnly,
+      isLoginSettingsReadOnly,
       onFormDirty,
       defaultValues: {
         tenant_domain: waadData?.tenant_domain || '',
