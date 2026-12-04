@@ -67,8 +67,9 @@ interface SsoServiceProviderFieldBaseProps {
   helperText?: string;
 }
 
-export interface SsoServiceProviderFormFieldProps<TValues extends FieldValues = FieldValues>
-  extends SsoServiceProviderFieldBaseProps {
+export interface SsoServiceProviderFormFieldProps<
+  TValues extends FieldValues = FieldValues,
+> extends SsoServiceProviderFieldBaseProps {
   name: Path<TValues>;
   value?: never;
   id?: never;
@@ -81,8 +82,7 @@ interface SsoServiceProviderValueFieldProps extends SsoServiceProviderFieldBaseP
 }
 
 export type SsoServiceProviderFieldProps<TValues extends FieldValues = FieldValues> =
-  | SsoServiceProviderFormFieldProps<TValues>
-  | SsoServiceProviderValueFieldProps;
+  SsoServiceProviderFormFieldProps<TValues> | SsoServiceProviderValueFieldProps;
 
 export interface UseFileContentFieldResult {
   files: File[];
@@ -102,6 +102,7 @@ export interface UseStrategyConfigureFormOptions<TSchema extends z.ZodTypeAny> {
   schema: TSchema;
   defaultValues: DefaultValues<z.infer<TSchema>>;
   readOnly?: boolean;
+  isLoginSettingsReadOnly?: boolean;
   onFormDirty?: (isDirty: boolean) => void;
   getData?: (form: UseFormReturn<z.infer<TSchema>>) => z.infer<TSchema>;
   reset?: (form: UseFormReturn<z.infer<TSchema>>, data?: z.infer<TSchema>) => void;

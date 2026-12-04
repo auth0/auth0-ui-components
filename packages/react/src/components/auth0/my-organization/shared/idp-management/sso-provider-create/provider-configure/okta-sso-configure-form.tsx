@@ -58,6 +58,7 @@ export const OktaProviderForm = React.forwardRef<OktaConfigureFormHandle, OktaCo
     const form = useStrategyConfigureForm(ref, {
       schema,
       readOnly,
+      isLoginSettingsReadOnly,
       onFormDirty,
       defaultValues: {
         domain: oktaData?.domain || '',

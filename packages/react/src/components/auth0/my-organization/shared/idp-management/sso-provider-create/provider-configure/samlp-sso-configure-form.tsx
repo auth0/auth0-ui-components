@@ -79,6 +79,7 @@ export const SamlpProviderForm = React.forwardRef<
   const form = useStrategyConfigureForm(ref, {
     schema,
     readOnly,
+    isLoginSettingsReadOnly,
     onFormDirty,
     defaultValues: {
       meta_data_source: defaultMetaDataSource,
