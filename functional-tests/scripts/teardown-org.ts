@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 
 import '../env';
 
-import { deleteOrganization, deleteSsoProvider, listConnections } from '../lib/management-api';
+import {
+  deleteOrganizationIfExists,
+  deleteSsoProvider,
+  listConnections,
+} from '../lib/management-api';
 import { clearRunState, readRunState } from '../lib/run-state';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,7 +20,11 @@ const state = readRunState();
  * failures and are skipped if the run is cancelled, and leftovers break later lookups by name.
  */
 async function sweepOrganizationConnections(orgId: string): Promise<void> {
-  const orphans = (await listConnections()).filter((connection) => connection.name.includes(orgId));
+  // Connection names drop the org id's `org_` prefix: `con-org-<id>-<name>`.
+  const prefix = `con-org-${orgId.slice('org_'.length)}-`;
+  const orphans = (await listConnections()).filter((connection) =>
+    connection.name.startsWith(prefix),
+  );
 
   if (orphans.length === 0) return;
 
@@ -32,7 +40,7 @@ if (!state) {
   await sweepOrganizationConnections(state.orgId).catch((error) => {
     console.warn(`· warning: could not sweep connections for ${state.orgId}: ${String(error)}`);
   });
-  await deleteOrganization(state.orgId);
+  await deleteOrganizationIfExists(state.orgId);
   clearRunState();
   // The cached session is scoped to an organization that no longer exists.
   fs.rmSync(path.resolve(dirname, '../.auth'), { recursive: true, force: true });
