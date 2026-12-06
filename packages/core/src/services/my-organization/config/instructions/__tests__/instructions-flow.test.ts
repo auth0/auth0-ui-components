@@ -108,7 +108,9 @@ describe('getInstructionsLocale', () => {
     ['EN_gb', 'en'],
     ['fr-FR', 'fr'],
     ['ja', 'ja'],
-    ['es-ES', 'en'],
+    ['fr-CA', 'fr'],
+    ['es-MX', 'es'],
+    ['de', 'en'],
     [undefined, 'en'],
     ['', 'en'],
   ])('maps %s to %s', (appLocale, expected) => {
