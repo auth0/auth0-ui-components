@@ -40,13 +40,15 @@ export function useIdpInstructionsService<TKind extends InstructionsKind>({
         : idpInstructionsQueryKeys.provisioning(strategy!, locale),
     queryFn: async () => {
       const configuration = coreClient!.getMyOrganizationApiClient().organization.configuration;
+      // The cast is a no-op once the SDK locale enum includes every supported locale.
+      const options = { locale } as Parameters<
+        typeof configuration.identityProviderInstructions.get
+      >[1];
       const response =
         kind === 'creation'
-          ? await nullOnNotFound(
-              configuration.identityProviderInstructions.get(strategy!, { locale }),
-            )
+          ? await nullOnNotFound(configuration.identityProviderInstructions.get(strategy!, options))
           : await nullOnNotFound(
-              configuration.identityProviderProvisioningInstructions.get(strategy!, { locale }),
+              configuration.identityProviderProvisioningInstructions.get(strategy!, options),
             );
       return response as InstructionsResponseFor<TKind> | null;
     },
