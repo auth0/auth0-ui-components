@@ -13,10 +13,27 @@ export const APP_LOGIN_URI = "https://127.0.0.1:5173"
 export function requireClientSecret(client, name) {
   if (!client?.client_secret) {
     throw new Error(
-      `The ${name} client's secret wasn't returned. Reading it needs the read:client_keys scope, which the current Auth0 CLI session doesn't have. Run "auth0 logout", then run the bootstrap again to log in with the right scopes.`
+      `The ${name} client's secret wasn't returned, so it can't be written to .env.local. The Auth0 CLI login needs the read:client_keys scope to read it. An interactive "auth0 login" requests it, but a client-credentials login only has the scopes its application was granted. Log in again with that scope and run the bootstrap again.`
     )
   }
   return client
+}
+
+// The CLI exits 0 on API errors, so an error body can come back as the read-back client.
+function readBackClient(client, readBack, name) {
+  if (readBack) {
+    throwIfApiError(readBack, `Couldn't read the ${name} client back`)
+  }
+  return mergeReadBack(client, readBack)
+}
+
+function mergeReadBack(client, readBack) {
+  const body = readBack && !readBack.statusCode ? readBack : {}
+  return {
+    ...client,
+    ...body,
+    client_secret: client.client_secret ?? body.client_secret,
+  }
 }
 
 // My Organization settings shared by the dashboard client and the default Organization Template.
@@ -111,7 +128,7 @@ export async function checkDashboardClientChanges(
     "get",
     `clients/${existingClient.client_id}`
   )
-  const clientToCheck = fullClient || existingClient
+  const clientToCheck = readBackClient(existingClient, fullClient, clientName)
 
   // Check if updates are needed
   const missingCallbacks = desiredCallbacks.filter(
@@ -482,10 +499,7 @@ export async function applyDashboardClientChanges(
       const fullClient = JSON.parse(fullClientStdout)
 
       spinner.succeed(`Created ${clientName} client`)
-      return {
-        ...fullClient,
-        client_secret: client.client_secret ?? fullClient.client_secret,
-      }
+      return readBackClient(client, fullClient, clientName)
     } catch (e) {
       spinner.fail(`Failed to create the ${clientName} client`)
       if (effectiveFeatureConfig.enableMyOrg) {
@@ -607,7 +621,7 @@ export async function applyDashboardClientChanges(
       const { stdout } =
         await $`auth0 api get clients/${existing.client_id}?fields=client_id,name,client_secret,app_type,callbacks,allowed_logout_urls,my_organization_configuration,organization_require_behavior,organization_usage`
       const updated = JSON.parse(stdout)
-      return updated
+      return readBackClient(existing, updated, clientName)
     } catch (e) {
       spinner.fail(`Failed to update ${clientName} client`)
       throw e
