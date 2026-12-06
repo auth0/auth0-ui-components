@@ -23,7 +23,7 @@ const SCIM_TOKEN_LIMITS = {
 // Stricter limits for one strategy, so the demo shows a strategy override
 const SCIM_TOKEN_LIMITS_BY_STRATEGY = {
   okta: {
-    scopes: ["get:users", "patch:users"],
+    scopes: ["get:users", "post:users", "put:users", "patch:users"],
     default_expiry: ONE_HOUR_IN_SECONDS,
     max_allowed_expiry: SEVEN_DAYS_IN_SECONDS,
   },

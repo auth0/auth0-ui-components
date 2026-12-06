@@ -10,6 +10,15 @@ export const APP_BASE_URL = "http://localhost:5173"
 // localhost — required by Auth0 to generate organization invitation URLs.
 export const APP_LOGIN_URI = "https://127.0.0.1:5173"
 
+export function requireClientSecret(client, name) {
+  if (!client?.client_secret) {
+    throw new Error(
+      `The ${name} client's secret wasn't returned. Reading it needs the read:client_keys scope, which the current Auth0 CLI session doesn't have. Run "auth0 logout", then run the bootstrap again to log in with the right scopes.`
+    )
+  }
+  return client
+}
+
 // My Organization settings shared by the dashboard client and the default Organization Template.
 // A template that applies to an organization is used as a whole, so it must carry these too.
 const MY_ORG_CONNECTION_DELETION_BEHAVIOR = "allow_if_empty"
@@ -473,7 +482,10 @@ export async function applyDashboardClientChanges(
       const fullClient = JSON.parse(fullClientStdout)
 
       spinner.succeed(`Created ${clientName} client`)
-      return fullClient
+      return {
+        ...fullClient,
+        client_secret: client.client_secret ?? fullClient.client_secret,
+      }
     } catch (e) {
       spinner.fail(`Failed to create the ${clientName} client`)
       if (effectiveFeatureConfig.enableMyOrg) {
@@ -739,6 +751,10 @@ export async function applyMyAccountClientGrantChanges(
 export const DEMO_ORGANIZATION_TEMPLATE_NAME = "Universal-Components-Org-Template"
 // Members other than the caller block deletion; the UI shows the "has other members" error.
 const DEMO_ORGANIZATION_DELETION_BEHAVIOR = "allow_if_empty"
+const DEMO_ASSIGNMENT_RESTRICTIONS = {
+  enforce_permission_ceiling: true,
+  enforce_self_assignment_restriction: true,
+}
 // New domains start off, and admins may switch discovery on or off.
 const DEMO_DISCOVERY_POLICY = { default_value: false, allowed_values: [true, false] }
 
@@ -806,6 +822,11 @@ async function fetchAssignedOrganizationIds(templateId) {
   }
 }
 
+const assignmentRestrictionsDrift = (template) =>
+  Object.entries(DEMO_ASSIGNMENT_RESTRICTIONS)
+    .filter(([key, value]) => template[key] !== value)
+    .map(([key]) => key)
+
 /**
  * Describe how another default template on the tenant differs from what the demo needs.
  * It is never changed, so these are only reported.
@@ -818,6 +839,11 @@ function describeForeignDefaultIssues(template, dashboardClientId) {
   if (template.organization_deletion_behavior !== DEMO_ORGANIZATION_DELETION_BEHAVIOR) {
     issues.push(
       `its organization_deletion_behavior is "${template.organization_deletion_behavior ?? "unset"}" rather than "${DEMO_ORGANIZATION_DELETION_BEHAVIOR}"`
+    )
+  }
+  if (assignmentRestrictionsDrift(template).length > 0) {
+    issues.push(
+      "it doesn't enforce the permission ceiling and the self-assignment restriction (an admin can give themselves Super Admin)"
     )
   }
   if (!template.use_for_organization_discovery) {
@@ -917,6 +943,11 @@ export async function checkOrganizationTemplateChanges(existingTemplates, refs) 
     updates.myOrgSettings = true
     changes.push(`Set ${myOrgDrift.join(", ")} to match the dashboard client`)
   }
+  const restrictionsDrift = assignmentRestrictionsDrift(existing)
+  if (restrictionsDrift.length > 0) {
+    updates.assignmentRestrictions = true
+    changes.push(`Enforce ${restrictionsDrift.join(" and ")}`)
+  }
   if (!discoveryPolicyMatches(existing.use_for_organization_discovery)) {
     updates.discovery = true
     changes.push("Set the use_for_organization_discovery policy")
@@ -965,6 +996,9 @@ function buildTemplatePatch(updates, existing, refs) {
   }
   if (updates.myOrgSettings) {
     Object.assign(patch, myOrgSharedSettings(refs.dashboardClientId))
+  }
+  if (updates.assignmentRestrictions) {
+    Object.assign(patch, DEMO_ASSIGNMENT_RESTRICTIONS)
   }
   return patch
 }
@@ -1025,8 +1059,7 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
         name: DEMO_ORGANIZATION_TEMPLATE_NAME,
         is_default: true,
         organization_deletion_behavior: DEMO_ORGANIZATION_DELETION_BEHAVIOR,
-        enforce_permission_ceiling: false,
-        enforce_self_assignment_restriction: false,
+        ...DEMO_ASSIGNMENT_RESTRICTIONS,
         connection_profile_id: connectionProfileId ?? null,
         user_attribute_profile_id: userAttributeProfileId ?? null,
         // Roles given to the user who creates an organization from My Account.

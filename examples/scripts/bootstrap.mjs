@@ -4,6 +4,8 @@ import {
   applyMyOrgClientGrantChanges,
   applyMyAccountClientGrantChanges,
   applyOrganizationTemplateChanges,
+  getDashboardClientName,
+  requireClientSecret,
 } from "./utils/clients.mjs"
 import {
   applyConnectionProfileChanges,
@@ -174,6 +176,12 @@ async function main() {
     // Confirm if env file should still be generated
     const confirmed = await confirmWithUser("Do you want to generate the .env.local file?")
     if (confirmed) {
+      if (exampleType === "next-rwa") {
+        requireClientSecret(
+          plan.clients.dashboard.existing,
+          getDashboardClientName(exampleType)
+        )
+      }
       await writeEnvFile(
         domain,
         plan.clients.dashboard.existing?.client_id,
@@ -247,6 +255,9 @@ async function main() {
     plan.myAccountApiScopes,
     featureConfig
   )
+  if (exampleType === "next-rwa") {
+    requireClientSecret(dashboardClient, getDashboardClientName(exampleType))
+  }
   console.log("")
 
   // 8e. Grant Dashboard Client access to APIs (conditionally based on enabled features)
