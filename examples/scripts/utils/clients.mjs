@@ -10,6 +10,32 @@ export const APP_BASE_URL = "http://localhost:5173"
 // localhost — required by Auth0 to generate organization invitation URLs.
 export const APP_LOGIN_URI = "https://127.0.0.1:5173"
 
+export function requireClientSecret(client, name) {
+  if (!client?.client_secret) {
+    throw new Error(
+      `The ${name} client's secret wasn't returned, so it can't be written to .env.local. The Auth0 CLI login needs the read:client_keys scope to read it. An interactive "auth0 login" requests it, but a client-credentials login only has the scopes its application was granted. Log in again with that scope and run the bootstrap again.`
+    )
+  }
+  return client
+}
+
+// The CLI exits 0 on API errors, so an error body can come back as the read-back client.
+function readBackClient(client, readBack, name) {
+  if (readBack) {
+    throwIfApiError(readBack, `Couldn't read the ${name} client back`)
+  }
+  return mergeReadBack(client, readBack)
+}
+
+function mergeReadBack(client, readBack) {
+  const body = readBack && !readBack.statusCode ? readBack : {}
+  return {
+    ...client,
+    ...body,
+    client_secret: body.client_secret ?? client.client_secret,
+  }
+}
+
 // My Organization settings shared by the dashboard client and the default Organization Template.
 // A template that applies to an organization is used as a whole, so it must carry these too.
 const MY_ORG_CONNECTION_DELETION_BEHAVIOR = "allow_if_empty"
@@ -102,7 +128,7 @@ export async function checkDashboardClientChanges(
     "get",
     `clients/${existingClient.client_id}`
   )
-  const clientToCheck = fullClient || existingClient
+  const clientToCheck = readBackClient(existingClient, fullClient, clientName)
 
   // Check if updates are needed
   const missingCallbacks = desiredCallbacks.filter(
@@ -472,8 +498,9 @@ export async function applyDashboardClientChanges(
         await $`auth0 api get clients/${client.client_id}?fields=client_id,name,client_secret,app_type,callbacks,allowed_logout_urls,my_organization_configuration,organization_require_behavior,organization_usage,refresh_token`
       const fullClient = JSON.parse(fullClientStdout)
 
+      const created = readBackClient(client, fullClient, clientName)
       spinner.succeed(`Created ${clientName} client`)
-      return fullClient
+      return created
     } catch (e) {
       spinner.fail(`Failed to create the ${clientName} client`)
       if (effectiveFeatureConfig.enableMyOrg) {
@@ -589,12 +616,12 @@ export async function applyDashboardClientChanges(
       }
 
       await auth0ApiCall("patch", `clients/${existing.client_id}`, updateData)
-      spinner.succeed(`Updated ${clientName} client`)
 
       // Fetch updated client with client_secret to return
       const { stdout } =
         await $`auth0 api get clients/${existing.client_id}?fields=client_id,name,client_secret,app_type,callbacks,allowed_logout_urls,my_organization_configuration,organization_require_behavior,organization_usage`
-      const updated = JSON.parse(stdout)
+      const updated = readBackClient(existing, JSON.parse(stdout), clientName)
+      spinner.succeed(`Updated ${clientName} client`)
       return updated
     } catch (e) {
       spinner.fail(`Failed to update ${clientName} client`)
@@ -739,6 +766,10 @@ export async function applyMyAccountClientGrantChanges(
 export const DEMO_ORGANIZATION_TEMPLATE_NAME = "Universal-Components-Org-Template"
 // Members other than the caller block deletion; the UI shows the "has other members" error.
 const DEMO_ORGANIZATION_DELETION_BEHAVIOR = "allow_if_empty"
+const DEMO_ASSIGNMENT_RESTRICTIONS = {
+  enforce_permission_ceiling: true,
+  enforce_self_assignment_restriction: true,
+}
 // New domains start off, and admins may switch discovery on or off.
 const DEMO_DISCOVERY_POLICY = { default_value: false, allowed_values: [true, false] }
 
@@ -806,6 +837,11 @@ async function fetchAssignedOrganizationIds(templateId) {
   }
 }
 
+const assignmentRestrictionsDrift = (template) =>
+  Object.entries(DEMO_ASSIGNMENT_RESTRICTIONS)
+    .filter(([key, value]) => template[key] !== value)
+    .map(([key]) => key)
+
 /**
  * Describe how another default template on the tenant differs from what the demo needs.
  * It is never changed, so these are only reported.
@@ -818,6 +854,11 @@ function describeForeignDefaultIssues(template, dashboardClientId) {
   if (template.organization_deletion_behavior !== DEMO_ORGANIZATION_DELETION_BEHAVIOR) {
     issues.push(
       `its organization_deletion_behavior is "${template.organization_deletion_behavior ?? "unset"}" rather than "${DEMO_ORGANIZATION_DELETION_BEHAVIOR}"`
+    )
+  }
+  if (assignmentRestrictionsDrift(template).length > 0) {
+    issues.push(
+      "it doesn't enforce the permission ceiling and the self-assignment restriction (an admin can give themselves Super Admin)"
     )
   }
   if (!template.use_for_organization_discovery) {
@@ -917,6 +958,11 @@ export async function checkOrganizationTemplateChanges(existingTemplates, refs) 
     updates.myOrgSettings = true
     changes.push(`Set ${myOrgDrift.join(", ")} to match the dashboard client`)
   }
+  const restrictionsDrift = assignmentRestrictionsDrift(existing)
+  if (restrictionsDrift.length > 0) {
+    updates.assignmentRestrictions = true
+    changes.push(`Enforce ${restrictionsDrift.join(" and ")}`)
+  }
   if (!discoveryPolicyMatches(existing.use_for_organization_discovery)) {
     updates.discovery = true
     changes.push("Set the use_for_organization_discovery policy")
@@ -965,6 +1011,9 @@ function buildTemplatePatch(updates, existing, refs) {
   }
   if (updates.myOrgSettings) {
     Object.assign(patch, myOrgSharedSettings(refs.dashboardClientId))
+  }
+  if (updates.assignmentRestrictions) {
+    Object.assign(patch, DEMO_ASSIGNMENT_RESTRICTIONS)
   }
   return patch
 }
@@ -1025,8 +1074,7 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
         name: DEMO_ORGANIZATION_TEMPLATE_NAME,
         is_default: true,
         organization_deletion_behavior: DEMO_ORGANIZATION_DELETION_BEHAVIOR,
-        enforce_permission_ceiling: false,
-        enforce_self_assignment_restriction: false,
+        ...DEMO_ASSIGNMENT_RESTRICTIONS,
         connection_profile_id: connectionProfileId ?? null,
         user_attribute_profile_id: userAttributeProfileId ?? null,
         // Roles given to the user who creates an organization from My Account.
@@ -1034,12 +1082,12 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
         // The same My Organization settings as the dashboard client, which already exists here.
         ...myOrgSharedSettings(dashboardClientId),
       })
-      if (!template) throw new Error("Missing scope create:organization_templates")
+      throwIfApiError(template, "Missing scope create:organization_templates")
     } else if (changePlan.action === ChangeAction.UPDATE) {
       const patch = buildTemplatePatch(changePlan.updates, template, refs)
       if (Object.keys(patch).length > 0) {
         template = await auth0ApiCall("patch", `organization-templates/${template.id}`, patch)
-        if (!template) throw new Error("Missing scope update:organization_templates")
+        throwIfApiError(template, "Missing scope update:organization_templates")
       }
       assignOrg = changePlan.updates.orgAssignment
     }
