@@ -5,7 +5,9 @@
  */
 import { z } from 'zod';
 
+import { tokenQueue } from '../../api/token-queue';
 import type { ClientAuthConfig, SpaAuthConfig } from '../../auth/auth-types';
+import { ensureTrailingSlash } from '../../auth/auth-utils';
 
 import type { PermissionApiClient } from './permission-api-types';
 import { PERMISSION_CLAIM } from './permission-constants';
@@ -21,7 +23,7 @@ const permissionsSchema = z.array(z.string());
 export function initializePermissionClient(auth: ClientAuthConfig): PermissionApiClient {
   return auth.mode === 'proxy'
     ? createProxyPermissionClient(auth.proxyUrl)
-    : createSpaPermissionClient(auth.contextInterface);
+    : createSpaPermissionClient(auth);
 }
 
 /**
@@ -32,60 +34,81 @@ export function initializePermissionClient(auth: ClientAuthConfig): PermissionAp
  */
 function createProxyPermissionClient(authProxyUrl: string): PermissionApiClient {
   return {
-    getPermissions: async (): Promise<string[]> => {
+    getPermissions: async () => {
       try {
-        const res = await fetch(`${authProxyUrl}/auth/profile`);
+        const res = await fetch(
+          new URL('auth/profile', ensureTrailingSlash(authProxyUrl)).toString(),
+        );
 
         if (!res.ok) {
           console.warn('Failed to fetch user profile for permissions');
-          return [];
+          return undefined;
         }
 
         const profile = await res.json();
-        const parsed = permissionsSchema.safeParse(profile[PERMISSION_CLAIM]);
+        const parsed = permissionsSchema.safeParse(profile?.[PERMISSION_CLAIM]);
 
-        return parsed.success ? parsed.data : [];
+        return parsed.success ? parsed.data : undefined;
       } catch (error) {
         console.warn('Error fetching user permissions:', error);
-        return [];
+        return undefined;
       }
     },
   };
 }
 
 /**
- * Creates a SPA-based permission client.
- * Uses getIdTokenClaims from @auth0/auth0-react.
+ * Reads the permissions claim from the ID token.
  * @param contextInterface - Auth0 context interface from SPA SDK.
+ * @returns The claim, or `undefined` when it is missing.
+ */
+async function readPermissionClaim(
+  contextInterface: SpaAuthConfig['contextInterface'],
+): Promise<string[] | undefined> {
+  const claims = await contextInterface.getIdTokenClaims?.();
+  const parsed = permissionsSchema.safeParse(claims?.[PERMISSION_CLAIM]);
+  return parsed.success ? parsed.data : undefined;
+}
+
+/**
+ * Creates a SPA-based permission client.
+ * Reads the permissions claim from the ID token. When it is missing, refreshes the My Organization
+ * token once so Auth0 issues a new ID token with the claim, then reads it again.
+ * @param auth - SPA auth configuration.
  * @returns SPA-based Permission client.
  */
-function createSpaPermissionClient(
-  contextInterface: SpaAuthConfig['contextInterface'],
-): PermissionApiClient {
+function createSpaPermissionClient(auth: SpaAuthConfig): PermissionApiClient {
+  const { contextInterface, disableTokenRequestQueue } = auth;
+
   return {
-    getPermissions: async (): Promise<string[]> => {
+    getPermissions: async () => {
       if (!contextInterface.getIdTokenClaims) {
         console.warn(
           'getIdTokenClaims not available. ' +
             'Ensure Auth0Provider from @auth0/auth0-react wraps your app.',
         );
-        return [];
+        return undefined;
       }
 
       try {
-        const claims = await contextInterface.getIdTokenClaims();
+        const permissions = await readPermissionClaim(contextInterface);
+        const { getAccessTokenSilently } = contextInterface;
+        if (permissions || !getAccessTokenSilently) return permissions;
 
-        if (!claims) {
-          console.warn('No ID token claims available');
-          return [];
-        }
+        const domain = auth.domain.replace(/^https?:\/\//, '').replace(/\/$/, '');
+        const myOrgAudience = `https://${domain}/my-org/`;
+        const refreshMyOrgToken = () =>
+          getAccessTokenSilently({
+            authorizationParams: { audience: myOrgAudience },
+            cacheMode: 'off',
+            detailedResponse: true,
+          });
+        await (disableTokenRequestQueue ? refreshMyOrgToken() : tokenQueue.run(refreshMyOrgToken));
 
-        const parsed = permissionsSchema.safeParse(claims[PERMISSION_CLAIM]);
-
-        return parsed.success ? parsed.data : [];
+        return await readPermissionClaim(contextInterface);
       } catch (error) {
         console.warn('Error fetching permissions:', error);
-        return [];
+        return undefined;
       }
     },
   };
