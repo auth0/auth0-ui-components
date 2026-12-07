@@ -1,14 +1,13 @@
 import { $ } from "execa"
 import ora from "ora"
 
-import { auth0ApiCall, throwIfApiError } from "./auth0-api.mjs"
+import { auth0ApiCall, auth0ApiGetAll, throwIfApiError } from "./auth0-api.mjs"
 import { ChangeAction, createChangeItem } from "./change-plan.mjs"
 
 // Constants
 export const DEFAULT_CONNECTION_NAME = "Universal-Components-Demo"
 export const CONNECTION_PROFILE_NAME = "Universal-Components-Profile"
 
-const MAX_CONNECTION_CLIENT_PAGES = 100
 const ONE_HOUR_IN_SECONDS = 3600
 const SEVEN_DAYS_IN_SECONDS = 604800
 const THIRTY_DAYS_IN_SECONDS = 2592000
@@ -77,31 +76,10 @@ function withSeededStrategyOverrides(existingOverrides = {}) {
  * Returns null when they can't be read in full.
  */
 async function fetchConnectionClientIds(connectionId) {
-  const clientIds = []
-  let from = null
+  const clients = await auth0ApiGetAll(`connections/${connectionId}/clients`, "clients", { take: 100 })
+  if (!clients) return null
 
-  for (let page = 0; page < MAX_CONNECTION_CLIENT_PAGES; page++) {
-    const response = await auth0ApiCall(
-      "get",
-      `connections/${connectionId}/clients`,
-      null,
-      undefined,
-      { take: 100, ...(from ? { from } : {}) }
-    )
-    if (!response || response.statusCode >= 400) return null
-
-    const clients = Array.isArray(response) ? response : response.clients
-    if (!Array.isArray(clients)) return null
-
-    clientIds.push(
-      ...clients
-        .filter((client) => client.status !== false)
-        .map((client) => client.client_id)
-    )
-    if (Array.isArray(response) || !response.next) return clientIds
-    from = response.next
-  }
-  return null
+  return clients.filter((client) => client.status !== false).map((client) => client.client_id)
 }
 
 /**

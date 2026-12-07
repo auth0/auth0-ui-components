@@ -70,29 +70,33 @@ export async function checkOrgChanges(
   })
 }
 
+const ORG_APPLICATIONS_UNREADABLE =
+  "The Org's applications couldn't be read, so the client may need to be added to them (the Auth0 CLI login needs the read:organization_clients scope)"
+
 /**
  * Whether an org's members can log in through the client. An org with app entitlement active
  * only accepts logins through the clients added to it; anything else fails with
  * "user does not belong to any organization".
- * @returns {Promise<{ entitlementActive: boolean, hasAccess: boolean }|null>} null when it can't be read
+ * Throws when the org can't be read.
+ * @returns {Promise<{ entitlementActive: boolean, associated: boolean, hasAccess: boolean }|null>} null when the org's applications can't be read
  */
 async function readOrgClientAccess(orgId, clientId) {
-  try {
-    const org = await auth0ApiCall("get", `organizations/${orgId}`)
-    if (!org || !org.is_app_entitlement_active) {
-      return { entitlementActive: false, hasAccess: true }
-    }
+  const org = throwIfApiError(
+    await auth0ApiCall("get", `organizations/${orgId}`),
+    "Couldn't read the demo Org"
+  )
+  if (!org.is_app_entitlement_active) {
+    return { entitlementActive: false, associated: false, hasAccess: true }
+  }
 
-    const entries = await auth0ApiGetAll(`organizations/${orgId}/clients`, "clients")
-    if (!entries) return null
+  const entries = await auth0ApiGetAll(`organizations/${orgId}/clients`, "clients")
+  if (!entries) return null
 
-    const hasAccess = Boolean(
-      clientId &&
-        entries.some((e) => e.client_id === clientId && e.use_for_member_access)
-    )
-    return { entitlementActive: true, hasAccess }
-  } catch {
-    return null
+  const entry = clientId ? entries.find((e) => e.client_id === clientId) : undefined
+  return {
+    entitlementActive: true,
+    associated: Boolean(entry),
+    hasAccess: Boolean(entry?.use_for_member_access),
   }
 }
 
@@ -112,7 +116,15 @@ export async function checkOrgClientAccessChanges(existingOrgs, dashboardClient)
     dashboardClient?.existing?.client_id
   )
 
-  if (!access || !access.entitlementActive || access.hasAccess) {
+  if (!access) {
+    return createChangeItem(ChangeAction.SKIP, {
+      resource,
+      name: "Demo Org",
+      reason: ORG_APPLICATIONS_UNREADABLE,
+    })
+  }
+
+  if (!access.entitlementActive || access.hasAccess) {
     return createChangeItem(ChangeAction.SKIP, { resource, name: "Demo Org" })
   }
 
@@ -214,16 +226,25 @@ export async function applyOrgsChanges(changePlan, connection) {
  */
 export async function applyOrgClientAccessChanges(orgId, clientId) {
   const access = await readOrgClientAccess(orgId, clientId)
-  if (!access || !access.entitlementActive || access.hasAccess) return
+  if (!access) {
+    ora().warn(`Skipped adding the client to the Organization's applications: ${ORG_APPLICATIONS_UNREADABLE}`)
+    return
+  }
+  if (!access.entitlementActive || access.hasAccess) return
 
   const spinner = ora({
     text: `Adding the client to the Organization's applications`,
   }).start()
 
   try {
-    const result = await auth0ApiCall("post", `organizations/${orgId}/clients`, {
-      clients: [{ client_id: clientId, use_for_member_access: true }],
-    })
+    // An existing association can't be added again (409), so it is updated instead
+    const result = access.associated
+      ? await auth0ApiCall("patch", `organizations/${orgId}/clients/${clientId}`, {
+          use_for_member_access: true,
+        })
+      : await auth0ApiCall("post", `organizations/${orgId}/clients`, {
+          clients: [{ client_id: clientId, use_for_member_access: true }],
+        })
     throwIfApiError(result, "Failed to add the client to the Org's applications")
     spinner.succeed("Added the client to the Organization's applications")
   } catch (e) {

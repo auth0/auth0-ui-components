@@ -32,7 +32,7 @@ function mergeReadBack(client, readBack) {
   return {
     ...client,
     ...body,
-    client_secret: client.client_secret ?? body.client_secret,
+    client_secret: body.client_secret ?? client.client_secret,
   }
 }
 
@@ -498,8 +498,9 @@ export async function applyDashboardClientChanges(
         await $`auth0 api get clients/${client.client_id}?fields=client_id,name,client_secret,app_type,callbacks,allowed_logout_urls,my_organization_configuration,organization_require_behavior,organization_usage,refresh_token`
       const fullClient = JSON.parse(fullClientStdout)
 
+      const created = readBackClient(client, fullClient, clientName)
       spinner.succeed(`Created ${clientName} client`)
-      return readBackClient(client, fullClient, clientName)
+      return created
     } catch (e) {
       spinner.fail(`Failed to create the ${clientName} client`)
       if (effectiveFeatureConfig.enableMyOrg) {
@@ -615,13 +616,13 @@ export async function applyDashboardClientChanges(
       }
 
       await auth0ApiCall("patch", `clients/${existing.client_id}`, updateData)
-      spinner.succeed(`Updated ${clientName} client`)
 
       // Fetch updated client with client_secret to return
       const { stdout } =
         await $`auth0 api get clients/${existing.client_id}?fields=client_id,name,client_secret,app_type,callbacks,allowed_logout_urls,my_organization_configuration,organization_require_behavior,organization_usage`
-      const updated = JSON.parse(stdout)
-      return readBackClient(existing, updated, clientName)
+      const updated = readBackClient(existing, JSON.parse(stdout), clientName)
+      spinner.succeed(`Updated ${clientName} client`)
+      return updated
     } catch (e) {
       spinner.fail(`Failed to update ${clientName} client`)
       throw e
@@ -1081,12 +1082,12 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
         // The same My Organization settings as the dashboard client, which already exists here.
         ...myOrgSharedSettings(dashboardClientId),
       })
-      if (!template) throw new Error("Missing scope create:organization_templates")
+      throwIfApiError(template, "Missing scope create:organization_templates")
     } else if (changePlan.action === ChangeAction.UPDATE) {
       const patch = buildTemplatePatch(changePlan.updates, template, refs)
       if (Object.keys(patch).length > 0) {
         template = await auth0ApiCall("patch", `organization-templates/${template.id}`, patch)
-        if (!template) throw new Error("Missing scope update:organization_templates")
+        throwIfApiError(template, "Missing scope update:organization_templates")
       }
       assignOrg = changePlan.updates.orgAssignment
     }
