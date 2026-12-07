@@ -90,6 +90,24 @@ describe('SsoProvisioningGuidedSetup', () => {
     await waitFor(() => expect(mockListScimTokens).toHaveBeenCalled());
   });
 
+  it('opens the token dialog with the Connection Profile limits', async () => {
+    renderSetup({
+      scimTokenConfig: {
+        default_expiry: 3600,
+        max_allowed_expiry: 7200,
+        scopes: ['get:users'],
+      } as React.ComponentProps<typeof SsoProvisioningGuidedSetup>['scimTokenConfig'],
+    });
+    await waitFor(() => expect(pageTitle()).toHaveTextContent('Add SCIM Template App'));
+    await userEvent.click(next());
+
+    await userEvent.click(await screen.findByRole('button', { name: /generate/i }));
+
+    expect(await screen.findByRole('checkbox', { name: 'get:users' })).toBeChecked();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.queryByText('No expiration date')).not.toBeInTheDocument();
+  });
+
   it('uses a placeholder domain in the SCIM endpoint when the domain is unknown', async () => {
     const coreClient = { ...createMockCoreClient(), getDomain: () => '' };
     renderSetup({}, { coreClient });

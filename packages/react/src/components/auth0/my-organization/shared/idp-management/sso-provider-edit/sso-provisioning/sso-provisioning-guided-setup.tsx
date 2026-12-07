@@ -55,6 +55,7 @@ export function SsoProvisioningGuidedSetup({
   onListScimTokens,
   onCreateScimToken,
   onDeleteScimToken,
+  scimTokenConfig,
   permissions,
   readOnly,
   styling,
@@ -77,6 +78,7 @@ export function SsoProvisioningGuidedSetup({
           onListScimTokens={onListScimTokens}
           onCreateScimToken={onCreateScimToken}
           onDeleteScimToken={onDeleteScimToken}
+          scimTokenConfig={scimTokenConfig}
           permissions={permissions}
           readOnly={readOnly}
           customMessages={manageTokenMessages}
@@ -91,6 +93,7 @@ export function SsoProvisioningGuidedSetup({
       onListScimTokens,
       onCreateScimToken,
       onDeleteScimToken,
+      scimTokenConfig,
       permissions,
       readOnly,
       manageTokenMessages,

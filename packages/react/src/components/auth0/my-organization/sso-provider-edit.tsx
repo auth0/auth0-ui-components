@@ -273,6 +273,7 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
             onListScimTokens={listScimTokens}
             onCreateScimToken={createScimToken}
             onDeleteScimToken={deleteScimToken}
+            scimTokenConfig={scimTokenConfig}
             permissions={permissions}
             readOnly={readOnly}
             styling={styling}
