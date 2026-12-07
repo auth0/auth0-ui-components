@@ -44,6 +44,9 @@ const BOOTSTRAP_SCOPES = [
   "create:organization_templates",
   "update:organization_templates",
   "update:organizations",
+  "read:organization_clients",
+  "create:organization_clients",
+  "update:organization_clients",
 ]
 
 /**

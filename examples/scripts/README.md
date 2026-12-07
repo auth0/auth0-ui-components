@@ -71,13 +71,13 @@ The script creates and configures the following Auth0 resources based on your fe
 
 ### Core Resources (always created)
 
-| Resource                   | Details                                                                                                                                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Application**            | SPA or Regular Web Application configured for `http://localhost:5173` with refresh token rotation and organization settings                                                                                                                                                              |
-| **Database Connection**    | `Universal-Components-Demo` connection enabled for the application                                                                                                                                                                                                                       |
-| **Connection Profile**     | `Universal-Components-Profile` with SCIM and Universal Logout enabled. Domains are optional for identity providers (`domain_aliases_config`). SCIM tokens default to 1 hour, up to 30 days, with all user scopes; Okta tokens are limited to `get:users` and `patch:users`, up to 7 days |
-| **User Attribute Profile** | Attribute mappings for the application                                                                                                                                                                                                                                                   |
-| **Tenant Settings**        | Friendly name, identifier-first login prompt                                                                                                                                                                                                                                             |
+| Resource                   | Details                                                                                                                                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Application**            | SPA or Regular Web Application configured for `http://localhost:5173` with refresh token rotation and organization settings                                                                                                                                                                                         |
+| **Database Connection**    | `Universal-Components-Demo` connection enabled for the application                                                                                                                                                                                                                                                  |
+| **Connection Profile**     | `Universal-Components-Profile` with SCIM and Universal Logout enabled. Domains are optional for identity providers (`domain_aliases_config`). SCIM tokens default to 1 hour, up to 30 days, with all user scopes; Okta tokens are limited to `get:users`, `post:users`, `put:users` and `patch:users`, up to 7 days |
+| **User Attribute Profile** | Attribute mappings for the application                                                                                                                                                                                                                                                                              |
+| **Tenant Settings**        | Friendly name, identifier-first login prompt                                                                                                                                                                                                                                                                        |
 
 ### My Organization Resources (if enabled)
 
@@ -135,12 +135,15 @@ read:organization_templates
 create:organization_templates
 update:organization_templates
 update:organizations
+read:organization_clients
+create:organization_clients
+update:organization_clients
 ```
 
 If you need to manually authenticate the Auth0 CLI with these scopes:
 
 ```bash
-auth0 login --scopes "read:connection_profiles,create:connection_profiles,update:connection_profiles,read:user_attribute_profiles,create:user_attribute_profiles,update:user_attribute_profiles,read:client_grants,create:client_grants,update:client_grants,delete:client_grants,read:connections,create:connections,update:connections,create:organization_connections,create:organization_members,create:organization_member_roles,read:clients,create:clients,update:clients,read:client_keys,read:roles,create:roles,update:roles,read:resource_servers,create:resource_servers,update:resource_servers,update:tenant_settings,read:organization_templates,create:organization_templates,update:organization_templates,update:organizations"
+auth0 login --scopes "read:connection_profiles,create:connection_profiles,update:connection_profiles,read:user_attribute_profiles,create:user_attribute_profiles,update:user_attribute_profiles,read:client_grants,create:client_grants,update:client_grants,delete:client_grants,read:connections,create:connections,update:connections,create:organization_connections,create:organization_members,create:organization_member_roles,read:clients,create:clients,update:clients,read:client_keys,read:roles,create:roles,update:roles,read:resource_servers,create:resource_servers,update:resource_servers,update:tenant_settings,read:organization_templates,create:organization_templates,update:organization_templates,update:organizations,read:organization_clients,create:organization_clients,update:organization_clients"
 ```
 
 ## Generated Environment Variables
