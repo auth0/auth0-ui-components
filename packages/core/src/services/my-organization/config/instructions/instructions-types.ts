@@ -24,7 +24,7 @@ export type IdpInstructionsGoogleAppsConfigureConnectionComponent =
   MyOrganization.IdpInstructionsGoogleAppsConfigureConnectionComponent;
 export type IdpInstructionsVersionInfo = MyOrganization.IdpInstructionsVersionInfo;
 export type IdpInstructionsLifecycleStatus = MyOrganization.IdpInstructionsLifecycleStatusEnum;
-export type IdpInstructionsLocale = MyOrganization.IdpInstructionsLocaleEnum | 'es' | 'fr' | 'ja';
+export type IdpInstructionsLocale = MyOrganization.IdpInstructionsLocaleEnum;
 
 // Provisioning instructions
 export type IdpProvisioningInstructionsResponse =
