@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTranslator } from '@/hooks/shared/use-translator';
+import { SCIM_NAMESPACE } from '@/lib/constants/my-organization/idp-management/idp-management-constants';
 import { cn } from '@/lib/utils';
 import type { SsoProviderAttributeMappingsProps } from '@/types/my-organization/idp-management/sso-provider/sso-provider-edit-types';
 
@@ -25,8 +26,6 @@ type AttributeItem = BaseUserAttributeMapItem & {
   provisioning_field?: string;
   sso_field?: string[];
 };
-
-export const SCIM_NAMESPACE = 'urn:ietf:params:scim:schemas:core:2.0:User';
 
 const CHANGE_STATUS = {
   UPDATED: 'updated',

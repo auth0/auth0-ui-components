@@ -122,6 +122,9 @@ export const CONFIGURE_CONNECTION_CONTENT_TYPES = [
 
 export const EMPTY_INSTRUCTION_PAGES: InstructionsPageItem[] = [];
 
+/** SCIM core User schema namespace. */
+export const SCIM_NAMESPACE = 'urn:ietf:params:scim:schemas:core:2.0:User';
+
 export const CONFIGURE_ORG_DOMAINS_DOCS_URL =
   'https://auth0.com/docs/get-started/universal-components/web/components/configure-org-domains';
 
