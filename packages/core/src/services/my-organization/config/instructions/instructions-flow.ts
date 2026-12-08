@@ -23,7 +23,7 @@ const ENTRY_CONDITION_CHECKS: Record<
   if_group_provisioning_enabled: (context) => context.groupProvisioningEnabled,
 };
 
-const SUPPORTED_LOCALES: readonly IdpInstructionsLocale[] = ['en'];
+const SUPPORTED_LOCALES: readonly IdpInstructionsLocale[] = ['en', 'es', 'fr', 'ja'];
 const DEFAULT_LOCALE: IdpInstructionsLocale = 'en';
 
 /**
