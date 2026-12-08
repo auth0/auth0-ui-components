@@ -260,6 +260,23 @@ read:my_org:user_stores
 
 </details>
 
+If you use the My Account features, also add the following My Account API scopes to the role:
+
+<details>
+<summary>Required My Account API scopes</summary>
+
+```
+create:me:authentication_methods
+read:me:authentication_methods
+update:me:authentication_methods
+delete:me:authentication_methods
+read:me:factors
+read:me:organizations
+create:me:organizations
+```
+
+</details>
+
 > [!NOTE]
 > The user's token will only include permissions that exist in both their assigned role and the User Access Authorization settings configured in step 3.
 
