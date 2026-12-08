@@ -7,10 +7,10 @@
 
 import { buildScimEndpointUrl } from '@auth0/universal-components-core';
 
-import { SCIM_NAMESPACE } from '@/components/auth0/my-organization/shared/idp-management/sso-provider-edit/sso-provider-attribute-mappings';
 import { SsoServiceProviderField } from '@/components/auth0/my-organization/shared/idp-management/sso-provider-shared/sso-service-provider-field';
 import { useCoreClient } from '@/hooks/shared/use-core-client';
 import { useTranslator } from '@/hooks/shared/use-translator';
+import { SCIM_NAMESPACE } from '@/lib/constants/my-organization/idp-management/idp-management-constants';
 import type {
   InstructionContentProps,
   InstructionRenderers,
