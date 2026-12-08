@@ -1,5 +1,5 @@
 import {
-  GOOGLE_WORKSPACE_CONSENT_TIMING,
+  IDP_POLL_TIMING,
   type DirectoryProvisioningConfig,
   type DirectoryProvisioningConsentStatus,
   type IdpKnownResponse,
@@ -22,7 +22,7 @@ vi.mock('@/hooks/my-organization/shared/services/use-google-workspace-provisioni
 
 const { mockedShowToast } = mockToast();
 
-const { VERIFY_INTERVAL_MS, MAX_POLL_MS } = GOOGLE_WORKSPACE_CONSENT_TIMING;
+const { INTERVAL_MS, MAX_DURATION_MS } = IDP_POLL_TIMING;
 
 const TICKET_URL = 'https://auth0.example.com/provisioning-ticket';
 
@@ -166,7 +166,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       expect(mockWindowOpen).toHaveBeenCalledWith(TICKET_URL, '_blank', 'noopener,noreferrer');
       expect(service.startConsent).toHaveBeenCalledTimes(1);
       expect(result.current.model.consentPhase).toBe('waiting');
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(1);
     });
 
@@ -194,7 +194,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       expect(result.current.model.consentPhase).toBe('idle');
       expect(result.current.model.isDisableModalOpen).toBe(false);
       expect(service.deleteConfig).not.toHaveBeenCalled();
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).not.toHaveBeenCalled();
     });
 
@@ -262,11 +262,11 @@ describe('useGoogleWorkspaceProvisioning', () => {
       const { result } = renderProvisioning();
       await startConsent(result);
 
-      await advance(VERIFY_INTERVAL_MS - 1);
+      await advance(INTERVAL_MS - 1);
       expect(service.verifyConsent).not.toHaveBeenCalled();
       await advance(1);
       expect(service.verifyConsent).toHaveBeenCalledTimes(1);
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(2);
     });
 
@@ -275,7 +275,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
       rerender();
 
       expect(service.refetchConfig).toHaveBeenCalled();
@@ -289,7 +289,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
         message: 'google_workspace_provisioning.connected_success',
       });
 
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(1);
     });
 
@@ -298,7 +298,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
       await act(async () => {
         await result.current.actions.confirmEnableAutoSyncModal();
       });
@@ -315,7 +315,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(result.current.model.isEnableAutoSyncModalOpen).toBe(false);
       expect(mockedShowToast).toHaveBeenCalledWith({
@@ -331,7 +331,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(result.current.model.isGranted).toBe(true);
       expect(result.current.model.isEnableAutoSyncModalOpen).toBe(false);
@@ -345,9 +345,9 @@ describe('useGoogleWorkspaceProvisioning', () => {
       const { result } = renderProvisioning();
       await startConsent(result);
 
-      await advance(MAX_POLL_MS - VERIFY_INTERVAL_MS);
+      await advance(MAX_DURATION_MS - INTERVAL_MS);
       expect(result.current.model.consentPhase).toBe('waiting');
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(result.current.model.consentPhase).toBe('failed');
       expect(result.current.model.consentPhase).not.toBe('waiting');
@@ -356,8 +356,8 @@ describe('useGoogleWorkspaceProvisioning', () => {
         message: 'google_workspace_provisioning.connect_error',
       });
       const calls = vi.mocked(service.verifyConsent).mock.calls.length;
-      expect(calls).toBe(MAX_POLL_MS / VERIFY_INTERVAL_MS);
-      await advance(MAX_POLL_MS);
+      expect(calls).toBe(MAX_DURATION_MS / INTERVAL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(calls);
     });
 
@@ -367,14 +367,14 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockRejectedValue(error);
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(result.current.model.consentPhase).toBe('failed');
       expect(mockHandleError).toHaveBeenCalledWith(error, {
         fallbackMessage: 'google_workspace_provisioning.connect_error',
       });
       expect(mockedShowToast).not.toHaveBeenCalled();
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(1);
     });
 
@@ -385,7 +385,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
         status: 'error' as DirectoryProvisioningConsentStatus,
       });
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(result.current.model.consentPhase).toBe('failed');
       expect(service.refetchConfig).not.toHaveBeenCalled();
@@ -393,7 +393,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
         type: 'error',
         message: 'google_workspace_provisioning.connect_error',
       });
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(1);
     });
 
@@ -404,7 +404,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
 
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(result.current.model.consentPhase).toBe('failed');
       expect(mockHandleError).toHaveBeenCalledWith(error, {
@@ -416,10 +416,10 @@ describe('useGoogleWorkspaceProvisioning', () => {
     it('does not check on focus sooner than the verify interval after the last check', async () => {
       const { result } = renderProvisioning();
       await startConsent(result);
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
       expect(service.verifyConsent).toHaveBeenCalledTimes(1);
 
-      await advance(VERIFY_INTERVAL_MS - 2_000);
+      await advance(INTERVAL_MS - 2_000);
       await act(async () => {
         window.dispatchEvent(new Event('focus'));
       });
@@ -450,14 +450,14 @@ describe('useGoogleWorkspaceProvisioning', () => {
       expect(result.current.model.consentPhase).toBe('idle');
       expect(result.current.model.isConsentPending).toBe(false);
       expect(service.startConsent).not.toHaveBeenCalled();
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).not.toHaveBeenCalled();
     });
 
     it('retry after a failure restarts polling at the verify interval', async () => {
       const { result } = renderProvisioning();
       await startConsent(result);
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(result.current.model.consentPhase).toBe('failed');
       const calls = vi.mocked(service.verifyConsent).mock.calls.length;
 
@@ -467,7 +467,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
 
       expect(service.startConsent).toHaveBeenCalledTimes(2);
       expect(result.current.model.consentPhase).toBe('waiting');
-      await advance(VERIFY_INTERVAL_MS - 1);
+      await advance(INTERVAL_MS - 1);
       expect(service.verifyConsent).toHaveBeenCalledTimes(calls);
       await advance(1);
       expect(service.verifyConsent).toHaveBeenCalledTimes(calls + 1);
@@ -478,7 +478,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
 
       unmount();
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
 
       expect(service.verifyConsent).not.toHaveBeenCalled();
     });
@@ -502,7 +502,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       expect(mockWindowOpen).not.toHaveBeenCalled();
       expect(result.current.model.state).toBe('not_connected');
       expect(mockedShowToast).toHaveBeenCalledWith({ type: 'error', message: 'general_error' });
-      await advance(MAX_POLL_MS);
+      await advance(MAX_DURATION_MS);
       expect(service.verifyConsent).not.toHaveBeenCalled();
     });
 
@@ -551,7 +551,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       expect(result.current.model.consentPhase).toBe('waiting');
 
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       expect(service.refetchConfig).toHaveBeenCalled();
       expect(result.current.model.consentPhase).toBe('idle');
@@ -564,7 +564,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       const { result } = renderProvisioning();
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       await act(async () => {
         await result.current.actions.confirmEnableAutoSyncModal();
@@ -584,7 +584,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       const { result } = renderProvisioning();
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       await act(async () => {
         await result.current.actions.confirmEnableAutoSyncModal();
@@ -598,7 +598,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       const { result } = renderProvisioning();
       await startConsent(result);
       vi.mocked(service.verifyConsent).mockResolvedValue({ status: 'complete' });
-      await advance(VERIFY_INTERVAL_MS);
+      await advance(INTERVAL_MS);
 
       act(() => result.current.actions.dismissEnableAutoSyncModal());
 
@@ -741,7 +741,7 @@ describe('useGoogleWorkspaceProvisioning', () => {
       await startConsent(result);
       const { model } = result.current;
 
-      await advance(VERIFY_INTERVAL_MS * 10);
+      await advance(INTERVAL_MS * 10);
 
       expect(service.verifyConsent).toHaveBeenCalledTimes(10);
       expect(result.current.model).toBe(model);

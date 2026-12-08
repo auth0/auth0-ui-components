@@ -53,3 +53,9 @@ export const IDP_ACCESS_LEVELS = {
 } as const satisfies Record<string, IdpAccessLevel>;
 
 export const DEFAULT_IDP_ACCESS_LEVEL: IdpAccessLevel = IDP_ACCESS_LEVELS.FULL;
+
+export const IDP_POLL_TIMING = {
+  INTERVAL_MS: 5_000,
+  MAX_DURATION_MS: 10 * 60_000,
+  MAX_ATTEMPTS: 120,
+} as const;
