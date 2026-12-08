@@ -42,7 +42,7 @@ import type { SsoProvisioningTabProps } from '@/types/my-organization/idp-manage
  * @param props.isSyncingAttributes - Whether attribute sync is in progress.
  * @param props.permissions - What the current user is allowed to do.
  * @param props.readOnly - Whether the component is in read-only mode
- * @param props.onStartGuidedSetup - Shows "Guided Setup" and opens it, turning provisioning on first when it's off.
+ * @param props.onStartGuidedSetup - Shows "Guided Setup" once provisioning is on, and opens it.
  * @param props.guidedSetupMessages - Custom messages for the guided setup texts shown on this tab.
  * @param props.focusGuidedSetupButton - Moves focus to the Guided Setup button once it shows, after returning from guided setup.
  * @param props.onCreateProvisioning - Turns provisioning on through the host's provisioning actions.
@@ -137,13 +137,11 @@ export function SsoProvisioningTab({
     isLoading || !provider?.id || !provider.is_enabled || !canToggleProvisioning;
 
   const strategy = provider?.strategy as IdpStrategy | undefined;
-  const canTurnProvisioningOn =
-    Boolean(provider?.id) && Boolean(provider?.is_enabled) && permissions.canCreateProvisioning;
   const canOfferGuidedSetup =
     Boolean(onStartGuidedSetup) &&
     !readOnly &&
     permissions.canReadConfiguration &&
-    (isProvisioningEnabled || canTurnProvisioningOn);
+    isProvisioningEnabled;
   const { instructions: provisioningInstructions } = useGuidedSetupInstructions(
     'provisioning',
     strategy,
@@ -154,11 +152,9 @@ export function SsoProvisioningTab({
     provisioningInstructions?.version_info?.lifecycle_status === 'deprecated';
   const { t: tGuided } = useTranslator('idp_management.sso_guided_setup', guidedSetupMessages);
 
-  const [isStartingGuidedSetup, setStartingGuidedSetup] = React.useState(false);
-
   const guidedSetupButtonRef = React.useRef<HTMLButtonElement>(null);
   const hasFocusedGuidedSetupButton = React.useRef(false);
-  const isGuidedSetupButtonDisabled = isStartingGuidedSetup || isLoading || isGuidedSetupDeprecated;
+  const isGuidedSetupButtonDisabled = isLoading || isGuidedSetupDeprecated;
   React.useEffect(() => {
     if (
       !focusGuidedSetupButton ||
@@ -171,19 +167,6 @@ export function SsoProvisioningTab({
     hasFocusedGuidedSetupButton.current = true;
     guidedSetupButtonRef.current?.focus();
   }, [focusGuidedSetupButton, showGuidedSetup, isGuidedSetupButtonDisabled]);
-  const handleStartGuidedSetup = async () => {
-    if (!onStartGuidedSetup) return;
-    if (isProvisioningEnabled) {
-      onStartGuidedSetup();
-      return;
-    }
-    setStartingGuidedSetup(true);
-    const config = await onCreateProvisioning({ guided: true })
-      .then(() => fetchProvisioning())
-      .catch(() => null);
-    setStartingGuidedSetup(false);
-    if (config) onStartGuidedSetup();
-  };
 
   const provisioningToggle = (
     <span>
@@ -235,7 +218,7 @@ export function SsoProvisioningTab({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={handleStartGuidedSetup}
+                    onClick={onStartGuidedSetup}
                     disabled={isGuidedSetupButtonDisabled}
                     className={cn(
                       'flex items-center gap-2',
