@@ -3,14 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { SsoProvisioningTab } from '@/components/auth0/my-organization/shared/idp-management/sso-provider-edit/sso-provisioning/sso-provisioning-tab';
+import { createMockCoreClient } from '@/tests/utils/__mocks__/core/core-client.mocks';
+import { createMockIdpProvisioningInstructions } from '@/tests/utils/__mocks__/my-organization/idp-management/idp-instructions.mocks';
 import {
   mockProvider,
   SsoProvisioningProps,
   mockOnCreateProvisioning,
-  mockOnDeleteProvisioning,
-  mockOnListScimTokens,
-  mockOnCreateScimToken,
-  mockOnDeleteScimToken,
   mockFetchProvisioning,
 } from '@/tests/utils/__mocks__/my-organization/idp-management/sso-provider-edit/sso-provisioning/sso-provisioning-tab.mocks';
 import {
@@ -18,29 +16,7 @@ import {
   createIdpPermissions,
 } from '@/tests/utils/__mocks__/permissions/permission.mocks';
 import { renderWithProviders } from '@/tests/utils/test-provider';
-
-const createMockSsoProviderEditReturn = (overrides = {}) => ({
-  provisioningConfig: null,
-  isProvisioningLoading: false,
-  isProvisioningUpdating: false,
-  isProvisioningDeleting: false,
-  isScimTokensLoading: false,
-  isScimTokenCreating: false,
-  isScimTokenDeleting: false,
-  fetchProvisioning: mockFetchProvisioning,
-  createProvisioning: mockOnCreateProvisioning,
-  deleteProvisioning: mockOnDeleteProvisioning,
-  listScimTokens: mockOnListScimTokens,
-  createScimToken: mockOnCreateScimToken,
-  deleteScimToken: mockOnDeleteScimToken,
-  ...overrides,
-});
-
-const mockUseSsoProviderEdit = vi.fn(() => createMockSsoProviderEditReturn());
-
-vi.mock('@/hooks/my-organization/use-sso-provider-edit', () => ({
-  useSsoProviderEdit: () => mockUseSsoProviderEdit(),
-}));
+import type { SsoProvisioningTabProps } from '@/types/my-organization/idp-management/sso-provisioning/sso-provisioning-tab-types';
 
 describe('SsoProvisioningTab', () => {
   const renderComponent = (props = {}) => {
@@ -67,6 +43,23 @@ describe('SsoProvisioningTab', () => {
     expect(switchElement).not.toBeChecked();
   });
 
+  it('should turn provisioning on through the host callback', async () => {
+    const hostCreate = vi.fn().mockResolvedValue(undefined);
+    mockFetchProvisioning.mockResolvedValue(null);
+    renderComponent({ onCreateProvisioning: hostCreate });
+
+    await userEvent.click(screen.getByRole('switch'));
+
+    await waitFor(() => expect(hostCreate).toHaveBeenCalledTimes(1));
+    expect(mockOnCreateProvisioning).not.toHaveBeenCalled();
+  });
+
+  it('should show the host loading state while provisioning is being turned on', () => {
+    renderComponent({ isProvisioningUpdating: true });
+
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
   it('should disable switch when provider id is missing', () => {
     renderComponent({ provider: { ...mockProvider, id: '' } });
 
@@ -77,7 +70,7 @@ describe('SsoProvisioningTab', () => {
   it('should render loading state', () => {
     renderComponent({ isProvisioningLoading: true });
 
-    expect(screen.getByRole('switch')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
   it('should render with null provisioningConfig', () => {
@@ -170,12 +163,9 @@ describe('SsoProvisioningTab', () => {
     it('should show correct tooltip based on provider and provisioning state', async () => {
       // State 1: Provider disabled
       const user = userEvent.setup();
-      mockUseSsoProviderEdit.mockReturnValueOnce(
-        createMockSsoProviderEditReturn({
-          provisioningConfig: null,
-        }),
-      );
       const { unmount: unmount1 } = renderComponent({
+        provisioningConfig: null,
+
         provider: { ...mockProvider, is_enabled: false },
       });
 
@@ -189,12 +179,9 @@ describe('SsoProvisioningTab', () => {
       unmount1();
 
       // State 2: Provider enabled, provisioning enabled
-      mockUseSsoProviderEdit.mockReturnValueOnce(
-        createMockSsoProviderEditReturn({
-          provisioningConfig: { id: 'provisioning_123' },
-        }),
-      );
       const { unmount: unmount2 } = renderComponent({
+        provisioningConfig: { id: 'provisioning_123' },
+
         provider: { ...mockProvider, is_enabled: true },
       });
 
@@ -208,12 +195,9 @@ describe('SsoProvisioningTab', () => {
       unmount2();
 
       // State 3: Provider enabled, provisioning disabled
-      mockUseSsoProviderEdit.mockReturnValueOnce(
-        createMockSsoProviderEditReturn({
-          provisioningConfig: null,
-        }),
-      );
       renderComponent({
+        provisioningConfig: null,
+
         provider: { ...mockProvider, is_enabled: true },
       });
 
@@ -227,13 +211,10 @@ describe('SsoProvisioningTab', () => {
     });
 
     it('should not show tooltip when loading spinner is displayed', () => {
-      mockUseSsoProviderEdit.mockReturnValueOnce(
-        createMockSsoProviderEditReturn({
-          provisioningConfig: null,
-          isProvisioningLoading: true,
-        }),
-      );
-      renderComponent();
+      renderComponent({
+        provisioningConfig: null,
+        isProvisioningLoading: true,
+      });
 
       // When loading, spinner is shown instead of switch
       expect(screen.queryByRole('switch')).not.toBeInTheDocument();
@@ -241,12 +222,9 @@ describe('SsoProvisioningTab', () => {
 
     it('should show tooltip on keyboard focus', async () => {
       const user = userEvent.setup();
-      mockUseSsoProviderEdit.mockReturnValueOnce(
-        createMockSsoProviderEditReturn({
-          provisioningConfig: null,
-        }),
-      );
       renderComponent({
+        provisioningConfig: null,
+
         provider: { ...mockProvider, is_enabled: true },
       });
 
@@ -260,12 +238,10 @@ describe('SsoProvisioningTab', () => {
 
     it('should show provider disabled tooltip even when switch is disabled', async () => {
       const user = userEvent.setup();
-      mockUseSsoProviderEdit.mockReturnValueOnce(
-        createMockSsoProviderEditReturn({
-          provisioningConfig: null,
-        }),
-      );
-      renderComponent({ provider: { ...mockProvider, is_enabled: false, id: '' } });
+      renderComponent({
+        provisioningConfig: null,
+        provider: { ...mockProvider, is_enabled: false, id: '' },
+      });
 
       const switchElement = screen.getByRole('switch');
       expect(switchElement).toBeDisabled();
@@ -276,6 +252,33 @@ describe('SsoProvisioningTab', () => {
         const tooltip = screen.getByRole('tooltip', { hidden: true });
         expect(tooltip).toHaveTextContent('header.provider_disabled_tooltip');
       });
+    });
+  });
+
+  describe('view-supplied data', () => {
+    it('renders provisioning from the provisioningConfig prop', () => {
+      renderComponent({ provisioningConfig: { strategy: 'waad', attributes: [] } });
+
+      expect(screen.getByRole('switch')).toBeChecked();
+    });
+
+    it('fetches provisioning through the onFetchProvisioning prop on mount', () => {
+      renderComponent();
+
+      expect(mockFetchProvisioning).toHaveBeenCalled();
+    });
+
+    it('turns provisioning off through the host callback so its actions apply', async () => {
+      const hostDelete = vi.fn().mockResolvedValue(undefined);
+      renderComponent({
+        provisioningConfig: { strategy: 'waad', attributes: [] },
+        onDeleteProvisioning: hostDelete,
+      });
+
+      await userEvent.click(screen.getByRole('switch'));
+      await userEvent.click(await screen.findByRole('button', { name: /delete_button_label/ }));
+
+      await waitFor(() => expect(hostDelete).toHaveBeenCalledTimes(1));
     });
   });
 
@@ -310,6 +313,69 @@ describe('SsoProvisioningTab', () => {
       });
 
       expect(screen.getByRole('button', { name: /sync_button_label/i })).toBeEnabled();
+    });
+  });
+
+  describe('guided setup', () => {
+    const PROVISIONING_ON = {
+      provisioningConfig: { strategy: 'waad', attributes: [] } as unknown as NonNullable<
+        SsoProvisioningTabProps['provisioningConfig']
+      >,
+    };
+    const guidedSetupButton = () =>
+      screen.queryByRole('button', { name: /guided_setup_button_label/ });
+
+    it('offers guided setup when provisioning is on and the strategy has instructions', async () => {
+      const onStartGuidedSetup = vi.fn();
+      renderComponent({ ...PROVISIONING_ON, onStartGuidedSetup });
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: /guided_setup_button_label/ }),
+      );
+
+      expect(onStartGuidedSetup).toHaveBeenCalled();
+    });
+
+    it('is not offered unless enabled', async () => {
+      renderComponent(PROVISIONING_ON);
+
+      await waitFor(() => expect(screen.getByRole('switch')).toBeChecked());
+      expect(guidedSetupButton()).not.toBeInTheDocument();
+    });
+
+    it('disables guided setup for deprecated instructions', async () => {
+      const coreClient = createMockCoreClient();
+      const { identityProviderProvisioningInstructions } =
+        coreClient.getMyOrganizationApiClient().organization.configuration;
+      vi.mocked(identityProviderProvisioningInstructions.get).mockResolvedValue(
+        createMockIdpProvisioningInstructions('waad', {
+          version_info: { version: '1', lifecycle_status: 'deprecated' },
+        }),
+      );
+      const onStartGuidedSetup = vi.fn();
+      renderWithProviders(
+        <SsoProvisioningTab
+          permissions={ALL_IDP_PERMISSIONS}
+          {...SsoProvisioningProps}
+          {...PROVISIONING_ON}
+          onStartGuidedSetup={onStartGuidedSetup}
+        />,
+        { coreClient },
+      );
+
+      const button = await screen.findByRole('button', { name: /guided_setup_button_label/ });
+      expect(button).toBeDisabled();
+      await userEvent.hover(button.parentElement!);
+      expect((await screen.findAllByText('lifecycle.deprecated')).length).toBeGreaterThan(0);
+    });
+
+    it('is not offered while provisioning is off', async () => {
+      const onStartGuidedSetup = vi.fn();
+      renderComponent({ onStartGuidedSetup });
+
+      await waitFor(() => expect(screen.getByRole('switch')).not.toBeChecked());
+      expect(guidedSetupButton()).not.toBeInTheDocument();
+      expect(mockOnCreateProvisioning).not.toHaveBeenCalled();
     });
   });
 });

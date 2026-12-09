@@ -54,6 +54,7 @@ function generateRandomSecret() {
 const MYORG_SCOPES = [
   "read:my_org:details",
   "update:my_org:details",
+  "delete:my_org:organizations",
   "read:my_org:identity_providers",
   "create:my_org:identity_providers",
   "update:my_org:identity_providers",
@@ -64,6 +65,8 @@ const MYORG_SCOPES = [
   "create:my_org:identity_providers_provisioning",
   "update:my_org:identity_providers_provisioning",
   "delete:my_org:identity_providers_provisioning",
+  "create:my_org:identity_providers_tests",
+  "read:my_org:identity_providers_tests",
   "create:my_org:identity_providers_domains",
   "delete:my_org:identity_providers_domains",
   "read:my_org:identity_providers_scim_tokens",
@@ -91,6 +94,8 @@ const MYACCOUNT_SCOPES = [
   "delete:me:authentication_methods",
   "update:me:authentication_methods",
   "read:me:factors",
+  "read:me:organizations",
+  "create:me:organizations",
 ]
 
 /**
@@ -134,7 +139,9 @@ NEXT_PUBLIC_ENABLE_MY_ACCOUNT='${enableMyAccount}'
     // Default to SPA env vars
     envContent = `# Auth0 Configuration (managed by bootstrap script)
 VITE_AUTH0_DOMAIN='${domain}'
-VITE_AUTH0_CLIENT_ID='${dashboardClientId}'`
+VITE_AUTH0_CLIENT_ID='${dashboardClientId}'
+# Feature Flags
+VITE_ENABLE_MY_ACCOUNT='${featureConfig.enableMyAccount ? 'true' : 'false'}'`
   }
   return envContent;
 }

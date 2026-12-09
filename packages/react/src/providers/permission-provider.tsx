@@ -11,7 +11,8 @@ import type {
 export const PermissionContext = React.createContext<PermissionContextValue | null>(null);
 
 /**
- * Provides the current user's permissions to descendants.
+ * Provides the current user's permissions to descendants. Permissions are fetched the first time a
+ * descendant calls `usePermissions`, so pages without gated components make no token request.
  * @param props - Provider props.
  * @param props.children - Child components.
  * @param props.isAuthenticated - Whether the user is authenticated.
@@ -25,10 +26,14 @@ export function PermissionProvider({
   disablePermissionEnforcement = false,
 }: PermissionProviderProps): React.JSX.Element {
   const { coreClient } = useCoreClient();
-  const [permissions, setPermissions] = React.useState<string[]>([]);
+  const [permissions, setPermissions] = React.useState<string[] | undefined>(undefined);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [isRequested, setIsRequested] = React.useState(false);
+  const requestPermissions = React.useCallback(() => setIsRequested(true), []);
 
   React.useEffect(() => {
+    if (!isRequested) return;
+
     let cancelled = false;
 
     /**
@@ -53,7 +58,7 @@ export function PermissionProvider({
       } catch (error) {
         console.warn('Failed to fetch permissions:', error);
         if (!cancelled) {
-          setPermissions([]);
+          setPermissions(undefined);
         }
       } finally {
         if (!cancelled) {
@@ -67,11 +72,11 @@ export function PermissionProvider({
     return () => {
       cancelled = true;
     };
-  }, [coreClient, isAuthenticated, disablePermissionEnforcement]);
+  }, [isRequested, coreClient, isAuthenticated, disablePermissionEnforcement]);
 
   const value = React.useMemo<PermissionContextValue>(
-    () => ({ permissions, isLoading, disablePermissionEnforcement }),
-    [permissions, isLoading, disablePermissionEnforcement],
+    () => ({ permissions, isLoading, disablePermissionEnforcement, requestPermissions }),
+    [permissions, isLoading, disablePermissionEnforcement, requestPermissions],
   );
 
   return <PermissionContext.Provider value={value}>{children}</PermissionContext.Provider>;

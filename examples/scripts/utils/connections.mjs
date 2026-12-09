@@ -1,12 +1,32 @@
 import { $ } from "execa"
 import ora from "ora"
 
-import { auth0ApiCall } from "./auth0-api.mjs"
+import { auth0ApiCall, auth0ApiGetAll, throwIfApiError } from "./auth0-api.mjs"
 import { ChangeAction, createChangeItem } from "./change-plan.mjs"
 
 // Constants
 export const DEFAULT_CONNECTION_NAME = "Universal-Components-Demo"
 export const CONNECTION_PROFILE_NAME = "Universal-Components-Profile"
+
+const ONE_HOUR_IN_SECONDS = 3600
+const SEVEN_DAYS_IN_SECONDS = 604800
+const THIRTY_DAYS_IN_SECONDS = 2592000
+
+// SCIM token limits applied to every strategy
+const SCIM_TOKEN_LIMITS = {
+  scopes: ["get:users", "post:users", "patch:users", "delete:users", "put:users"],
+  default_expiry: ONE_HOUR_IN_SECONDS,
+  max_allowed_expiry: THIRTY_DAYS_IN_SECONDS,
+}
+
+// Stricter limits for one strategy, so the demo shows a strategy override
+const SCIM_TOKEN_LIMITS_BY_STRATEGY = {
+  okta: {
+    scopes: ["get:users", "post:users", "put:users", "patch:users"],
+    default_expiry: ONE_HOUR_IN_SECONDS,
+    max_allowed_expiry: SEVEN_DAYS_IN_SECONDS,
+  },
+}
 
 /**
  * Compare arrays without regard to order
@@ -19,9 +39,87 @@ function arraysEqual(arr1, arr2) {
   return sorted1.every((val, idx) => val === sorted2[idx])
 }
 
+/**
+ * Compare SCIM token limits (scopes in any order)
+ */
+function scimTokenLimitsMatch(existing, desired) {
+  return (
+    arraysEqual(existing?.scopes, desired.scopes) &&
+    existing?.default_expiry === desired.default_expiry &&
+    existing?.max_allowed_expiry === desired.max_allowed_expiry
+  )
+}
+
+/**
+ * Seed the strategy overrides we manage, keeping any others already on the profile
+ */
+function withSeededStrategyOverrides(existingOverrides = {}) {
+  const overrides = { ...existingOverrides }
+  for (const [strategy, tokens] of Object.entries(
+    SCIM_TOKEN_LIMITS_BY_STRATEGY
+  )) {
+    overrides[strategy] = {
+      ...overrides[strategy],
+      provisioning: { scim: { tokens } },
+    }
+  }
+  return overrides
+}
+
 // ============================================================================
 // CHECK FUNCTIONS - Determine what changes are needed
 // ============================================================================
+
+/**
+ * Client IDs enabled on a connection. The connection itself no longer lists them,
+ * so they are read from its clients endpoint.
+ * Returns null when they can't be read in full.
+ */
+async function fetchConnectionClientIds(connectionId) {
+  const clients = await auth0ApiGetAll(`connections/${connectionId}/clients`, "clients", { take: 100 })
+  if (!clients) return null
+
+  return clients.filter((client) => client.status !== false).map((client) => client.client_id)
+}
+
+/**
+ * Enable clients on a connection and read them back to confirm. The update returns no body,
+ * so a missing client means it didn't apply, or the clients couldn't be read.
+ */
+async function ensureClientsEnabledOnConnection(connectionId, clientIds) {
+  throwIfApiError(
+    (await auth0ApiCall(
+      "patch",
+      `connections/${connectionId}/clients`,
+      clientIds.map((clientId) => ({ client_id: clientId, status: true }))
+    )) ?? {},
+    `Failed to enable the clients on the ${DEFAULT_CONNECTION_NAME} connection`
+  )
+
+  const enabled = await fetchConnectionClientIds(connectionId)
+  if (clientIds.some((clientId) => !enabled?.includes(clientId))) {
+    throw new Error(
+      `Couldn't confirm that the clients are enabled on the ${DEFAULT_CONNECTION_NAME} connection. Turn them on in the dashboard (Authentication > Database > ${DEFAULT_CONNECTION_NAME} > Applications), then run the bootstrap again.`
+    )
+  }
+}
+
+/**
+ * Give the default database connection the clients that are actually enabled on it.
+ * The connections list leaves them out, which made every run plan to add them again.
+ * The list is returned unchanged when the clients can't be read.
+ */
+export async function addConnectionClients(connections) {
+  const connection = connections.find((c) => c.name === DEFAULT_CONNECTION_NAME)
+  if (!connection) return connections
+
+  const clientIds = await fetchConnectionClientIds(connection.id)
+  if (!clientIds) return connections
+
+  return connections.map((c) =>
+    c === connection ? { ...c, enabled_clients: clientIds } : c
+  )
+}
 
 /**
  * Check if Database Connection needs changes
@@ -90,6 +188,13 @@ export function checkConnectionProfileChanges(existingConnectionProfiles) {
         allowed_values: ["disabled", "enabled"],
       },
     },
+    domain_aliases_config: {
+      domain_verification: "optional",
+    },
+    provisioning: {
+      scim: { tokens: SCIM_TOKEN_LIMITS },
+    },
+    strategy_overrides: withSeededStrategyOverrides(),
   }
 
   if (!existingProfile) {
@@ -111,6 +216,27 @@ export function checkConnectionProfileChanges(existingConnectionProfiles) {
       desiredConfig.cross_app_access_resource_app.status.allowed_values
     )
 
+  // Check if domain_aliases_config needs update
+  const domainAliasesConfigNeedsUpdate =
+    existingProfile.domain_aliases_config?.domain_verification !==
+    desiredConfig.domain_aliases_config.domain_verification
+
+  const provisioningNeedsUpdate = !scimTokenLimitsMatch(
+    existingProfile.provisioning?.scim?.tokens,
+    SCIM_TOKEN_LIMITS
+  )
+
+  const strategyOverridesNeedUpdate = Object.entries(
+    SCIM_TOKEN_LIMITS_BY_STRATEGY
+  ).some(
+    ([strategy, tokens]) =>
+      !scimTokenLimitsMatch(
+        existingProfile.strategy_overrides?.[strategy]?.provisioning?.scim
+          ?.tokens,
+        tokens
+      )
+  )
+
   // Check if the profile needs updates
   const needsUpdate =
     existingProfile.organization?.show_as_button !==
@@ -123,7 +249,10 @@ export function checkConnectionProfileChanges(existingConnectionProfiles) {
       existingProfile.enabled_features || [],
       desiredConfig.enabled_features
     ) ||
-    crossAppAccessNeedsUpdate
+    crossAppAccessNeedsUpdate ||
+    domainAliasesConfigNeedsUpdate ||
+    provisioningNeedsUpdate ||
+    strategyOverridesNeedUpdate
 
   if (needsUpdate) {
     const changes = []
@@ -156,13 +285,31 @@ export function checkConnectionProfileChanges(existingConnectionProfiles) {
     if (crossAppAccessNeedsUpdate) {
       changes.push("Update cross_app_access_resource_app")
     }
+    if (domainAliasesConfigNeedsUpdate) {
+      changes.push("Update domain_aliases_config")
+    }
+    if (provisioningNeedsUpdate) {
+      changes.push("Update provisioning")
+    }
+    if (strategyOverridesNeedUpdate) {
+      changes.push("Update strategy_overrides")
+    }
 
     return createChangeItem(ChangeAction.UPDATE, {
       resource: "Connection Profile",
       name: existingProfile.name,
       existing: existingProfile,
       updates: {
-        config: desiredConfig,
+        config: {
+          ...desiredConfig,
+          provisioning: {
+            ...existingProfile.provisioning,
+            ...desiredConfig.provisioning,
+          },
+          strategy_overrides: withSeededStrategyOverrides(
+            existingProfile.strategy_overrides
+          ),
+        },
       },
       summary: changes.join(", "),
     })
@@ -207,12 +354,15 @@ export async function applyDatabaseConnectionChanges(
           strategy: "auth0",
           name: DEFAULT_CONNECTION_NAME,
           display_name: "Universal-Components",
-          enabled_clients: [dashboardClientId],
         }),
       ];
 
       const { stdout } = await $`auth0 ${createConnectionArgs}`
-      const connection = JSON.parse(stdout)
+      const connection = throwIfApiError(
+        JSON.parse(stdout),
+        `Failed to create the ${DEFAULT_CONNECTION_NAME} connection`
+      )
+      await ensureClientsEnabledOnConnection(connection.id, [dashboardClientId])
       spinner.succeed(`Created ${DEFAULT_CONNECTION_NAME} connection`)
       return connection
     } catch (e) {
@@ -243,11 +393,7 @@ export async function applyDatabaseConnectionChanges(
         return existing
       }
 
-      const updatedClients = [...existingEnabledClients, ...clientsToAdd]
-
-      await auth0ApiCall("patch", `connections/${existing.id}`, {
-        enabled_clients: updatedClients,
-      })
+      await ensureClientsEnabledOnConnection(existing.id, clientsToAdd)
       spinner.succeed(
         `Updated ${DEFAULT_CONNECTION_NAME} connection with ${clientsToAdd.length} new enabled client(s)`
       )
@@ -311,10 +457,14 @@ export async function applyConnectionProfileChanges(changePlan) {
     try {
       const { existing, updates } = changePlan
 
-      await auth0ApiCall(
-        "patch",
-        `connection-profiles/${existing.id}`,
-        updates.config
+      // A successful PATCH returns the updated profile; null or an error body means it wasn't applied
+      throwIfApiError(
+        await auth0ApiCall(
+          "patch",
+          `connection-profiles/${existing.id}`,
+          updates.config
+        ),
+        "Missing scope update:connection_profiles"
       )
       spinner.succeed(`Updated Connection Profile`)
 
@@ -323,6 +473,14 @@ export async function applyConnectionProfileChanges(changePlan) {
         "get",
         `connection-profiles/${existing.id}`
       )
+
+      // A tenant that doesn't support a field yet accepts the request but doesn't keep it
+      const stillDrifted = updated && checkConnectionProfileChanges([updated])
+      if (stillDrifted?.action === ChangeAction.UPDATE) {
+        console.warn(
+          `⚠️  Warning: Connection Profile still differs after the update (${stillDrifted.summary}). The tenant may not support these fields yet.`
+        )
+      }
       return updated || existing
     } catch (e) {
       spinner.fail(`Failed to update Connection Profile`)

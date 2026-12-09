@@ -11,9 +11,10 @@ import type {
 } from '@auth0/universal-components-core';
 
 export interface PermissionContextValue {
-  permissions: string[];
+  permissions: string[] | undefined;
   isLoading: boolean;
   disablePermissionEnforcement?: boolean;
+  requestPermissions?: () => void;
 }
 
 export interface PermissionProviderProps {
@@ -24,7 +25,7 @@ export interface PermissionProviderProps {
 
 /** Return type for usePermissions hook */
 export interface UsePermissionsResult {
-  permissions: string[];
+  permissions: string[] | undefined;
   isLoading: boolean;
   createPermissionResolver: <TSpec extends PermissionSpec>(
     resolver: PermissionResolver<TSpec>,

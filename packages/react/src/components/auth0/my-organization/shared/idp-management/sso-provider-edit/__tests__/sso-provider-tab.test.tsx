@@ -4,6 +4,7 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 import { SsoProviderTab } from '@/components/auth0/my-organization/shared/idp-management/sso-provider-edit/sso-provider-tab';
 import { createMockI18nService } from '@/tests/utils/__mocks__/core/i18n-service.mocks';
+import { createMockIdpConfiguration } from '@/tests/utils/__mocks__/my-organization/idp-management/idp-config.mocks';
 import {
   ALL_IDP_PERMISSIONS,
   createIdpPermissions,
@@ -13,12 +14,16 @@ import type { SsoProviderTabProps } from '@/types/my-organization/idp-management
 
 // Mock hooks
 vi.mock('@/hooks/shared/use-translator', () => ({
-  useTranslator: () => ({
-    t: createMockI18nService().translator('idp_management.edit_sso_provider.tabs.sso'),
-    changeLanguage: vi.fn(),
-    currentLanguage: 'en',
-    fallbackLanguage: 'en',
-  }),
+  useTranslator: (namespace: string) => {
+    const t = createMockI18nService().translator(namespace);
+    const isTabTranslator = namespace === 'idp_management.edit_sso_provider.tabs.sso.content';
+    return {
+      t: isTabTranslator ? Object.assign((key: string) => `tab:${key}`, { trans: t.trans }) : t,
+      changeLanguage: vi.fn(),
+      currentLanguage: 'en',
+      fallbackLanguage: 'en',
+    };
+  },
 }));
 
 vi.mock('@/hooks/shared/use-theme', () => ({
@@ -67,8 +72,8 @@ describe('SsoProviderTab', () => {
     it('should render the component with title and description', () => {
       renderWithProviders(<SsoProviderTab {...mockProps} />);
 
-      expect(screen.getByText('content.title')).toBeInTheDocument();
-      expect(screen.getByText('content.description')).toBeInTheDocument();
+      expect(screen.getByText('tab:title')).toBeInTheDocument();
+      expect(screen.getByText('tab:description')).toBeInTheDocument();
     });
 
     describe('when provider is provided', () => {
@@ -76,7 +81,7 @@ describe('SsoProviderTab', () => {
         renderWithProviders(<SsoProviderTab {...mockProps} />);
 
         // The component renders, verify by checking that content is present
-        expect(screen.getByText('content.title')).toBeInTheDocument();
+        expect(screen.getByText('tab:title')).toBeInTheDocument();
       });
     });
 
@@ -86,7 +91,7 @@ describe('SsoProviderTab', () => {
         renderWithProviders(<SsoProviderTab {...props} />);
 
         // Component still renders with title even without provider
-        expect(screen.getByText('content.title')).toBeInTheDocument();
+        expect(screen.getByText('tab:title')).toBeInTheDocument();
       });
     });
 
@@ -260,6 +265,70 @@ describe('SsoProviderTab', () => {
     });
   });
 
+  describe('test provider', () => {
+    describe('when provider is provided', () => {
+      it('should render the test provider section', () => {
+        renderWithProviders(<SsoProviderTab {...mockProps} />);
+
+        expect(screen.getByRole('button', { name: 'test_button_label' })).toBeEnabled();
+      });
+    });
+
+    describe('when hideTestProvider is true', () => {
+      it('should not render the test provider section', () => {
+        renderWithProviders(<SsoProviderTab {...mockProps} hideTestProvider />);
+
+        expect(screen.queryByRole('button', { name: 'test_button_label' })).not.toBeInTheDocument();
+      });
+    });
+
+    describe('when provider is not provided', () => {
+      it('should not render the test provider section', () => {
+        renderWithProviders(<SsoProviderTab {...mockProps} provider={null} />);
+
+        expect(screen.queryByRole('button', { name: 'test_button_label' })).not.toBeInTheDocument();
+      });
+    });
+
+    describe('when the test scopes are not granted', () => {
+      it('should disable the test button and explain why', async () => {
+        const user = userEvent.setup();
+        const props = {
+          ...mockProps,
+          permissions: createIdpPermissions([
+            'read:my_org:identity_providers',
+            'create:my_org:identity_providers_tests',
+          ]),
+        };
+        renderWithProviders(<SsoProviderTab {...props} />);
+
+        const button = screen.getByRole('button', { name: 'test_button_label' });
+        expect(button).toBeDisabled();
+
+        await user.hover(button.parentElement!);
+
+        await waitFor(() => {
+          expect(screen.getAllByText('error.forbidden').length).toBeGreaterThan(0);
+        });
+      });
+    });
+
+    describe('when readOnly is true', () => {
+      it('should disable the test button without the permission tooltip', () => {
+        const props = {
+          ...mockProps,
+          readOnly: true,
+          permissions: createIdpPermissions(['read:my_org:identity_providers']),
+        };
+        renderWithProviders(<SsoProviderTab {...props} />);
+
+        const button = screen.getByRole('button', { name: 'test_button_label' });
+        expect(button).toBeDisabled();
+        expect(button.closest('[aria-describedby]')).toBeNull();
+      });
+    });
+  });
+
   describe('attribute sync warning', () => {
     it('should render SsoProviderAttributeSyncAlert when hasSsoAttributeSyncWarning is true', () => {
       const props = { ...mockProps, hasSsoAttributeSyncWarning: true };
@@ -312,7 +381,7 @@ describe('SsoProviderTab', () => {
       const props = { ...mockProps, styling: customStyling };
       renderWithProviders(<SsoProviderTab {...props} />);
 
-      expect(screen.getByText('content.title')).toBeInTheDocument();
+      expect(screen.getByText('tab:title')).toBeInTheDocument();
     });
 
     it('should apply custom styling classes', () => {
@@ -330,6 +399,75 @@ describe('SsoProviderTab', () => {
       renderWithProviders(<SsoProviderTab {...props} />);
 
       expect(screen.getByRole('alert')).toBeInTheDocument();
+    });
+  });
+
+  describe('provider access level', () => {
+    const renderWithAccess = (access_level?: 'readonly' | 'limited' | 'full') =>
+      renderWithProviders(
+        <SsoProviderTab
+          {...mockProps}
+          provider={{ ...mockProps.provider!, access_level }}
+          idpConfig={createMockIdpConfiguration()}
+          formActions={{ nextAction: { disabled: false, onClick: vi.fn() } }}
+        />,
+      );
+
+    const displayNameField = () =>
+      screen.getByRole('textbox', { name: 'fields.display_name.label' });
+    const showAsButtonCheckbox = () =>
+      screen.getByRole('checkbox', { name: 'fields.common.show_as_button.label' });
+
+    it('shows no alert and leaves everything editable with full access', () => {
+      renderWithAccess('full');
+
+      expect(screen.queryByText(/tab:access_alerts/)).not.toBeInTheDocument();
+      expect(displayNameField()).not.toHaveAttribute('readonly');
+      expect(showAsButtonCheckbox()).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'delete_button_label' })).toBeEnabled();
+    });
+
+    it('lets limited access change only the login settings and remove the provider', () => {
+      renderWithAccess('limited');
+
+      expect(screen.getByText('tab:access_alerts.limited')).toBeInTheDocument();
+      expect(displayNameField()).toHaveAttribute('readonly');
+      expect(showAsButtonCheckbox()).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'remove_button_label' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'delete_button_label' })).toBeDisabled();
+    });
+
+    it('explains why delete is unavailable with limited access', async () => {
+      const user = userEvent.setup();
+      renderWithAccess('limited');
+
+      await user.hover(screen.getByRole('button', { name: 'delete_button_label' }).parentElement!);
+
+      expect(await screen.findAllByText('access_restricted_tooltip_text')).not.toHaveLength(0);
+    });
+
+    it('locks the fields in read-only mode even when every permission resolves as granted', () => {
+      renderWithProviders(
+        <SsoProviderTab
+          {...mockProps}
+          readOnly
+          permissions={ALL_IDP_PERMISSIONS}
+          idpConfig={createMockIdpConfiguration()}
+        />,
+      );
+
+      expect(displayNameField()).toHaveAttribute('readonly');
+      expect(showAsButtonCheckbox()).toBeDisabled();
+    });
+
+    it('locks every field and action with read-only access', () => {
+      renderWithAccess('readonly');
+
+      expect(screen.getByText('tab:access_alerts.readonly')).toBeInTheDocument();
+      expect(displayNameField()).toHaveAttribute('readonly');
+      expect(showAsButtonCheckbox()).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'remove_button_label' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'delete_button_label' })).toBeDisabled();
     });
   });
 });

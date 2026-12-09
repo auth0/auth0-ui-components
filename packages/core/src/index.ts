@@ -32,15 +32,21 @@ export * from './i18n/custom-messages/my-account/user-mfa-management/user-mfa-de
 export * from './i18n/custom-messages/my-account/user-mfa-management/user-mfa-enrollment-types';
 export * from './i18n/custom-messages/my-account/user-mfa-management/user-mfa-factors-list-types';
 export * from './i18n/custom-messages/my-account/user-passkey-management/user-passkey-management-types';
+export * from './i18n/custom-messages/my-account/organization-management/organization-table-types';
+export * from './i18n/custom-messages/my-account/organization-management/organization-create-types';
+export * from './i18n/custom-messages/my-account/organization-management/organization-switcher-types';
 
 // i18n custom messages - my-organization idp-management
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provisioning/provisioning-token-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provisioning/provisioning-manage-token-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provisioning/sso-provisioning-tab-types';
+export * from './i18n/custom-messages/my-organization/idp-management/sso-provisioning/google-workspace-provisioning-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provider/sso-provider-create-types';
+export * from './i18n/custom-messages/my-organization/idp-management/sso-guided-setup/sso-guided-setup-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provider/sso-provider-delete-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provider/sso-provider-edit-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-provider/sso-provider-table-types';
+export * from './i18n/custom-messages/my-organization/idp-management/sso-provider/sso-provider-test-types';
 export * from './i18n/custom-messages/my-organization/idp-management/sso-domain/sso-domain-tab-types';
 
 // i18n custom messages - my-organization organization-management
@@ -53,6 +59,7 @@ export * from './i18n/custom-messages/my-organization/domain-management/domain-c
 export * from './i18n/custom-messages/my-organization/domain-management/domain-delete-types';
 export * from './i18n/custom-messages/my-organization/domain-management/domain-configure-types';
 export * from './i18n/custom-messages/my-organization/domain-management/domain-verify-types';
+export * from './i18n/custom-messages/my-organization/domain-management/domain-discovery-types';
 export * from './i18n/custom-messages/my-organization/domain-management/domain-table-types';
 
 // i18n custom messages - my-organization member-management
@@ -87,9 +94,11 @@ export * from './schemas/my-organization/organization-management/organization-de
 export * from './schemas/my-organization/idp-management/sso-provider/sso-provider-create-schema';
 export * from './schemas/my-organization/idp-management/sso-provider/sso-provider-delete-schema';
 export * from './schemas/my-organization/idp-management/sso-provisioning/sso-provisioning-edit-schema';
+export * from './schemas/my-organization/idp-management/sso-provisioning/sso-provisioning-token-create-schema';
 export * from './schemas/my-organization/idp-management/sso-provider/sso-provider-create-schema-types';
 export * from './schemas/my-organization/idp-management/sso-provider/sso-provider-delete-schema-types';
 export * from './schemas/my-organization/idp-management/sso-provisioning/sso-provisioning-edit-schema-types';
+export * from './schemas/my-organization/idp-management/sso-provisioning/sso-provisioning-token-create-schema-types';
 export * from './schemas/my-organization/idp-management/sso-provider-edit-schema-types';
 
 export * from './schemas/my-organization/domain-management/domain-create-schema';
@@ -112,6 +121,7 @@ export {
   configQueryKeys,
   idpConfigQueryKeys,
 } from './services/my-organization/config/config-query-keys';
+export { idpInstructionsQueryKeys } from './services/my-organization/config/instructions/instructions-query-keys';
 
 // My Organization services
 export * from './services/my-organization/organization-management/organization-details-types';
@@ -124,11 +134,16 @@ export * from './services/my-organization/organization-management/organization-d
 export * from './services/my-organization/idp-management/sso-provider/sso-provider-types';
 export * from './services/my-organization/idp-management/sso-provisioning/sso-provisioning-types';
 export * from './services/my-organization/idp-management/sso-provider/sso-provider-constants';
+export * from './services/my-organization/idp-management/sso-provider/sso-provider-urls-helper';
+export * from './services/my-organization/idp-management/sso-provider/sso-provider-user-attributes';
 export * from './services/my-organization/idp-management/sso-provider/sso-provider-mappers';
 export * from './services/my-organization/idp-management/sso-provider/sso-provider-query-keys';
+export * from './services/my-organization/idp-management/sso-provisioning/sso-provisioning-constants';
+export * from './services/my-organization/idp-management/sso-provisioning/sso-provisioning-mappers';
 export * from './services/my-organization/idp-management/idp-management-permissions';
 
 export * from './services/my-organization/domain-management/domain-types';
+export * from './services/my-organization/domain-management/domain-management-constants';
 export * from './services/my-organization/domain-management/domain-query-keys';
 export * from './services/my-organization/domain-management/domain-management-permissions';
 
@@ -137,6 +152,10 @@ export * from './services/my-organization/member-management/member-management-co
 export * from './services/my-organization/member-management/member-management-permissions';
 
 export * from './services/my-organization/config/config-types';
+export * from './services/my-organization/config/instructions/instructions-types';
+export * from './services/my-organization/config/instructions/instructions-text';
+export * from './services/my-organization/config/instructions/instructions-flow';
+export * from './services/my-organization/config/config-constants';
 
 // Permissions (shared across modules)
 export * from './services/permissions/permission-utils';
@@ -153,6 +172,10 @@ export * from './services/my-account/user-mfa-management/user-mfa-management-map
 export * from './services/my-account/user-passkey-management/user-passkey-management-constants';
 export * from './services/my-account/user-passkey-management/user-passkey-management-types';
 export * from './services/my-account/user-passkey-management/user-passkey-management-utils';
+export * from './services/my-account/organization-management/organization-management-types';
+export * from './services/my-account/organization-management/organization-management-query-keys';
+export * from './services/my-account/organization-management/organization-management-constants';
+export * from './services/my-account/organization-management/organization-management-mappers';
 
 // MFA Step-Up services
 export {

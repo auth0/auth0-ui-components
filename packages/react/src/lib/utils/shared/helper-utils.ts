@@ -1,5 +1,7 @@
 import type { EnhancedTranslationFunction } from '@auth0/universal-components-core';
 
+import { isHttpsUrl } from '@/lib/utils/my-organization/idp-management/sso-provider-test-utils';
+
 /**
  * Formats a number using locale-aware digit grouping.
  * @param num - The number to format. Nullish and `NaN` values format as `0`.
@@ -96,4 +98,52 @@ export function getRelativeTimeLabel(fromTime: number, t: EnhancedTranslationFun
 
   const diffInYears = Math.floor(totalDays / 365);
   return join(unitLabel(diffInYears, 'year', 'years', 'year', 'years'));
+}
+
+/**
+ * Opens an https URL in a new tab, without giving the new page access to this window or sending it
+ * this page's URL as the referrer.
+ * URLs that are not https (for example `javascript:`) are never opened.
+ *
+ * @param url - URL to open.
+ * @returns `false` if the URL is not a valid https URL and was not opened; otherwise `true`, even if
+ * the browser blocked the new tab.
+ */
+export function openHttpsUrlInNewTab(url: string): boolean {
+  if (!isHttpsUrl(url)) return false;
+
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return true;
+}
+
+/**
+ * Runs a callback, treating a throw as `false`.
+ * @param action - Callback to run.
+ * @returns The callback's result, or `false` if it throws.
+ */
+export async function resolveOrFalse(action: () => Promise<boolean> | boolean): Promise<boolean> {
+  try {
+    return await action();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Scrolls the nearest scrollable ancestor of an element back to its start, or the page when none scrolls.
+ * @param element - Element whose scroll container should return to the top.
+ */
+export function scrollToStart(element: Element | null | undefined): void {
+  for (
+    let node = element?.parentElement;
+    node && node !== document.body && node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    const { overflowY } = window.getComputedStyle(node);
+    if (/auto|scroll|hidden/.test(overflowY) && node.scrollHeight > node.clientHeight) {
+      node.scrollTop = 0;
+      return;
+    }
+  }
+  (document.scrollingElement ?? document.documentElement).scrollTop = 0;
 }

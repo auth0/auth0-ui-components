@@ -3,6 +3,8 @@
     "copy": "コピー",
     "copied": "コピーしました",
     "copy_failed": "コピーに失敗しました",
+    "your_domain_placeholder": "あなたのドメイン",
+    "image_unavailable": "画像を表示できません",
     "last_updated": "最終更新日",
     "refresh": "更新",
     "time": {
@@ -282,7 +284,7 @@
       "cancel_button_label": "破棄"
     },
     "organization_delete": {
-      "title": "${organizationName}を削除",
+      "title": "この組織を削除",
       "description": "一度確認すると、この操作は元に戻すことができません。",
       "delete_button_label": "削除",
       "modal_title": "${organizationName}を削除",
@@ -290,7 +292,12 @@
       "organization_name_field_placeholder": "組織名を入力してください",
       "organization_name_field_label": "組織名",
       "organization_name_field_error": "削除を確認するために「${organizationName}」と入力してください",
-      "cancel_button_label": "キャンセル"
+      "cancel_button_label": "キャンセル",
+      "notifications": {
+        "success": "${organizationName}を削除しました。",
+        "not_empty_error": "他のメンバーがいるため、${organizationName}を削除できません。他のメンバーをすべて削除してから、もう一度お試しください。",
+        "general_error": "リクエストの処理中に問題が発生しました。再度お試しいただくか、問題が解決しない場合はサポートまでお問い合わせください。"
+      }
     },
     "organization_details_edit": {
       "header": {
@@ -300,6 +307,64 @@
       "save_organization_changes_message": "${organizationName}の変更が保存されました。",
       "organization_changes_error_message": "リクエストの処理中に問題が発生しました。${message}.",
       "organization_changes_error_message_generic": "リクエストの処理中に問題が発生しました。再度お試しいただくか、問題が解決しない場合はサポートまでお問い合わせください。"
+    },
+    "organization_table": {
+      "header": {
+        "title": "組織",
+        "description": "取引のある組織を管理し、そのユーザーがアプリケーションにアクセスする際のエクスペリエンスをカスタマイズします。",
+        "create_button_text": "組織を作成"
+      },
+      "table": {
+        "empty_message": "組織がありません。",
+        "error_message": "情報を読み込めませんでした",
+        "error_description": "もう一度お試しいただくか、問題が解決しない場合はサポートにお問い合わせください。",
+        "retry_button_text": "再試行",
+        "columns": {
+          "display_name": "表示名",
+          "name": "名前",
+          "id": "識別子"
+        },
+        "actions": {
+          "menu_label": "${organizationName}のアクション",
+          "edit_button_text": "編集",
+          "delete_button_text": "削除",
+          "delete_other_organization_hint": "削除するには、この組織に切り替えてください"
+        }
+      }
+    },
+    "organization_create": {
+      "header": {
+        "title": "組織を作成",
+        "back_button_text": "組織一覧に戻る"
+      },
+      "details": {
+        "submit_button_label": "組織を作成",
+        "sections": {
+          "settings": {
+            "fields": {
+              "name": {
+                "placeholder": "この組織の識別子を入力してください"
+              },
+              "display_name": {
+                "placeholder": "この組織のわかりやすい名前を入力してください"
+              }
+            }
+          }
+        }
+      },
+      "notifications": {
+        "success": "${organizationName}を作成しました。",
+        "conflict_error": "「${organizationName}」という名前の組織はすでに存在します。別の名前を選択してください。",
+        "general_error": "リクエストの処理中に問題が発生しました。再度お試しいただくか、問題が解決しない場合はサポートまでお問い合わせください。"
+      }
+    },
+    "organization_switcher": {
+      "trigger_placeholder": "組織を選択",
+      "trigger_label": "組織を切り替え、現在の組織: ${organizationName}",
+      "menu_label": "組織",
+      "error_message": "組織の読み込み中に問題が発生しました。",
+      "retry_button_text": "再試行",
+      "create_button_text": "組織を作成"
     }
   },
   "idp_management": {
@@ -379,6 +444,7 @@
       "provider_configure": {
         "title": "Configure Provider",
         "description": "Establish a connection between your identity provider and Auth0.",
+        "guided_setup_button_text": "ガイド付きセットアップ",
         "fields": {
           "common": {
             "show_as_button": {
@@ -388,6 +454,10 @@
             "assign_membership_on_login": {
               "label": "ログイン時にメンバーシップを割り当て",
               "helper_text": "この接続を通じてログインしたユーザーに組織メンバーシップを自動的に付与します"
+            },
+            "connection_method": {
+              "automatic": "自動",
+              "manual": "手動"
             }
           },
           "okta": {
@@ -686,6 +756,7 @@
         "optional": {
           "title": "オプション属性",
           "description": "これらの属性をマッピングするとユーザープロファイルが強化されますが、必須ではありません。",
+          "empty": "この接続で使用できるオプション属性はありません。",
           "table": {
             "columns": {
               "attribute_name_label": "属性名",
@@ -784,6 +855,9 @@
                 "token_item": {
                   "token_prefix": "トークン",
                   "never_expire": "このトークンに有効期限はありません。",
+                  "expires_on": "有効期限: ${date}",
+                  "scopes": "スコープ: ${scopes}",
+                  "created_at": "作成日: ${date}",
                   "last_used": "最終使用: なし",
                   "status_active": "有効",
                   "status_expired": "期限切れ",
@@ -792,6 +866,37 @@
                 "create_modal": {
                   "title": "ベアラートークン情報",
                   "copy_and_close_button_label": "コピーして閉じる",
+                  "next_button_label": "次へ",
+                  "steps": {
+                    "configure": "トークンを設定",
+                    "review": "確認してコピー"
+                  },
+                  "fields": {
+                    "no_expiration": {
+                      "label": "有効期限なし",
+                      "helper_text": "このトークンは期限切れになりません。"
+                    },
+                    "token_lifetime": {
+                      "label": "有効期間",
+                      "suffix": "秒",
+                      "helper_default": "デフォルト: 接続プロファイルに基づき ${seconds} 秒。",
+                      "helper_max": "許可される最大値: ${seconds} 秒。",
+                      "helper_min": "${seconds} 秒より大きい値にしてください。",
+                      "errors": {
+                        "required": "トークンの有効期間を入力してください。",
+                        "integer": "秒数を整数で入力してください。",
+                        "min": "${seconds} 秒より大きい値を入力してください。",
+                        "max": "${seconds} 秒以下を入力してください。"
+                      }
+                    },
+                    "scopes": {
+                      "label": "権限 (スコープ) を選択",
+                      "helper_text": "スコープはベアラートークンのアクセス範囲を定義します。",
+                      "errors": {
+                        "required": "スコープを1つ以上選択してください。"
+                      }
+                    }
+                  },
                   "content": {
                     "description": "ベアラートークンをコピーしてアイデンティティプロバイダーに提供してください。このダイアログを閉じると再表示されません。",
                     "field": {
@@ -816,6 +921,63 @@
                 },
                 "scim_endpoint_url": {
                   "label": "SCIMエンドポイントURL"
+                }
+              }
+            },
+            "google_workspace": {
+              "header": {
+                "title": "プロビジョニング",
+                "description_disabled": "Google Workspace ディレクトリからユーザーを自動的に同期します。SCIM の手動設定は不要です。",
+                "description_enabled": "Google Workspace ディレクトリからユーザーを自動的に同期します。",
+                "continue_button_label": "Google で続行",
+                "retry_button_label": "再試行",
+                "status": {
+                  "granted": "許可済み",
+                  "failed": "完了できませんでした"
+                },
+                "provider_disabled_tooltip": "プロビジョニングを設定するにはプロバイダーを有効にしてください",
+                "access_level_required_tooltip": "Google Workspace に接続するには、組織へのフルアクセスが必要です",
+                "enable_tooltip": "トグルでプロビジョニングを有効にします",
+                "disable_tooltip": "トグルでプロビジョニングを無効にします"
+              },
+              "connection_info": {
+                "last_synced_label": "最終同期:"
+              },
+              "status_alert": {
+                "unconfirmed_authorization": "Google Workspace の認可はまだ同期で確認されていません。認可が取り消された場合、次回の定期同期は失敗します。再認可するには <link>Google で続行</link> してください。",
+                "sync_failed": "同期に失敗しました: Google Workspace の認可は無効になっています。再認可するには <link>Google で続行</link> してください。"
+              },
+              "auto_sync": {
+                "title": "Google Workspace からユーザーを自動的に同期",
+                "description": "有効にすると、Auth0 は 30 分ごとに Google Workspace ディレクトリを自動的に同期します。無効にすると、再度有効にするまでユーザーは同期されません。手動で同期するには管理者にお問い合わせください。",
+                "enable_tooltip": "トグルで自動同期を有効にします",
+                "disable_tooltip": "トグルで自動同期を無効にします"
+              },
+              "error": {
+                "title": "Google で問題が発生していますか?",
+                "retry_button_label": "閉じて再試行"
+              },
+              "modals": {
+                "enable_auto_sync": {
+                  "title": "Google へのアクセスが許可されました。自動同期を有効にしますか?",
+                  "content": {
+                    "description_enabled": "有効にすると、Auth0 は 30 分ごとに Google Workspace ディレクトリを自動的に同期します。",
+                    "description_skip": "スキップした場合、自動同期を有効にするまでユーザーは同期されません。手動で同期するには管理者にお問い合わせください。"
+                  },
+                  "actions": {
+                    "dismiss_button_label": "後で",
+                    "confirm_button_label": "自動同期を有効にする"
+                  }
+                },
+                "disable": {
+                  "title": "プロビジョニングを無効にする",
+                  "content": {
+                    "description": "プロビジョニングを無効にしてもよろしいですか?プロビジョニング設定が削除され、ユーザーの同期が停止します。Google Workspace の認可は保存されたままで、後でプロビジョニングを再度有効にすると自動的に再利用されます。"
+                  },
+                  "actions": {
+                    "cancel_button_label": "キャンセル",
+                    "confirm_button_label": "無効にする"
+                  }
                 }
               }
             }
@@ -900,6 +1062,10 @@
       },
       "provider_details": {
         "save_button_label": "保存"
+      },
+      "provisioning_setup": {
+        "title": "プロビジョニングの設定",
+        "back_button_text": "${providerName} に戻る"
       }
     },
     "delete_sso_provider": {
@@ -946,6 +1112,28 @@
       "unsaved_changes_text": "未保存の変更",
       "submit_button_label": "保存"
     },
+    "test_sso_provider": {
+      "title": "SSOのテスト",
+      "description": "プロバイダーをテストして、SSOの設定が正しく完了していることを確認します。",
+      "test_button_label": "プロバイダーをテスト",
+      "overlay": {
+        "title": "アイデンティティプロバイダーをテストしています",
+        "description": "新しいウィンドウでサインインを完了してください。テストが完了すると、このページは自動的に更新されます。",
+        "trouble_text": "アイデンティティプロバイダーで問題が発生していますか？",
+        "retry_button_label": "閉じて再試行",
+        "popup_blocked_text": "ブラウザーがテストウィンドウをブロックしました。",
+        "open_window_link_label": "テストウィンドウを開く"
+      },
+      "result": {
+        "success_title": "テストに成功しました",
+        "success_description": "以下のユーザー情報を確認し、正しい属性が渡されていることを確認してください。",
+        "copy_button_label": "JSONをコピー",
+        "try_again_text": "もう一度お試しください。",
+        "expired_error": "テストが完了する前に有効期限が切れました。もう一度お試しください。",
+        "timeout_error": "サインインが完了する前にテストがタイムアウトしました。もう一度お試しください。",
+        "provider_error": "${message}もう一度お試しください。"
+      }
+    },
     "notifications": {
       "delete_success": "${providerName}が削除されました。",
       "remove_success": "${providerName}が${organizationName}から削除されました",
@@ -978,7 +1166,82 @@
       "scim_token_delete_success": "トークンが削除されました。",
       "scim_token_create_success": "トークンが正常に生成されました",
       "sso_attributes_sync_success": "プロバイダーマッピングが更新されました。",
-      "provisioning_attributes_sync_success": "プロビジョニングマッピングが更新されました。"
+      "provisioning_attributes_sync_success": "プロビジョニングマッピングが更新されました。",
+      "google_workspace_provisioning": {
+        "connected_success": "Google Workspace へのアクセスが許可されました。",
+        "connected_with_auto_sync_success": "Google へのアクセスが許可され、自動同期が有効になりました。",
+        "connect_error": "Google の認可を完了できませんでした。もう一度お試しください。",
+        "auto_sync_enabled_success": "自動同期が有効になりました。",
+        "auto_sync_disabled_success": "自動同期が無効になりました。"
+      },
+      "test_provider_start_error": "プロバイダーのテストの開始中に問題が発生しました。"
+    },
+    "sso_guided_setup": {
+      "stepper_label": "セットアップ手順",
+      "next": "次へ",
+      "create_provider": "プロバイダーを作成",
+      "done": "完了",
+      "unavailable": "このプロバイダーではガイド付きセットアップを利用できません。フォームを使用してください。",
+      "load_error": "セットアップ手順を読み込めませんでした。後でもう一度お試しいただくか、フォームを使用してください。",
+      "loading": "セットアップ手順を読み込み中",
+      "company_fallback": "組織",
+      "create_modal": {
+        "title": "プロバイダーを作成する前にご確認ください：",
+        "description": "このプロバイダーを作成すると、${companyName} への SSO アクセスが有効になります。セキュリティのため、プロバイダーが有効になったらできるだけ早くアクセスを割り当ててテストしてください。",
+        "cancel": "キャンセル",
+        "proceed": "続行"
+      },
+      "copy_values": {
+        "callback_url": {
+          "label": "コールバック URL"
+        },
+        "sso_url": {
+          "label": "シングルサインオン URL"
+        },
+        "service_provider_entity_id": {
+          "label": "サービスプロバイダーのエンティティ ID"
+        },
+        "adfs_ws_federation_url": {
+          "label": "証明書利用者 WS-Federation パッシブプロトコル URL"
+        },
+        "adfs_relying_party_identifier": {
+          "label": "証明書利用者信頼の識別子"
+        },
+        "google_javascript_origin": {
+          "label": "承認済みの JavaScript 生成元 URI"
+        },
+        "google_redirect_uri": {
+          "label": "承認済みのリダイレクト URI"
+        },
+        "pingfederate_partner_entity_id": {
+          "label": "パートナーのエンティティ ID"
+        },
+        "pingfederate_endpoint_url": {
+          "label": "エンドポイント URL"
+        },
+        "scim_endpoint_url": {
+          "label": "SCIMエンドポイントURL"
+        },
+        "external_namespace": {
+          "label": "外部ネームスペース"
+        }
+      },
+      "attribute_mapping_pending": "プロバイダーが作成されると、ここに属性マッピングが表示されます。",
+      "attribute_mapping_unavailable_title": "属性マッピングを利用できません",
+      "attribute_mapping_unavailable": "アカウントのユーザー属性が設定されていないため、IDプロバイダーをまだ設定できません。",
+      "attribute_mapping_load_failed_title": "属性を読み込めませんでした",
+      "attribute_mapping_load_failed": "属性マッピングの読み込み中に問題が発生しました。もう一度お試しください。問題が解決しない場合は、サービスプロバイダーにお問い合わせください。",
+      "attribute_mapping_retry": "再試行",
+      "lifecycle": {
+        "out_of_date": "プロバイダーの手順が古くなっている可能性があります。必要に応じて ${organizationDisplayName} のサポートにお問い合わせください。",
+        "dismiss": "閉じる",
+        "deprecated": "このプロバイダーの手順はサポートされなくなったため、ガイド付きセットアップを利用できません。サポートが必要な場合は ${organizationDisplayName} のサポートにお問い合わせください。"
+      },
+      "test_connection": {
+        "instructions": "**${testButton}** を選択すると新しいウィンドウが開き、${providerName} でのログインにリダイレクトされます。${protocol} レスポンスが返されます。",
+        "keep_open": "テスト中はこのウィンドウを閉じないでください。"
+      },
+      "instruction_tabs_label": "セットアップオプション"
     }
   },
   "user_mfa_management": {
@@ -1069,16 +1332,6 @@
       "duo": {
         "title": "Duoセキュリティ",
         "description": "多要素認証にDuoアカウントを使用します。"
-      },
-      "webauthn-roaming": {
-        "title": "FIDOセキュリティキーによるWebAuthn",
-        "description": "二要素認証としてWebAuthn対応のセキュリティキー（FIDO2など）を使用します。",
-        "button_text": "FIDO セキュリティキーでWebAuthnを追加"
-      },
-      "webauthn-platform": {
-        "title": "デバイス生体認証によるWebAuthn",
-        "description": "二要素認証としてWebAuthn対応のデバイス生体認証を使用します。",
-        "button_text": "FIDOデバイス生体認証でWebAuthnを追加"
       },
       "recovery-code": {
         "title": "リカバリーコード",

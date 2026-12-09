@@ -29,11 +29,14 @@ const MY_ACCOUNT_SCOPES = [
   'update:me:authentication_methods',
   'delete:me:authentication_methods',
   'read:me:factors',
+  'read:me:organizations',
+  'create:me:organizations',
 ];
 
 const MY_ORG_SCOPES = [
   'read:my_org:details',
   'update:my_org:details',
+  'delete:my_org:organizations',
   'create:my_org:identity_providers',
   'read:my_org:identity_providers',
   'update:my_org:identity_providers',
@@ -52,6 +55,8 @@ const MY_ORG_SCOPES = [
   'update:my_org:identity_providers_provisioning',
   'read:my_org:identity_providers_provisioning',
   'delete:my_org:identity_providers_provisioning',
+  'create:my_org:identity_providers_tests',
+  'read:my_org:identity_providers_tests',
   'read:my_org:configuration',
   'read:my_org:member_invitations',
   'delete:my_org:member_invitations',

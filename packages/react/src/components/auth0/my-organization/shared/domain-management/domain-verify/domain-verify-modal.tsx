@@ -79,7 +79,7 @@ export function DomainVerifyModal({
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="txt-record-name" className="text-sm font-medium">
+            <Label htmlFor="txt-record-name" className="text-sm font-medium text-foreground">
               {t('txt_record_name.label')}
             </Label>
             <CopyableTextField
@@ -91,7 +91,7 @@ export function DomainVerifyModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="txt-record-content" className="text-sm font-medium">
+            <Label htmlFor="txt-record-content" className="text-sm font-medium text-foreground">
               {t('txt_record_content.label')}
             </Label>
             <CopyableTextField

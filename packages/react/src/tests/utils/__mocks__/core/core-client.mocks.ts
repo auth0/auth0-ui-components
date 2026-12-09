@@ -3,11 +3,16 @@ import { vi } from 'vitest';
 
 import { createMockAuth } from '@/tests/utils/__mocks__/core/auth.mocks';
 import { createMockI18nService } from '@/tests/utils/__mocks__/core/i18n-service.mocks';
+import { createMockUserOrganizationsPage } from '@/tests/utils/__mocks__/my-account/organization-management/organization-table.mocks';
 import {
   createMockAvailableFactors,
   createMockEmptyAuthenticationMethods,
 } from '@/tests/utils/__mocks__/my-account/user-mfa-management/user-mfa-management.mocks';
 import { createMockIdentityProvider } from '@/tests/utils/__mocks__/my-organization/domain-management/domain.mocks';
+import {
+  createMockIdpInstructions,
+  createMockIdpProvisioningInstructions,
+} from '@/tests/utils/__mocks__/my-organization/idp-management/idp-instructions.mocks';
 import {
   createMockInvitation,
   createMockListUserStoresResponse,
@@ -30,6 +35,10 @@ const createMockMyAccountApiService = (): CoreClientInterface['myAccountApiClien
     mfa: {
       fetchFactors: vi.fn().mockResolvedValue([]),
     },
+    organizations: {
+      list: vi.fn().mockResolvedValue(createMockUserOrganizationsPage([])),
+      create: vi.fn().mockResolvedValue({ id: 'org_new123', name: 'new-org' }),
+    },
   } as unknown as NonNullable<CoreClientInterface['myAccountApiClient']>;
   return service;
 };
@@ -44,6 +53,7 @@ const createMockMyOrgApiService = (): CoreClientInterface['myOrganizationApiClie
       update: vi.fn().mockResolvedValue(mockOrganization),
     },
     organization: {
+      delete: vi.fn().mockResolvedValue(undefined),
       identityProviders: {
         list: vi.fn().mockResolvedValue({ identity_providers: [mockProvider] }),
         get: vi.fn().mockResolvedValue(mockProvider),
@@ -54,6 +64,21 @@ const createMockMyOrgApiService = (): CoreClientInterface['myOrganizationApiClie
         domains: {
           create: vi.fn().mockResolvedValue(undefined),
           delete: vi.fn().mockResolvedValue(undefined),
+        },
+        tests: {
+          create: vi.fn().mockResolvedValue({
+            id: 'cnt_1111111111111111111111',
+            status: 'in_progress',
+            test_url: 'https://example.auth0.com/try-connection?token=test',
+            created_at: '2026-11-03T00:00:00.000Z',
+            expires_at: '2026-11-03T05:00:00.000Z',
+          }),
+          get: vi.fn().mockResolvedValue({
+            id: 'cnt_1111111111111111111111',
+            status: 'in_progress',
+            created_at: '2026-11-03T00:00:00.000Z',
+            expires_at: '2026-11-03T05:00:00.000Z',
+          }),
         },
         provisioning: {
           get: vi.fn().mockRejectedValue({ status: 404 }),
@@ -120,6 +145,16 @@ const createMockMyOrgApiService = (): CoreClientInterface['myOrganizationApiClie
               },
             },
           }),
+        },
+        identityProviderInstructions: {
+          get: vi.fn().mockImplementation(async (strategy) => createMockIdpInstructions(strategy)),
+        },
+        identityProviderProvisioningInstructions: {
+          get: vi
+            .fn()
+            .mockImplementation(async (strategy) =>
+              createMockIdpProvisioningInstructions(strategy),
+            ),
         },
       },
       members: {

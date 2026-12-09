@@ -126,6 +126,65 @@ describe('useConfig', () => {
     });
   });
 
+  describe('organizationDeletionBehavior', () => {
+    it.each(['allow', 'allow_if_empty'] as const)(
+      'returns the configured "%s"',
+      async (behavior) => {
+        mockGet.mockResolvedValue(createMockConfig({ organization_deletion_behavior: behavior }));
+
+        const { result } = await renderUseConfig();
+
+        expect(result.current.organizationDeletionBehavior).toBe(behavior);
+      },
+    );
+
+    it('defaults to allow_if_empty when the configuration does not set it', async () => {
+      mockGet.mockResolvedValue(createMockConfig());
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.organizationDeletionBehavior).toBe('allow_if_empty');
+    });
+
+    it('stays undefined when the configuration could not be loaded', async () => {
+      mockGet.mockRejectedValue({ body: { status: 404 } });
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.organizationDeletionBehavior).toBeUndefined();
+    });
+  });
+
+  describe('shouldAllowOrganizationDeletion', () => {
+    it.each([
+      ['allow', true],
+      ['allow_if_empty', true],
+      ['deny', false],
+    ])('is %s when organization_deletion_behavior is "%s"', async (behavior, expected) => {
+      mockGet.mockResolvedValue(createMockConfig({ organization_deletion_behavior: behavior }));
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.shouldAllowOrganizationDeletion).toBe(expected);
+    });
+
+    it('allows deletion when the configuration does not set it', async () => {
+      mockGet.mockResolvedValue(createMockConfig());
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.shouldAllowOrganizationDeletion).toBe(true);
+    });
+
+    it('leaves the decision to the API when the configuration could not be loaded', async () => {
+      mockGet.mockRejectedValue({ body: { status: 404 } });
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.shouldAllowOrganizationDeletion).toBe(true);
+    });
+  });
+
   describe('error handling', () => {
     it('returns null config on 404', async () => {
       mockGet.mockRejectedValue({ body: { status: 404 } });
@@ -148,6 +207,43 @@ describe('useConfig', () => {
 
       expect(cachedData).toEqual(mockConfig);
       expect(mockGet).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('discovery', () => {
+    it('is unavailable when the configuration has no discovery policy', async () => {
+      mockGet.mockResolvedValue(createMockConfig());
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.discoveryPolicy).toBeNull();
+      expect(result.current.showDiscovery).toBe(false);
+    });
+
+    it('exposes the policy and treats several allowed values as editable', async () => {
+      const policy = { default_value: true, allowed_values: [true, false] };
+      mockGet.mockResolvedValue(createMockConfig({ use_for_organization_discovery: policy }));
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.discoveryPolicy).toEqual(policy);
+      expect(result.current.showDiscovery).toBe(true);
+      expect(result.current.isDiscoveryReadOnly).toBe(false);
+      expect(result.current.discoveryDefaultValue).toBe(true);
+    });
+
+    it('is read-only and uses the only allowed value when the policy locks it', async () => {
+      mockGet.mockResolvedValue(
+        createMockConfig({
+          use_for_organization_discovery: { default_value: false, allowed_values: [true] },
+        }),
+      );
+
+      const { result } = await renderUseConfig();
+
+      expect(result.current.showDiscovery).toBe(true);
+      expect(result.current.isDiscoveryReadOnly).toBe(true);
+      expect(result.current.discoveryDefaultValue).toBe(true);
     });
   });
 

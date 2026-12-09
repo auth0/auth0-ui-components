@@ -3,6 +3,9 @@ import {
   applyDashboardClientChanges,
   applyMyOrgClientGrantChanges,
   applyMyAccountClientGrantChanges,
+  applyOrganizationTemplateChanges,
+  getDashboardClientName,
+  requireClientSecret,
 } from "./utils/clients.mjs"
 import {
   applyConnectionProfileChanges,
@@ -28,7 +31,7 @@ import {
 import {
   applyAdminRoleChanges,
 } from "./utils/roles.mjs"
-import { applyOrgsChanges} from "./utils/orgs.mjs"
+import { applyOrgsChanges, applyOrgClientAccessChanges } from "./utils/orgs.mjs"
 import { applyOrgMemberChanges} from "./utils/members.mjs"
 import {
   applyPromptSettingsChanges,
@@ -173,6 +176,12 @@ async function main() {
     // Confirm if env file should still be generated
     const confirmed = await confirmWithUser("Do you want to generate the .env.local file?")
     if (confirmed) {
+      if (exampleType === "next-rwa") {
+        requireClientSecret(
+          plan.clients.dashboard.existing,
+          getDashboardClientName(exampleType)
+        )
+      }
       await writeEnvFile(
         domain,
         plan.clients.dashboard.existing?.client_id,
@@ -246,6 +255,9 @@ async function main() {
     plan.myAccountApiScopes,
     featureConfig
   )
+  if (exampleType === "next-rwa") {
+    requireClientSecret(dashboardClient, getDashboardClientName(exampleType))
+  }
   console.log("")
 
   // 8e. Grant Dashboard Client access to APIs (conditionally based on enabled features)
@@ -287,12 +299,24 @@ async function main() {
     // 8h. Orgs
     console.log("Creating Organization...")
     org = await applyOrgsChanges(plan.orgs, connection.id)
+    await applyOrgClientAccessChanges(org.id, dashboardClient.client_id)
     console.log("")
 
     // 8i. Org Members
     console.log("Adding Organization Members...")
     // eslint-disable-next-line no-unused-vars
     const orgMember = await applyOrgMemberChanges(plan.orgMembers, org.id, connection.id, adminRole.id)
+    console.log("")
+
+    // 8j. Default Organization Template (required to create organizations from My Account)
+    console.log("Configuring Organization Template...")
+    await applyOrganizationTemplateChanges(plan.organizationTemplate, {
+      connectionProfileId: connectionProfile.id,
+      userAttributeProfileId: userAttributeProfile.id,
+      adminRoleId: adminRole.id,
+      orgId: org.id,
+      dashboardClientId: dashboardClient.client_id,
+    })
     console.log("")
   }
 
@@ -354,7 +378,9 @@ function checkForChanges(plan) {
       plan.resourceServer.action !== "skip" ||
       plan.roles.admin.action !== "skip" ||
       plan.orgs.action !== "skip" ||
-      plan.orgMembers.action !== "skip"
+      plan.orgClientAccess.action !== "skip" ||
+      plan.orgMembers.action !== "skip" ||
+      plan.organizationTemplate.action !== "skip"
   }
 
   // Check MyAccount resources only if enabled

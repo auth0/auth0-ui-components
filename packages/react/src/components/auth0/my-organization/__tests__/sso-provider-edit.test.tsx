@@ -9,6 +9,7 @@ import {
   createMockIdentityProvider,
   createMockIdentityProviderWithoutProvisioning,
 } from '@/tests/utils/__mocks__/my-organization/domain-management/domain.mocks';
+import { createMockIdpConfiguration } from '@/tests/utils/__mocks__/my-organization/idp-management/idp-config.mocks';
 import {
   createMockBackButton,
   createMockEnableProviderAction,
@@ -98,6 +99,52 @@ describe('SsoProviderEdit', () => {
         await waitForComponentToLoad();
         // Header uses provider display_name or name
         expect(screen.getByText(mockProvider.display_name!)).toBeInTheDocument();
+      });
+    });
+
+    describe('when using custom messages for the SSO tab', () => {
+      it('should apply the text at tabs.sso.content to the access banner and the tab heading', async () => {
+        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
+        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue({
+          ...mockProvider,
+          access_level: 'readonly',
+        });
+        const customMessages = {
+          tabs: {
+            sso: {
+              content: {
+                title: 'Custom tab title',
+                description: 'Custom tab description',
+                access_alerts: { readonly: 'Custom read-only text' },
+              },
+            },
+          },
+        };
+
+        renderWithProviders(
+          <SsoProviderEdit {...createMockSsoProviderEditProps({ customMessages })} />,
+        );
+
+        expect(await screen.findByText('Custom read-only text')).toBeInTheDocument();
+        expect(screen.getByText('Custom tab title')).toBeInTheDocument();
+        expect(screen.getByText('Custom tab description')).toBeInTheDocument();
+      });
+
+      it('should apply the text at tabs.sso.content to the limited access banner', async () => {
+        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
+        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue({
+          ...mockProvider,
+          access_level: 'limited',
+        });
+        const customMessages = {
+          tabs: { sso: { content: { access_alerts: { limited: 'Custom limited text' } } } },
+        };
+
+        renderWithProviders(
+          <SsoProviderEdit {...createMockSsoProviderEditProps({ customMessages })} />,
+        );
+
+        expect(await screen.findByText('Custom limited text')).toBeInTheDocument();
       });
     });
   });
@@ -387,6 +434,44 @@ describe('SsoProviderEdit', () => {
         });
       });
 
+      describe('when the strategy uses Google Workspace directory provisioning', () => {
+        it('should render the Google Workspace provisioning panel instead of the SCIM tab', async () => {
+          const user = userEvent.setup();
+          const apiService = mockCoreClient.getMyOrganizationApiClient().organization;
+          apiService.configuration.identityProviders.get = vi.fn().mockResolvedValue({
+            strategies: {
+              googleapps: {
+                enabled_features: ['provisioning'],
+                provisioning_methods: ['google_workspace'],
+                provisioning: { google_workspace: { sync_users: true } },
+              },
+            },
+          });
+          apiService.identityProviders.get = vi
+            .fn()
+            .mockResolvedValue(
+              createMockIdentityProvider({ strategy: 'google-apps', is_enabled: true }),
+            );
+          const scimGet = vi.fn().mockResolvedValue(null);
+          const directoryProvisioningGet = vi.fn().mockRejectedValue({ statusCode: 404 });
+          Object.assign(apiService.identityProviders, {
+            provisioning: { ...apiService.identityProviders.provisioning, get: scimGet },
+            directoryProvisioning: { get: directoryProvisioningGet },
+          });
+
+          renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+          await waitForComponentToLoad();
+
+          await user.click(await screen.findByText(/tabs.provisioning.name/i));
+
+          expect(
+            await screen.findByText('google_workspace.header.description_disabled'),
+          ).toBeInTheDocument();
+          expect(directoryProvisioningGet).toHaveBeenCalled();
+          expect(scimGet).not.toHaveBeenCalled();
+        });
+      });
+
       describe('when provisioning is not enabled for strategy', () => {
         it('should not display provisioning tab when conditions are not met', async () => {
           const providerWithoutProvisioning = createMockIdentityProviderWithoutProvisioning();
@@ -499,6 +584,110 @@ describe('SsoProviderEdit', () => {
       expect(screen.queryByText('taken.com')).not.toBeInTheDocument();
       expect(screen.queryByText('pending.com')).not.toBeInTheDocument();
       expect(within(screen.getByRole('tabpanel')).queryByRole('switch')).not.toBeInTheDocument();
+    });
+
+    describe('use for discovery column', () => {
+      const withPolicy = (policy?: { default_value: boolean; allowed_values: boolean[] }) => {
+        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
+        vi.mocked(organizationApi.configuration.get).mockResolvedValue({
+          allowed_strategies: ['okta'],
+          connection_deletion_behavior: 'allow',
+          ...(policy ? { use_for_organization_discovery: policy } : {}),
+        });
+        Object.assign(organizationApi.domains, {
+          list: vi.fn().mockResolvedValue({
+            response: {
+              organization_domains: [{ ...orgDomains[0], use_for_organization_discovery: true }],
+            },
+          }),
+        });
+      };
+
+      it('should show the discovery value of each assigned domain when the organization has a policy', async () => {
+        const user = userEvent.setup();
+        withPolicy({ default_value: false, allowed_values: [true, false] });
+        await openDomainsTab(user);
+
+        expect(await screen.findByText('table.columns.use_for_discovery')).toBeInTheDocument();
+        const row = screen.getByRole('row', { name: /assigned\.com/i });
+        expect(within(row).getByText('table.discovery_values.yes')).toBeInTheDocument();
+        expect(within(screen.getByRole('tabpanel')).queryByRole('switch')).not.toBeInTheDocument();
+      });
+
+      it('should not show the column without a policy', async () => {
+        const user = userEvent.setup();
+        withPolicy();
+        await openDomainsTab(user);
+
+        await screen.findByText('assigned.com');
+        expect(screen.queryByText('table.columns.use_for_discovery')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('domain_aliases_config', () => {
+      const withMode = (
+        mode: 'none' | 'optional' | 'required',
+        provider: Partial<IdpKnownResponse>,
+      ) => {
+        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
+        vi.mocked(organizationApi.configuration.identityProviders.get).mockResolvedValue(
+          createMockIdpConfiguration({ domain_aliases_config: { domain_verification: mode } }),
+        );
+        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue(
+          createMockIdentityProvider(provider),
+        );
+      };
+      const removeButtons = () =>
+        screen.findAllByRole('button', { name: 'table.actions.remove_domain_aria_label' });
+      const removeButton = async () => (await removeButtons())[0]!;
+
+      it('should keep the only domain of an enabled provider in required mode', async () => {
+        const user = userEvent.setup();
+        withMode('required', { is_enabled: true, domains: ['assigned.com'] });
+        await openDomainsTab(user);
+
+        expect(await removeButton()).toHaveAttribute('aria-disabled', 'true');
+        expect(within(screen.getByRole('tabpanel')).getByRole('alert')).toHaveTextContent(
+          'table.actions.last_verified_domain_tooltip',
+        );
+        expect(screen.getByRole('button', { name: 'create_button_text' })).toBeEnabled();
+      });
+
+      it('should let an enabled provider with two domains drop one in required mode', async () => {
+        const user = userEvent.setup();
+        withMode('required', { is_enabled: true, domains: ['assigned.com', 'taken.com'] });
+        await openDomainsTab(user);
+
+        expect(await removeButtons()).toHaveLength(2);
+        expect(within(screen.getByRole('tabpanel')).queryByRole('alert')).not.toBeInTheDocument();
+        (await removeButtons()).forEach((button) => expect(button).toBeEnabled());
+      });
+
+      it('should count only the verified domains it lists when locking the last one', async () => {
+        const user = userEvent.setup();
+        withMode('required', { is_enabled: true, domains: ['assigned.com', 'pending.com'] });
+        await openDomainsTab(user);
+
+        expect(await removeButtons()).toHaveLength(1);
+        expect(await removeButton()).toHaveAttribute('aria-disabled', 'true');
+      });
+
+      it('should let a disabled provider drop its only domain in required mode', async () => {
+        const user = userEvent.setup();
+        withMode('required', { is_enabled: false, domains: ['assigned.com'] });
+        await openDomainsTab(user);
+
+        expect(await removeButton()).toBeEnabled();
+      });
+
+      it('should disable Assign but keep Remove in none mode', async () => {
+        const user = userEvent.setup();
+        withMode('none', { is_enabled: true, domains: ['assigned.com'] });
+        await openDomainsTab(user);
+
+        expect(await removeButton()).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'create_button_text' })).toBeDisabled();
+      });
     });
 
     it('should remove a domain from the provider with the existing dissociate call', async () => {
@@ -864,6 +1053,218 @@ describe('SsoProviderEdit', () => {
     });
   });
 
+  describe('provisioning guided setup', () => {
+    const turnProvisioningOn = () => {
+      const { provisioning } = mockCoreClient.getMyOrganizationApiClient().organization
+        .identityProviders as unknown as { provisioning: { get: ReturnType<typeof vi.fn> } };
+      provisioning.get = vi.fn().mockResolvedValue({
+        strategy: 'samlp',
+        user_id_attribute: 'externalId',
+        attributes: [],
+      });
+    };
+
+    const openGuidedSetup = async (user: ReturnType<typeof userEvent.setup>) => {
+      await waitForComponentToLoad();
+      await user.click(screen.getByText(/tabs.provisioning.name/i));
+      await user.click(await screen.findByRole('button', { name: /guided_setup_button_label/ }));
+      await waitFor(() =>
+        expect(
+          document.querySelector('[data-slot="sso-guided-setup-page-title"]'),
+        ).toHaveTextContent('Configure Provisioning'),
+      );
+    };
+
+    it('is offered by default', async () => {
+      turnProvisioningOn();
+      const user = userEvent.setup();
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      await user.click(screen.getByText(/tabs.provisioning.name/i));
+
+      expect(
+        await screen.findByRole('button', { name: /guided_setup_button_label/ }),
+      ).toBeVisible();
+    });
+
+    it('is not offered when disabled', async () => {
+      turnProvisioningOn();
+      const user = userEvent.setup();
+      renderWithProviders(
+        <SsoProviderEdit {...createMockSsoProviderEditProps({ hideGuidedSetup: true })} />,
+      );
+      await waitForComponentToLoad();
+
+      await user.click(screen.getByText(/tabs.provisioning.name/i));
+
+      await waitFor(() =>
+        expect(screen.getByRole('switch', { checked: true })).toBeInTheDocument(),
+      );
+      expect(
+        screen.queryByRole('button', { name: /guided_setup_button_label/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('replaces the tabs with the provisioning instructions', async () => {
+      turnProvisioningOn();
+      const user = userEvent.setup();
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+
+      await openGuidedSetup(user);
+
+      expect(screen.getByRole('heading', { name: 'provisioning_setup.title' })).toHaveFocus();
+      expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+      expect(
+        screen.getByDisplayValue(/\/scim\/v2\/connections\/con_abc123xyz456\/$/),
+      ).toBeInTheDocument();
+    });
+
+    describe('when provisioning is off and the host has a createAction', () => {
+      const provisioningApi = () =>
+        mockCoreClient.getMyOrganizationApiClient().organization.identityProviders
+          .provisioning as unknown as {
+          create: ReturnType<typeof vi.fn>;
+          get: ReturnType<typeof vi.fn>;
+        };
+
+      const renderWithCreateAction = (
+        createAction: {
+          onBefore: ReturnType<typeof vi.fn>;
+          onAfter?: ReturnType<typeof vi.fn>;
+        },
+        guidedActions: Record<string, { onAfter: ReturnType<typeof vi.fn> }> = {},
+      ) => {
+        mockCoreClient.getMyOrganizationApiClient().organization.identityProviders.get = vi
+          .fn()
+          .mockResolvedValue(createMockIdentityProvider({ is_enabled: true }));
+        return renderWithProviders(
+          <SsoProviderEdit
+            {...createMockSsoProviderEditProps({
+              provisioning: { createAction, ...guidedActions },
+            })}
+          />,
+        );
+      };
+
+      it('does not offer guided setup while provisioning is off', async () => {
+        const createAction = { onBefore: vi.fn(() => true), onAfter: vi.fn() };
+        provisioningApi().get = vi.fn().mockRejectedValue({ status: 404 });
+        const user = userEvent.setup();
+        renderWithCreateAction(createAction);
+        await waitForComponentToLoad();
+        await user.click(screen.getByText(/tabs.provisioning.name/i));
+
+        await waitFor(() =>
+          expect(within(screen.getByRole('tabpanel')).getByRole('switch')).not.toBeChecked(),
+        );
+        expect(
+          screen.queryByRole('button', { name: /guided_setup_button_label/ }),
+        ).not.toBeInTheDocument();
+        expect(provisioningApi().create).not.toHaveBeenCalled();
+      });
+
+      it('does not turn provisioning on from the switch when onBefore returns false', async () => {
+        const createAction = { onBefore: vi.fn(() => false), onAfter: vi.fn() };
+        const user = userEvent.setup();
+        renderWithCreateAction(createAction);
+        await waitForComponentToLoad();
+        await user.click(screen.getByText(/tabs.provisioning.name/i));
+
+        await user.click(await within(screen.getByRole('tabpanel')).findByRole('switch'));
+
+        await waitFor(() => expect(createAction.onBefore).toHaveBeenCalledTimes(1));
+        expect(provisioningApi().create).not.toHaveBeenCalled();
+        expect(createAction.onAfter).not.toHaveBeenCalled();
+      });
+
+      it('runs createAction.onAfter, not the guided one, when the switch turns provisioning on', async () => {
+        const createAction = { onBefore: vi.fn(() => true), onAfter: vi.fn() };
+        const createGuidedSetupAction = { onAfter: vi.fn() };
+        provisioningApi().create = vi.fn(async () => ({ strategy: 'samlp', attributes: [] }));
+        const user = userEvent.setup();
+        renderWithCreateAction(createAction, { createGuidedSetupAction });
+        await waitForComponentToLoad();
+        await user.click(screen.getByText(/tabs.provisioning.name/i));
+
+        await user.click(await within(screen.getByRole('tabpanel')).findByRole('switch'));
+
+        await waitFor(() => expect(createAction.onAfter).toHaveBeenCalledTimes(1));
+        expect(createGuidedSetupAction.onAfter).not.toHaveBeenCalled();
+      });
+
+      it('runs completeGuidedSetupAction.onAfter on Done', async () => {
+        const createAction = { onBefore: vi.fn(() => true) };
+        const completeGuidedSetupAction = { onAfter: vi.fn() };
+        const config = { strategy: 'samlp', user_id_attribute: 'externalId', attributes: [] };
+        provisioningApi().get = vi.fn().mockResolvedValue(config);
+        const user = userEvent.setup();
+        renderWithCreateAction(createAction, { completeGuidedSetupAction });
+        await openGuidedSetup(user);
+
+        await user.click(screen.getByRole('button', { name: /^done$/ }));
+
+        expect(completeGuidedSetupAction.onAfter).toHaveBeenCalledTimes(1);
+        expect(completeGuidedSetupAction.onAfter).toHaveBeenCalledWith(
+          expect.objectContaining({ is_enabled: true }),
+          expect.objectContaining({ strategy: 'samlp' }),
+        );
+      });
+    });
+
+    it('returns to the Provisioning tab on Done', async () => {
+      turnProvisioningOn();
+      const user = userEvent.setup();
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await openGuidedSetup(user);
+
+      await user.click(screen.getByRole('button', { name: /^done$/ }));
+
+      expect(screen.getByRole('tab', { name: /tabs.provisioning.name/i })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /guided_setup_button_label/ })).toHaveFocus(),
+      );
+    });
+
+    it('leaves focus on the tab when the Provisioning tab is revisited after Done', async () => {
+      turnProvisioningOn();
+      const user = userEvent.setup();
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await openGuidedSetup(user);
+      await user.click(screen.getByRole('button', { name: /^done$/ }));
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /guided_setup_button_label/ })).toHaveFocus(),
+      );
+
+      await user.click(screen.getByRole('tab', { name: /tabs.sso.name/i }));
+      await user.click(screen.getByRole('tab', { name: /tabs.provisioning.name/i }));
+
+      await screen.findByRole('button', { name: /guided_setup_button_label/ });
+      expect(screen.getByRole('tab', { name: /tabs.provisioning.name/i })).toHaveFocus();
+    });
+
+    it('returns to the Provisioning tab with the back button', async () => {
+      turnProvisioningOn();
+      const user = userEvent.setup();
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await openGuidedSetup(user);
+
+      await user.click(screen.getByRole('button', { name: /provisioning_setup.back_button_text/ }));
+
+      expect(screen.getByRole('tab', { name: /tabs.provisioning.name/i })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      expect(document.querySelector('[data-slot="sso-guided-setup-page-title"]')).toBeNull();
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /guided_setup_button_label/ })).toHaveFocus(),
+      );
+    });
+  });
+
   describe('provisioning action props', () => {
     describe('when provisioning.createAction is provided', () => {
       it('should render with custom create provisioning action', async () => {
@@ -1142,6 +1543,90 @@ describe('SsoProviderEdit', () => {
           ).toHaveBeenCalled();
         });
       });
+    });
+  });
+
+  describe('domain verification', () => {
+    const arrange = (
+      domainVerification: 'none' | 'optional' | 'required',
+      provider: Partial<IdpKnownResponse>,
+    ) => {
+      const organization = mockCoreClient.getMyOrganizationApiClient().organization;
+      vi.mocked(organization.configuration.identityProviders.get).mockResolvedValue(
+        createMockIdpConfiguration({
+          strategies: {
+            samlp: { enabled_features: ['provisioning'], provisioning_methods: ['scim'] },
+          },
+          domain_aliases_config: { domain_verification: domainVerification },
+        }),
+      );
+      vi.mocked(organization.identityProviders.get).mockResolvedValue({
+        ...mockProvider,
+        ...provider,
+      } as IdpKnownResponse);
+    };
+
+    it('blocks enabling the provider while it has no verified domain in required mode', async () => {
+      arrange('required', { is_enabled: false, domains: [] });
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      expect(screen.getAllByRole('switch')[0]).toBeDisabled();
+    });
+
+    it('names the enable switch and describes why it is blocked', async () => {
+      arrange('required', { is_enabled: false, domains: [] });
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      const toggle = screen.getAllByRole('switch')[0]!;
+      expect(toggle).toHaveAccessibleName('header.enable_provider_tooltip_text');
+      expect(toggle).toHaveAccessibleDescription(
+        'header.enable_provider_blocked_domains_tooltip_text',
+      );
+    });
+
+    it('lets the provider be enabled once it has a domain in required mode', async () => {
+      arrange('required', { is_enabled: false, domains: ['example.com'] });
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      expect(screen.getAllByRole('switch')[0]).toBeEnabled();
+    });
+
+    it('does not block enabling in optional mode', async () => {
+      arrange('optional', { is_enabled: false, domains: [] });
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      expect(screen.getAllByRole('switch')[0]).toBeEnabled();
+    });
+  });
+
+  describe('provider access level', () => {
+    const arrange = (access_level: 'readonly' | 'limited') => {
+      const organization = mockCoreClient.getMyOrganizationApiClient().organization;
+      vi.mocked(organization.identityProviders.get).mockResolvedValue({
+        ...mockProvider,
+        is_enabled: true,
+        access_level,
+      } as IdpKnownResponse);
+    };
+
+    it('disables the enable switch with read-only access', async () => {
+      arrange('readonly');
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      expect(screen.getAllByRole('switch')[0]).toBeDisabled();
+    });
+
+    it('keeps the enable switch available with limited access', async () => {
+      arrange('limited');
+      renderWithProviders(<SsoProviderEdit {...createMockSsoProviderEditProps()} />);
+      await waitForComponentToLoad();
+
+      expect(screen.getAllByRole('switch')[0]).toBeEnabled();
     });
   });
 });

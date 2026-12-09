@@ -53,6 +53,14 @@ describe('SsoProviderAttributeMappings', () => {
       expect(screen.getByText('mappings.title')).toBeInTheDocument();
     });
 
+    it('should hide the section title and description when hideHeader is set', () => {
+      renderWithProviders(<SsoProviderAttributeMappings {...defaultProps} hideHeader />);
+
+      expect(screen.queryByText('mappings.title')).not.toBeInTheDocument();
+      expect(screen.queryByText('mappings.description_provider_tab')).not.toBeInTheDocument();
+      expect(screen.getByText('mappings.required.title')).toBeInTheDocument();
+    });
+
     it('should render required attributes section', () => {
       renderWithProviders(<SsoProviderAttributeMappings {...defaultProps} />);
 
@@ -75,6 +83,27 @@ describe('SsoProviderAttributeMappings', () => {
       renderWithProviders(<SsoProviderAttributeMappings {...props} />);
 
       expect(screen.queryByText('mappings.optional.title')).not.toBeInTheDocument();
+      expect(screen.queryByText('mappings.optional.empty')).not.toBeInTheDocument();
+    });
+
+    it('shows the optional section with a notice when showEmptyOptional is set and none exist', () => {
+      renderWithProviders(
+        <SsoProviderAttributeMappings
+          {...defaultProps}
+          userAttributeMap={[mockRequiredAttribute]}
+          showEmptyOptional
+        />,
+      );
+
+      expect(screen.getByText('mappings.optional.title')).toBeInTheDocument();
+      expect(screen.getByText('mappings.optional.empty')).toBeInTheDocument();
+    });
+
+    it('lists optional attributes instead of the notice when they exist', () => {
+      renderWithProviders(<SsoProviderAttributeMappings {...defaultProps} showEmptyOptional />);
+
+      expect(screen.getByText('Phone')).toBeInTheDocument();
+      expect(screen.queryByText('mappings.optional.empty')).not.toBeInTheDocument();
     });
   });
 
