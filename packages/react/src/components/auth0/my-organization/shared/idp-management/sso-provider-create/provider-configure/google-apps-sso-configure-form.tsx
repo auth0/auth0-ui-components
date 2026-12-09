@@ -59,6 +59,7 @@ export const GoogleAppsProviderForm = React.forwardRef<
   const form = useStrategyConfigureForm(ref, {
     schema,
     readOnly,
+    isLoginSettingsReadOnly,
     onFormDirty,
     defaultValues: {
       domain: googleAppsData?.domain || '',

@@ -79,3 +79,21 @@ describe('createPermissionResolver', () => {
     });
   });
 });
+
+describe('createPermissionResolver with unknown permissions', () => {
+  it('grants everything when permissions are undefined', () => {
+    expect(resolve(undefined)).toEqual({
+      canCreate: true,
+      canResend: true,
+      canShowMenu: true,
+    });
+  });
+
+  it('still denies everything when readOnly is true', () => {
+    expect(resolve(undefined, { readOnly: true })).toEqual({
+      canCreate: false,
+      canResend: false,
+      canShowMenu: false,
+    });
+  });
+});

@@ -147,4 +147,78 @@ describe('useCoreClientInitialization', () => {
 
     expect(createCoreClient).toHaveBeenCalledTimes(1);
   });
+
+  it('should not reinitialize when i18nOptions is a new object with the same values', async () => {
+    createCoreClient.mockResolvedValue(mockCoreClient);
+
+    const { result, rerender } = renderHook((props) => useCoreClientInitialization(props), {
+      initialProps: {
+        ...defaultProps,
+        i18nOptions: { currentLanguage: 'en', translations: { en: { title: 'Hi' } } },
+      },
+    });
+
+    await waitFor(() => {
+      expect(result.current).toBe(mockCoreClient);
+    });
+
+    rerender({
+      ...defaultProps,
+      i18nOptions: { currentLanguage: 'en', translations: { en: { title: 'Hi' } } },
+    });
+    rerender({
+      ...defaultProps,
+      i18nOptions: { currentLanguage: 'en', translations: { en: { title: 'Hi' } } },
+    });
+
+    expect(createCoreClient).toHaveBeenCalledTimes(1);
+  });
+
+  it('should reinitialize when the i18n language changes', async () => {
+    createCoreClient.mockResolvedValue(mockCoreClient);
+
+    const { result, rerender } = renderHook((props) => useCoreClientInitialization(props), {
+      initialProps: { ...defaultProps, i18nOptions: { currentLanguage: 'en' } },
+    });
+
+    await waitFor(() => {
+      expect(result.current).toBe(mockCoreClient);
+    });
+
+    rerender({ ...defaultProps, i18nOptions: { currentLanguage: 'fr' } });
+
+    await waitFor(() => {
+      expect(createCoreClient).toHaveBeenCalledTimes(2);
+    });
+    expect(createCoreClient).toHaveBeenLastCalledWith(
+      defaultProps.authDetails,
+      { currentLanguage: 'fr' },
+      defaultTelemetry,
+      mockGetComponent,
+    );
+  });
+
+  it('should reinitialize when custom translations change', async () => {
+    createCoreClient.mockResolvedValue(mockCoreClient);
+
+    const { result, rerender } = renderHook((props) => useCoreClientInitialization(props), {
+      initialProps: {
+        ...defaultProps,
+        i18nOptions: { currentLanguage: 'en', translations: { en: { title: 'Hi' } } },
+      },
+    });
+
+    await waitFor(() => {
+      expect(result.current).toBe(mockCoreClient);
+    });
+
+    rerender({
+      ...defaultProps,
+      i18nOptions: { currentLanguage: 'en', translations: { en: { title: 'Hello' } } },
+    });
+
+    await waitFor(() => {
+      expect(createCoreClient).toHaveBeenCalledTimes(2);
+    });
+  });
 });

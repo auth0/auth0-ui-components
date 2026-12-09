@@ -189,6 +189,20 @@ describe('ProvisioningManageToken', () => {
     });
   });
 
+  it('should not show a spinner on the token rows while a token is being deleted', async () => {
+    mockOnListScimTokens.mockResolvedValue({
+      scim_tokens: [
+        { token_id: 'token-1', valid_until: null },
+        { token_id: 'token-2', valid_until: null },
+      ],
+    });
+    render(<ProvisioningManageToken {...defaultProps} isScimTokenDeleting={true} />);
+
+    await screen.findByText(/token-1/);
+
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+  });
+
   it('should apply custom styling classes', async () => {
     const styling = {
       variables: { common: {}, light: {}, dark: {} },

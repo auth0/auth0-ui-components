@@ -34,6 +34,10 @@ export interface ProviderDetailsSchema {
     maxLength?: number;
     required?: boolean;
   };
+  domains?: {
+    errorMessage?: string;
+    required?: boolean;
+  };
 }
 
 /**
