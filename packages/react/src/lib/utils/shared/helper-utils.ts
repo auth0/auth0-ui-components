@@ -1,5 +1,7 @@
 import type { EnhancedTranslationFunction } from '@auth0/universal-components-core';
 
+import { isHttpsUrl } from '@/lib/utils/my-organization/idp-management/sso-provider-test-utils';
+
 /**
  * Formats a number using locale-aware digit grouping.
  * @param num - The number to format. Nullish and `NaN` values format as `0`.
@@ -108,15 +110,9 @@ export function getRelativeTimeLabel(fromTime: number, t: EnhancedTranslationFun
  * the browser blocked the new tab.
  */
 export function openHttpsUrlInNewTab(url: string): boolean {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== 'https:') return false;
+  if (!isHttpsUrl(url)) return false;
 
-  window.open(parsed.href, '_blank', 'noopener,noreferrer');
+  window.open(url, '_blank', 'noopener,noreferrer');
   return true;
 }
 
