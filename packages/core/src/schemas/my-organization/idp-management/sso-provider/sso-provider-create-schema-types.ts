@@ -390,4 +390,6 @@ export interface ProviderConfigureSchema {
 }
 
 export interface SsoProviderSchema
-  extends ProviderSelectionSchema, ProviderDetailsSchema, ProviderConfigureSchema {}
+  extends ProviderSelectionSchema,
+    ProviderDetailsSchema,
+    ProviderConfigureSchema {}
