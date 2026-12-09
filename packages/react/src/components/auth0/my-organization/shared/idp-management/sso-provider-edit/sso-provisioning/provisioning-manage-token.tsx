@@ -270,11 +270,7 @@ export function ProvisioningManageToken({
                         aria-label={`${t('token_item.delete_button_label')} ${token.token_id}`}
                         className="shrink-0"
                       >
-                        {isScimTokenDeleting ? (
-                          <Spinner className="w-4 h-4 mr-2" />
-                        ) : (
-                          <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
-                        )}
+                        <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" />
                         {t('token_item.delete_button_label')}
                       </Button>
                     </PermissionDeniedTooltip>
