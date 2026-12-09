@@ -9,6 +9,8 @@
  */
 import {
   BUILT_IN_STEPS,
+  DEFAULT_HIDE_RULES,
+  DEFAULT_SKIP_LIST_FOR_SINGLE_OPTION,
   flowError,
   hasPickedOption,
   MFA_STEP,
@@ -147,9 +149,9 @@ function insertAddedSteps(builtInSteps: MfaFlowStep[], add: MfaCustomStep[]): Mf
 export function createMfaFlow({
   add = [],
   hide = {},
-  skipListForSingleOption = false,
+  skipListForSingleOption = DEFAULT_SKIP_LIST_FOR_SINGLE_OPTION,
 }: MfaFlowConfig = {}): MfaFlowStep[] {
-  const hideRules: HideRules = hide;
+  const hideRules: HideRules = { ...DEFAULT_HIDE_RULES, ...hide };
   validateFlowConfig(hideRules, add);
 
   const builtInSteps = BUILT_IN_STEPS.map(

@@ -17,11 +17,13 @@ createRoot(document.getElementById('root')!).render(
         clientId={config.auth0.clientId}
         authorizationParams={{
           redirect_uri: window.location.origin,
-          audience: `https://${config.auth0.domain}/my-org/`,
+          // Omitted from the authorize request when undefined
+          organization: config.auth0.organization,
         }}
         useMrrt={true}
         cacheLocation="localstorage"
         useRefreshTokens={true}
+        interactiveErrorHandler="popup"
       >
         <I18nextProvider i18n={i18n}>
           <App />

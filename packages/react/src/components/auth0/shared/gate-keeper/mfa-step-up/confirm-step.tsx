@@ -1,14 +1,14 @@
 /** @internal */
 import { useState } from 'react';
 
-import { ActionRow } from './elements/action-row';
-import { AuthenticatorCard, getMethodGroup } from './elements/authenticator-card';
+import { ActionRow } from './shared/action-row';
+import { AuthenticatorCard, getMethodGroup } from './shared/authenticator-card';
 import {
   MfaButton,
   MfaDialogDescription,
   MfaDialogHeader,
   MfaDialogTitle,
-} from './elements/dialog-elements';
+} from './shared/dialog-elements';
 
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';

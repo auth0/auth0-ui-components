@@ -4,7 +4,7 @@ import { createMfaFlow } from '../mfa-step-up-flow';
 import type { MfaFlowFacts } from '../mfa-step-up-flow-types';
 
 const facts = (patch: Partial<MfaFlowFacts> = {}): MfaFlowFacts => ({
-  optionCount: 1,
+  optionCount: 2,
   enrollment: { hasRecoveryCodes: false },
   isVerified: false,
   round: 1,
@@ -93,11 +93,25 @@ describe('createMfaFlow', () => {
       ]);
     });
 
-    it('skips the list only with one option, and only when asked', () => {
-      const skipping = createMfaFlow({ skipListForSingleOption: true });
-      expect(visiblePaths(skipping, facts({ optionCount: 1 }))).not.toContain('list');
-      expect(visiblePaths(skipping, facts({ optionCount: 2 }))).toContain('list');
-      expect(visiblePaths(createMfaFlow(), facts({ optionCount: 1 }))).toContain('list');
+    it('skips the list for a single option, unless asked to keep it', () => {
+      const keeping = createMfaFlow({ skipListForSingleOption: false });
+      expect(visiblePaths(createMfaFlow(), facts({ optionCount: 1 }))).not.toContain('list');
+      expect(visiblePaths(createMfaFlow(), facts({ optionCount: 2 }))).toContain('list');
+      expect(visiblePaths(keeping, facts({ optionCount: 1 }))).toContain('list');
+    });
+
+    it('skips the confirm step for a single option, unless asked to keep it', () => {
+      const challenge = { mode: 'challenge' as const, factor: 'otp' };
+      const keeping = createMfaFlow({ hide: { 'challenge.confirm': false } });
+      expect(visiblePaths(createMfaFlow(), facts({ ...challenge, optionCount: 1 }))).not.toContain(
+        'challenge.confirm',
+      );
+      expect(visiblePaths(createMfaFlow(), facts({ ...challenge, optionCount: 2 }))).toContain(
+        'challenge.confirm',
+      );
+      expect(visiblePaths(keeping, facts({ ...challenge, optionCount: 1 }))).toContain(
+        'challenge.confirm',
+      );
     });
 
     it.each(['enroll.qr', 'challenge', 'enroll.verify', 'list'])('refuses to hide %s', (path) => {

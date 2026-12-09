@@ -24,6 +24,7 @@
 
 :root {
   --radius: 0.65rem;
+  --auth0-scroll-offset: 4rem;
   --background: oklch(100% 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);

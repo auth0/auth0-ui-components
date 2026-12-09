@@ -25,7 +25,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useGuidedSetupInstructions } from '@/hooks/my-organization/idp-management/sso-guided-setup/use-guided-setup-instructions';
-import { useSsoProviderEdit } from '@/hooks/my-organization/use-sso-provider-edit';
 import { useTheme } from '@/hooks/shared/use-theme';
 import { useTranslator } from '@/hooks/shared/use-translator';
 import { cn } from '@/lib/utils';
@@ -43,11 +42,23 @@ import type { SsoProvisioningTabProps } from '@/types/my-organization/idp-manage
  * @param props.isSyncingAttributes - Whether attribute sync is in progress.
  * @param props.permissions - What the current user is allowed to do.
  * @param props.readOnly - Whether the component is in read-only mode
- * @param props.onStartGuidedSetup - Shows "Guided Setup" and opens it, turning provisioning on first when it's off.
+ * @param props.onStartGuidedSetup - Shows "Guided Setup" once provisioning is on, and opens it.
  * @param props.guidedSetupMessages - Custom messages for the guided setup texts shown on this tab.
  * @param props.focusGuidedSetupButton - Moves focus to the Guided Setup button once it shows, after returning from guided setup.
  * @param props.onCreateProvisioning - Turns provisioning on through the host's provisioning actions.
  * @param props.isProvisioningUpdating - Whether the host is turning provisioning on.
+ * @param props.provisioningConfig - The provider's provisioning configuration, or `null` when provisioning is off.
+ * @param props.isProvisioningLoading - Whether the provisioning configuration is loading.
+ * @param props.isProvisioningDeleting - Whether provisioning is being turned off.
+ * @param props.isScimTokensLoading - Whether SCIM tokens are loading.
+ * @param props.isScimTokenCreating - Whether a SCIM token is being created.
+ * @param props.isScimTokenDeleting - Whether a SCIM token is being deleted.
+ * @param props.scimTokenConfig - SCIM token lifetime settings.
+ * @param props.onFetchProvisioning - Loads the provisioning configuration.
+ * @param props.onDeleteProvisioning - Turns provisioning off through the host's provisioning actions.
+ * @param props.onListScimTokens - Lists SCIM tokens.
+ * @param props.onCreateScimToken - Creates a SCIM token through the host's provisioning actions.
+ * @param props.onDeleteScimToken - Deletes a SCIM token through the host's provisioning actions.
  * @returns SSO provisioning tab content.
  * @internal
  */
@@ -65,6 +76,18 @@ export function SsoProvisioningTab({
   onCreateProvisioning,
   focusGuidedSetupButton = false,
   isProvisioningUpdating: isHostProvisioningUpdating,
+  provisioningConfig,
+  isProvisioningLoading,
+  isProvisioningDeleting,
+  isScimTokensLoading,
+  isScimTokenCreating,
+  isScimTokenDeleting,
+  scimTokenConfig,
+  onFetchProvisioning: fetchProvisioning,
+  onDeleteProvisioning: deleteProvisioning,
+  onListScimTokens: listScimTokens,
+  onCreateScimToken: createScimToken,
+  onDeleteScimToken: deleteScimToken,
   hideGuidedSetupLifecycleWarnings = false,
   organizationDisplayName,
   guidedSetupMessages,
@@ -74,21 +97,6 @@ export function SsoProvisioningTab({
     customMessages,
   );
   const { t: tCommon } = useTranslator('common', customMessages?.common);
-
-  const {
-    provisioningConfig,
-    isProvisioningLoading,
-    isProvisioningDeleting,
-    isScimTokensLoading,
-    isScimTokenCreating,
-    isScimTokenDeleting,
-    fetchProvisioning,
-    deleteProvisioning,
-    listScimTokens,
-    createScimToken,
-    deleteScimToken,
-    scimTokenConfig,
-  } = useSsoProviderEdit(provider?.id || '');
 
   const { isDarkMode } = useTheme();
   const currentStyles = React.useMemo(
@@ -129,13 +137,11 @@ export function SsoProvisioningTab({
     isLoading || !provider?.id || !provider.is_enabled || !canToggleProvisioning;
 
   const strategy = provider?.strategy as IdpStrategy | undefined;
-  const canTurnProvisioningOn =
-    Boolean(provider?.id) && Boolean(provider?.is_enabled) && permissions.canCreateProvisioning;
   const canOfferGuidedSetup =
     Boolean(onStartGuidedSetup) &&
     !readOnly &&
     permissions.canReadConfiguration &&
-    (isProvisioningEnabled || canTurnProvisioningOn);
+    isProvisioningEnabled;
   const { instructions: provisioningInstructions } = useGuidedSetupInstructions(
     'provisioning',
     strategy,
@@ -146,11 +152,9 @@ export function SsoProvisioningTab({
     provisioningInstructions?.version_info?.lifecycle_status === 'deprecated';
   const { t: tGuided } = useTranslator('idp_management.sso_guided_setup', guidedSetupMessages);
 
-  const [isStartingGuidedSetup, setStartingGuidedSetup] = React.useState(false);
-
   const guidedSetupButtonRef = React.useRef<HTMLButtonElement>(null);
   const hasFocusedGuidedSetupButton = React.useRef(false);
-  const isGuidedSetupButtonDisabled = isStartingGuidedSetup || isLoading || isGuidedSetupDeprecated;
+  const isGuidedSetupButtonDisabled = isLoading || isGuidedSetupDeprecated;
   React.useEffect(() => {
     if (
       !focusGuidedSetupButton ||
@@ -163,19 +167,6 @@ export function SsoProvisioningTab({
     hasFocusedGuidedSetupButton.current = true;
     guidedSetupButtonRef.current?.focus();
   }, [focusGuidedSetupButton, showGuidedSetup, isGuidedSetupButtonDisabled]);
-  const handleStartGuidedSetup = async () => {
-    if (!onStartGuidedSetup) return;
-    if (isProvisioningEnabled) {
-      onStartGuidedSetup();
-      return;
-    }
-    setStartingGuidedSetup(true);
-    const config = await onCreateProvisioning({ guided: true })
-      .then(() => fetchProvisioning())
-      .catch(() => null);
-    setStartingGuidedSetup(false);
-    if (config) onStartGuidedSetup();
-  };
 
   const provisioningToggle = (
     <span>
@@ -227,7 +218,7 @@ export function SsoProvisioningTab({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={handleStartGuidedSetup}
+                    onClick={onStartGuidedSetup}
                     disabled={isGuidedSetupButtonDisabled}
                     className={cn(
                       'flex items-center gap-2',

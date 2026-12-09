@@ -12,14 +12,14 @@ import { useEffect, useRef } from 'react';
 
 import { AuthenticatorsList } from './authenticators-list';
 import { ConfirmStep } from './confirm-step';
-import { ActionRow } from './elements/action-row';
+import { ContactStep, InstallStep, QrStep, RecoveryStep } from './enrollment-steps';
+import { ActionRow } from './shared/action-row';
 import {
   MfaButton,
   MfaDialogDescription,
   MfaDialogHeader,
   MfaDialogTitle,
-} from './elements/dialog-elements';
-import { ContactStep, InstallStep, QrStep, RecoveryStep } from './enrollment-steps';
+} from './shared/dialog-elements';
 import { VerifyForm } from './verify-form';
 
 import { Separator } from '@/components/ui/separator';

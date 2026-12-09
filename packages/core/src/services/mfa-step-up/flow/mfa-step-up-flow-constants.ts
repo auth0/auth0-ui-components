@@ -1,7 +1,7 @@
 import { FACTOR_TYPE_OTP, FACTOR_TYPE_PUSH } from '../mfa-step-up-api-constants';
 import { requiresContactInput } from '../mfa-step-up-api-utils';
 
-import type { BuiltInStep, MfaFlowCondition } from './mfa-step-up-flow-types';
+import type { BuiltInStep, HideRules, MfaFlowCondition } from './mfa-step-up-flow-types';
 
 /** Paths of the built-in steps. Use these instead of string literals so a typo cannot go unnoticed. */
 export const MFA_STEP = {
@@ -20,6 +20,14 @@ export const MFA_STEP = {
 export const OPTIONAL_STEPS = [MFA_STEP.install, MFA_STEP.recovery, MFA_STEP.confirm] as const;
 
 export const OPTIONAL_STEP_PATHS = new Set<string>(OPTIONAL_STEPS);
+
+/** With one option there is nothing to confirm either. `hide` can bring the step back. */
+export const DEFAULT_HIDE_RULES: HideRules = {
+  [MFA_STEP.confirm]: (facts) => facts.optionCount === 1,
+};
+
+/** With one option there is nothing to pick, so the list is skipped unless the integrator keeps it. */
+export const DEFAULT_SKIP_LIST_FOR_SINGLE_OPTION = true;
 
 const whenEnrolling =
   (appliesWhen: MfaFlowCondition): MfaFlowCondition =>

@@ -11,14 +11,14 @@ import {
   FACTOR_TYPE_VOICE,
 } from '@auth0/universal-components-core';
 
+import { OtpCodeForm } from './otp-code-form';
+import { PushChallenge } from './push-challenge';
 import {
   MfaDialogDescription,
   MfaDialogHeader,
   MfaDialogTitle,
   MfaLink,
-} from './elements/dialog-elements';
-import { OtpCodeForm } from './otp-code-form';
-import { PushChallenge } from './push-challenge';
+} from './shared/dialog-elements';
 
 import { useTranslator } from '@/hooks/shared/use-translator';
 import type { MfaStepScreenProps } from '@/types/mfa-step-up-types';

@@ -59,6 +59,70 @@ describe('useStrategyConfigureForm', () => {
     expect(valid).toBe(false);
   });
 
+  describe('when the connection fields are locked but the login settings are open', () => {
+    it('does not block on connection fields the admin cannot fill in, such as the client secret', async () => {
+      const { ref } = setup({ readOnly: true, isLoginSettingsReadOnly: false });
+
+      let valid = false;
+      await act(async () => {
+        valid = (await ref.current?.validate()) ?? false;
+      });
+
+      expect(valid).toBe(true);
+    });
+
+    it('does not mark the read-only fields invalid', async () => {
+      const { ref, hook } = setup({ readOnly: true, isLoginSettingsReadOnly: false });
+
+      await act(async () => {
+        await ref.current?.validate();
+      });
+
+      expect(hook.result.current.getFieldState('client_secret').error).toBeUndefined();
+      expect(hook.result.current.getFieldState('client_id').error).toBeUndefined();
+    });
+
+    it('still returns every value, so the caller decides what to send', async () => {
+      const { ref, hook } = setup({ readOnly: true, isLoginSettingsReadOnly: false });
+
+      act(() => hook.result.current.setValue('client_id', 'abc'));
+
+      expect(ref.current?.getData()).toMatchObject({ client_id: 'abc', client_secret: '' });
+    });
+  });
+
+  it('still validates every field when everything is locked, as in guided setup after the provider exists', async () => {
+    const { ref } = setup({ readOnly: true });
+
+    let valid = true;
+    await act(async () => {
+      valid = (await ref.current?.validate()) ?? true;
+    });
+
+    expect(valid).toBe(false);
+  });
+
+  it('still validates every field when only the login settings are locked', async () => {
+    const { ref } = setup({ readOnly: false, isLoginSettingsReadOnly: true });
+
+    let valid = true;
+    await act(async () => {
+      valid = (await ref.current?.validate()) ?? true;
+    });
+
+    expect(valid).toBe(false);
+  });
+
+  it('marks the empty required fields invalid when the connection fields are editable', async () => {
+    const { ref, hook } = setup({ readOnly: false });
+
+    await act(async () => {
+      await ref.current?.validate();
+    });
+
+    expect(hook.result.current.getFieldState('client_secret').error).toBeDefined();
+  });
+
   it('reports dirty state through the handle and onFormDirty', () => {
     const onFormDirty = vi.fn();
     const { ref, hook } = setup({ onFormDirty });

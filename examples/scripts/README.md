@@ -39,6 +39,12 @@ pnpm run auth0:bootstrap <your-tenant-domain>
 
 The tenant domain argument is required (e.g., `my-tenant.us.auth0.com`).
 
+To log in with an M2M app instead of the browser (e.g. for internal dev or staging domains the CLI's browser login can't reach), pass both flags:
+
+```bash
+pnpm run auth0:bootstrap <your-tenant-domain> --client-id <id> --client-secret <secret>
+```
+
 ### 3. Follow the interactive prompts
 
 The script will guide you through:
@@ -65,13 +71,13 @@ The script creates and configures the following Auth0 resources based on your fe
 
 ### Core Resources (always created)
 
-| Resource                   | Details                                                                                                                                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Application**            | SPA or Regular Web Application configured for `http://localhost:5173` with refresh token rotation and organization settings                                                                                                                                                              |
-| **Database Connection**    | `Universal-Components-Demo` connection enabled for the application                                                                                                                                                                                                                       |
-| **Connection Profile**     | `Universal-Components-Profile` with SCIM and Universal Logout enabled. Domains are optional for identity providers (`domain_aliases_config`). SCIM tokens default to 1 hour, up to 30 days, with all user scopes; Okta tokens are limited to `get:users` and `patch:users`, up to 7 days |
-| **User Attribute Profile** | Attribute mappings for the application                                                                                                                                                                                                                                                   |
-| **Tenant Settings**        | Friendly name, identifier-first login prompt                                                                                                                                                                                                                                             |
+| Resource                   | Details                                                                                                                                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Application**            | SPA or Regular Web Application configured for `http://localhost:5173` with refresh token rotation and organization settings                                                                                                                                                                                         |
+| **Database Connection**    | `Universal-Components-Demo` connection enabled for the application                                                                                                                                                                                                                                                  |
+| **Connection Profile**     | `Universal-Components-Profile` with SCIM and Universal Logout enabled. Domains are optional for identity providers (`domain_aliases_config`). SCIM tokens default to 1 hour, up to 30 days, with all user scopes; Okta tokens are limited to `get:users`, `post:users`, `put:users` and `patch:users`, up to 7 days |
+| **User Attribute Profile** | Attribute mappings for the application                                                                                                                                                                                                                                                                              |
+| **Tenant Settings**        | Friendly name, identifier-first login prompt                                                                                                                                                                                                                                                                        |
 
 ### My Organization Resources (if enabled)
 
@@ -83,6 +89,8 @@ The script creates and configures the following Auth0 resources based on your fe
 | **Organization**          | `demo-org` with database connection enabled                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Organization Member**   | Test user created and assigned the admin role                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Organization Template** | `Universal-Components-Org-Template`, the tenant's default Organization Template, assigned to `demo-org`. Users who create an organization get the `admin` role in it, and an organization can be deleted only when it has no other members. It carries the same My Organization settings as the application: `connection_deletion_behavior` (`allow_if_empty`), `allowed_strategies`, `invitation_landing_client_id` (the application) and `third_party_client_access` (default `block`, `block` or `allow` allowed). A template that applies to an organization is used in place of the application's settings, so without these, creating an identity provider and resolving invitations fail. Domains are not used for organization discovery by default (`use_for_organization_discovery`: default `false`, admins may set `true` or `false`), which shows the "Use for discovery" controls. Running the script again restores these settings, the connection and user attribute profile links and the `demo-org` assignment if they have drifted. If another template is already the default, it is left unchanged and the script reports where it differs |
+
+> **Invitation links:** if the Application Login URI is empty, the script sets it to `https://127.0.0.1:5173` (Auth0 requires https and rejects `localhost`). The example runs on plain `http://localhost:5173`, so invitation links won't open as-is. To test them, serve the app over https (for example, a tunnel), set the Application Login URI to that URL plus `/auth/login`, and add the URL to Allowed Callback URLs. An existing value is never overwritten.
 
 ### My Account Resources (if enabled)
 
@@ -127,12 +135,15 @@ read:organization_templates
 create:organization_templates
 update:organization_templates
 update:organizations
+read:organization_clients
+create:organization_clients
+update:organization_clients
 ```
 
 If you need to manually authenticate the Auth0 CLI with these scopes:
 
 ```bash
-auth0 login --scopes "read:connection_profiles,create:connection_profiles,update:connection_profiles,read:user_attribute_profiles,create:user_attribute_profiles,update:user_attribute_profiles,read:client_grants,create:client_grants,update:client_grants,delete:client_grants,read:connections,create:connections,update:connections,create:organization_connections,create:organization_members,create:organization_member_roles,read:clients,create:clients,update:clients,read:client_keys,read:roles,create:roles,update:roles,read:resource_servers,create:resource_servers,update:resource_servers,update:tenant_settings,read:organization_templates,create:organization_templates,update:organization_templates,update:organizations"
+auth0 login --scopes "read:connection_profiles,create:connection_profiles,update:connection_profiles,read:user_attribute_profiles,create:user_attribute_profiles,update:user_attribute_profiles,read:client_grants,create:client_grants,update:client_grants,delete:client_grants,read:connections,create:connections,update:connections,create:organization_connections,create:organization_members,create:organization_member_roles,read:clients,create:clients,update:clients,read:client_keys,read:roles,create:roles,update:roles,read:resource_servers,create:resource_servers,update:resource_servers,update:tenant_settings,read:organization_templates,create:organization_templates,update:organization_templates,update:organizations,read:organization_clients,create:organization_clients,update:organization_clients"
 ```
 
 ## Generated Environment Variables
@@ -245,6 +256,23 @@ create:my_org:member_roles
 read:my_org:members
 delete:my_org:memberships
 read:my_org:user_stores
+```
+
+</details>
+
+If you use the My Account features, also add the following My Account API scopes to the role:
+
+<details>
+<summary>Required My Account API scopes</summary>
+
+```
+create:me:authentication_methods
+read:me:authentication_methods
+update:me:authentication_methods
+delete:me:authentication_methods
+read:me:factors
+read:me:organizations
+create:me:organizations
 ```
 
 </details>

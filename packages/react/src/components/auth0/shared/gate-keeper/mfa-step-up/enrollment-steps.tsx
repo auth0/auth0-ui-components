@@ -22,13 +22,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { ActionRow } from './elements/action-row';
+import { ActionRow } from './shared/action-row';
 import {
   MfaButton,
   MfaDialogDescription,
   MfaDialogHeader,
   MfaDialogTitle,
-} from './elements/dialog-elements';
+} from './shared/dialog-elements';
 
 import AppleLogo from '@/assets/icons/apple-logo';
 import GoogleLogo from '@/assets/icons/google-logo';

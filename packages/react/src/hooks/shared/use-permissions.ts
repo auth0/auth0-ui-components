@@ -14,9 +14,14 @@ import type { UsePermissionsResult } from '@/types/permissions/permissions-types
  */
 export function usePermissions(): UsePermissionsResult {
   const context = React.useContext(PermissionContext);
+  const requestPermissions = context?.requestPermissions;
+
+  React.useEffect(() => {
+    requestPermissions?.();
+  }, [requestPermissions]);
 
   return React.useMemo<UsePermissionsResult>(() => {
-    const permissions = context?.permissions ?? [];
+    const permissions = context ? context.permissions : [];
 
     return {
       permissions,
