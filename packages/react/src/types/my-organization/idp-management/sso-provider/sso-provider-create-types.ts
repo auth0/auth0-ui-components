@@ -78,10 +78,8 @@ export interface SsoProviderCreateClasses {
 }
 
 /** Props for ProviderSelect component. */
-export interface ProviderSelectProps extends SharedComponentProps<
-  ProviderSelectMessages,
-  SsoProviderCreateClasses
-> {
+export interface ProviderSelectProps
+  extends SharedComponentProps<ProviderSelectMessages, SsoProviderCreateClasses> {
   isLoading: boolean;
   strategyList: IdpStrategy[];
   onClickStrategy: (strategy: IdpStrategy) => void;
@@ -91,10 +89,8 @@ export interface ProviderSelectProps extends SharedComponentProps<
 }
 
 /** Props for ProviderDetails component. */
-export interface ProviderDetailsProps extends SharedComponentProps<
-  ProviderDetailsMessages,
-  SsoProviderCreateClasses
-> {
+export interface ProviderDetailsProps
+  extends SharedComponentProps<ProviderDetailsMessages, SsoProviderCreateClasses> {
   initialData?: Partial<ProviderDetailsFormValues>;
   className?: string;
   hideHeader?: boolean;
@@ -118,10 +114,8 @@ export interface UseProviderDetailsFormReturn {
 }
 
 /** Props for ProviderConfigure component. */
-export interface ProviderConfigureProps extends SharedComponentProps<
-  ProviderConfigureMessages,
-  SsoProviderCreateClasses
-> {
+export interface ProviderConfigureProps
+  extends SharedComponentProps<ProviderConfigureMessages, SsoProviderCreateClasses> {
   className?: string;
   isLoading: boolean;
   strategy: IdpStrategy;
@@ -145,10 +139,8 @@ export interface ProviderConfigureProps extends SharedComponentProps<
   };
 }
 
-export interface ProviderConfigureFieldsProps extends SharedComponentProps<
-  ProviderConfigureFieldsMessages,
-  SsoProviderCreateClasses
-> {
+export interface ProviderConfigureFieldsProps
+  extends SharedComponentProps<ProviderConfigureFieldsMessages, SsoProviderCreateClasses> {
   strategy: IdpStrategy;
   initialData?: Partial<ProviderConfigureFormValues>;
   className?: string;
@@ -225,15 +217,16 @@ export interface ConnectionAccessFormValues extends ConnectionAccessDefaults {
 }
 
 /** Props for ConnectionAccessFields component. */
-export interface ConnectionAccessFieldsProps extends Pick<
-  ProviderConfigureFieldsProps,
-  | 'strategy'
-  | 'showThirdPartyAccess'
-  | 'isThirdPartyAccessReadOnly'
-  | 'showCrossAppAccess'
-  | 'isCrossAppAccessReadOnly'
-  | 'isOrganizationBlocked'
-> {
+export interface ConnectionAccessFieldsProps
+  extends Pick<
+    ProviderConfigureFieldsProps,
+    | 'strategy'
+    | 'showThirdPartyAccess'
+    | 'isThirdPartyAccessReadOnly'
+    | 'showCrossAppAccess'
+    | 'isCrossAppAccessReadOnly'
+    | 'isOrganizationBlocked'
+  > {
   readOnly?: boolean;
   classes?: Pick<
     SsoProviderCreateClasses,
@@ -274,11 +267,12 @@ export interface SsoProviderCreateGuidedSetupState {
   complete: () => void;
 }
 
-export interface SsoProviderCreateProps extends SharedComponentProps<
-  SsoProviderCreateMessages,
-  SsoProviderCreateClasses,
-  SsoProviderSchema
-> {
+export interface SsoProviderCreateProps
+  extends SharedComponentProps<
+    SsoProviderCreateMessages,
+    SsoProviderCreateClasses,
+    SsoProviderSchema
+  > {
   createAction: ComponentAction<CreateIdentityProviderRequestContentPrivate, IdpKnownResponse>;
   backButton?: SsoProviderCreateBackButton;
   onPrevious?: (stepId: string, values: Partial<SsoProviderFormValues>) => boolean;
@@ -363,8 +357,7 @@ export type FormState = {
 };
 
 export interface SsoProviderCreateViewProps
-  extends
-    UseSsoProviderCreateResult,
+  extends UseSsoProviderCreateResult,
     Pick<
       SsoProviderCreateProps,
       | 'styling'

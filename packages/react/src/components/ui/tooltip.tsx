@@ -46,8 +46,7 @@ function TooltipTrigger({
 }
 
 interface TooltipContentProps
-  extends
-    React.ComponentProps<typeof TooltipPrimitive.Content>,
+  extends React.ComponentProps<typeof TooltipPrimitive.Content>,
     VariantProps<typeof tooltipVariants> {}
 
 const TooltipContent = React.forwardRef<

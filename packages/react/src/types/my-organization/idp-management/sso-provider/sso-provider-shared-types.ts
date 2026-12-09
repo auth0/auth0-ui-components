@@ -67,9 +67,8 @@ interface SsoServiceProviderFieldBaseProps {
   helperText?: string;
 }
 
-export interface SsoServiceProviderFormFieldProps<
-  TValues extends FieldValues = FieldValues,
-> extends SsoServiceProviderFieldBaseProps {
+export interface SsoServiceProviderFormFieldProps<TValues extends FieldValues = FieldValues>
+  extends SsoServiceProviderFieldBaseProps {
   name: Path<TValues>;
   value?: never;
   id?: never;
@@ -82,7 +81,8 @@ interface SsoServiceProviderValueFieldProps extends SsoServiceProviderFieldBaseP
 }
 
 export type SsoServiceProviderFieldProps<TValues extends FieldValues = FieldValues> =
-  SsoServiceProviderFormFieldProps<TValues> | SsoServiceProviderValueFieldProps;
+  | SsoServiceProviderFormFieldProps<TValues>
+  | SsoServiceProviderValueFieldProps;
 
 export interface UseFileContentFieldResult {
   files: File[];
