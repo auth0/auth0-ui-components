@@ -182,8 +182,13 @@ export function useDomainTable({
           setShowVerifyModal(false);
           announceVerified(domain);
         } else {
+          const vars = { domainName: domain.domain };
           setVerifyError(
-            t('domain_verify.modal.errors.verification_failed', { domainName: domain.domain }),
+            t(
+              'verify.errors.verification_failed',
+              vars,
+              t('domain_verify.modal.errors.verification_failed', vars),
+            ),
           );
         }
       } catch (error) {

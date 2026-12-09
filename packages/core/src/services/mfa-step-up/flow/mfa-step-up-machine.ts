@@ -5,7 +5,7 @@
 import { isMfaRequiredError, normalizeMfaRequiredError } from '../mfa-step-up-api-utils';
 
 import { createMfaFlow } from './mfa-step-up-flow';
-import { MFA_STEP } from './mfa-step-up-flow-constants';
+import { DEFAULT_SKIP_LIST_FOR_SINGLE_OPTION, MFA_STEP } from './mfa-step-up-flow-constants';
 import type {
   MfaBlockReason,
   MfaFlowStep,
@@ -120,7 +120,8 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
 
   const selectOnlyOption = () => {
     const { options: availableOptions, selected } = getState();
-    if (options.flow?.skipListForSingleOption && availableOptions.length === 1 && !selected) {
+    const { skipListForSingleOption = DEFAULT_SKIP_LIST_FOR_SINGLE_OPTION } = options.flow ?? {};
+    if (skipListForSingleOption && availableOptions.length === 1 && !selected) {
       dispatch({ type: 'optionSelected', option: availableOptions[0] });
     }
   };

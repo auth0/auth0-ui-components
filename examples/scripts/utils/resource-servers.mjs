@@ -49,6 +49,8 @@ export const MYACCOUNT_API_SCOPES_DESIRED = [
   "delete:me:authentication_methods",
   "update:me:authentication_methods",
   "read:me:factors",
+  "read:me:organizations",
+  "create:me:organizations",
 ]
 
 /**

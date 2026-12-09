@@ -78,15 +78,16 @@ const MAX_PAGES = 100
  * GET a list the API returns a page at a time, following the `next` cursor until every page is read
  * @param {string} endpoint - API endpoint
  * @param {string} listKey - Property of each response that holds the items
- * @returns {Promise<Array|null>} All items, or null when they can't be read in full (e.g. missing scope)
+ * @param {object} query - Optional query parameters sent with every page, such as { take: 100 }
+ * @returns {Promise<Array|null>} All items, or null when they can't be read in full (e.g. missing scope or an API error)
  */
-export async function auth0ApiGetAll(endpoint, listKey) {
+export async function auth0ApiGetAll(endpoint, listKey, query = null) {
   const items = []
   let from = null
 
   for (let page = 0; page < MAX_PAGES; page++) {
-    const response = await auth0ApiCall("get", endpoint, null, undefined, from ? { from } : null)
-    if (!response) return null
+    const response = await auth0ApiCall("get", endpoint, null, undefined, from ? { ...query, from } : query)
+    if (!response || response.statusCode >= 400) return null
     if (Array.isArray(response)) return [...items, ...response]
 
     items.push(...(response[listKey] || []))

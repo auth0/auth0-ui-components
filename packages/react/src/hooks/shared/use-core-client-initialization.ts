@@ -34,6 +34,8 @@ export const useCoreClientInitialization = ({
 }: UseCoreClientInitializationProps): CoreClientInterface | null => {
   const { authProxyUrl } = authDetails;
   const [coreClient, setCoreClient] = React.useState<CoreClientInterface | null>(null);
+  const i18nKey = JSON.stringify(i18nOptions ?? null);
+  const stableI18nOptions = React.useMemo(() => i18nOptions, [i18nKey]);
 
   React.useEffect(() => {
     // Wait for CSS detection to complete before initializing (skip if telemetry disabled)
@@ -45,7 +47,7 @@ export const useCoreClientInitialization = ({
       try {
         const initializedCoreClient = await createCoreClient(
           authDetails,
-          i18nOptions,
+          stableI18nOptions,
           telemetry,
           getComponent,
         );
@@ -55,7 +57,7 @@ export const useCoreClientInitialization = ({
       }
     };
     initializeCoreClient();
-  }, [authProxyUrl, i18nOptions, telemetry, getComponent]);
+  }, [authProxyUrl, stableI18nOptions, telemetry, getComponent]);
 
   return coreClient;
 };

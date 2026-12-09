@@ -102,6 +102,7 @@ export interface UseStrategyConfigureFormOptions<TSchema extends z.ZodTypeAny> {
   schema: TSchema;
   defaultValues: DefaultValues<z.infer<TSchema>>;
   readOnly?: boolean;
+  isLoginSettingsReadOnly?: boolean;
   onFormDirty?: (isDirty: boolean) => void;
   getData?: (form: UseFormReturn<z.infer<TSchema>>) => z.infer<TSchema>;
   reset?: (form: UseFormReturn<z.infer<TSchema>>, data?: z.infer<TSchema>) => void;

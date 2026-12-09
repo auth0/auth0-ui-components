@@ -5,6 +5,7 @@ import {
   getRelativeTimeLabel,
   openHttpsUrlInNewTab,
   resolveOrFalse,
+  scrollToStart,
 } from '../helper-utils';
 
 const mockT = ((_key: string, vars?: Record<string, unknown>, fallback?: string): string => {
@@ -241,5 +242,50 @@ describe('resolveOrFalse', () => {
     ['an async rejection', () => Promise.reject(new Error('boom')), false],
   ])('returns the outcome of %s', async (_name, action, expected) => {
     await expect(resolveOrFalse(action)).resolves.toBe(expected);
+  });
+});
+
+describe('scrollToStart', () => {
+  const root = () => document.scrollingElement ?? document.documentElement;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('resets only the nearest scrollable ancestor', () => {
+    document.body.innerHTML =
+      '<div id="scroller" style="overflow-y: auto"><h2 id="title"></h2></div>';
+    const scroller = document.getElementById('scroller') as HTMLElement;
+    Object.defineProperty(scroller, 'scrollHeight', { value: 500 });
+    Object.defineProperty(scroller, 'clientHeight', { value: 100 });
+    scroller.scrollTop = 200;
+    root().scrollTop = 300;
+
+    scrollToStart(document.getElementById('title'));
+
+    expect(scroller.scrollTop).toBe(0);
+    expect(root().scrollTop).toBe(300);
+  });
+
+  it('resets the page when body is the only overflow ancestor', () => {
+    document.body.style.overflowX = 'hidden';
+    document.body.innerHTML = '<h2 id="title"></h2>';
+    Object.defineProperty(document.body, 'scrollHeight', { value: 500, configurable: true });
+    Object.defineProperty(document.body, 'clientHeight', { value: 100, configurable: true });
+    root().scrollTop = 300;
+
+    scrollToStart(document.getElementById('title'));
+
+    expect(root().scrollTop).toBe(0);
+    document.body.style.overflowX = '';
+  });
+
+  it('resets the page when no ancestor scrolls', () => {
+    document.body.innerHTML = '<div><h2 id="title"></h2></div>';
+    root().scrollTop = 300;
+
+    scrollToStart(document.getElementById('title'));
+
+    expect(root().scrollTop).toBe(0);
   });
 });

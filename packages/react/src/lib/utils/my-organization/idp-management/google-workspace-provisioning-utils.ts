@@ -6,9 +6,9 @@
 
 import type { DirectoryProvisioningConfig } from '@auth0/universal-components-core';
 
-export type GoogleSyncAlert = 'sync_failed' | 'unconfirmed_authorization';
+type GoogleSyncAlert = 'sync_failed' | 'unconfirmed_authorization';
 
-export type GoogleConsentBadge = 'failed' | 'granted';
+type GoogleConsentBadge = 'failed' | 'granted';
 
 /**
  * Why a control is unavailable. `action_disabled` means the integrator turned the action off, which

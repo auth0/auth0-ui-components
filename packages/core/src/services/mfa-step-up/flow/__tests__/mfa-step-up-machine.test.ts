@@ -73,6 +73,8 @@ async function setup(
     isProxyMode?: boolean;
     pushApproval?: 'poll' | 'code';
     flow?: MfaFlowConfig;
+    /** Keeps the library's own flow defaults. By default the list and the confirm step stay for a single option, so tests walk every step. */
+    useDefaultFlow?: boolean;
     requirements?: object;
     now?: () => number;
     resendCooldownMs?: number;
@@ -86,7 +88,13 @@ async function setup(
     apiClient,
     isProxyMode: extra.isProxyMode,
     pushApproval: extra.pushApproval,
-    flow: extra.flow,
+    flow: extra.useDefaultFlow
+      ? extra.flow
+      : {
+          skipListForSingleOption: false,
+          ...extra.flow,
+          hide: { 'challenge.confirm': false, ...extra.flow?.hide },
+        },
     now: extra.now,
     resendCooldownMs: extra.resendCooldownMs,
     pushPollIntervalMs: extra.pushPollIntervalMs,
@@ -1515,6 +1523,26 @@ describe('createMfaStepUpMachine', () => {
       expect(stepUp.getSnapshot().canBack).toBe(false);
     });
 
+    it('goes straight to the code for a single authenticator, by default', async () => {
+      const { apiClient } = challengeSetup({ authenticatorType: 'otp' });
+      const { stepUp } = await setup(apiClient, { useDefaultFlow: true });
+
+      expect(stepOf(stepUp)).toBe('challenge');
+      expect(stepUp.getSnapshot().selected?.id).toBe('challenge:auth-1');
+    });
+
+    it('keeps the list and the confirm step for a single authenticator when asked', async () => {
+      const { apiClient } = challengeSetup({ authenticatorType: 'otp' });
+      const { stepUp } = await setup(apiClient, {
+        useDefaultFlow: true,
+        flow: { skipListForSingleOption: false, hide: { 'challenge.confirm': false } },
+      });
+
+      expect(stepOf(stepUp)).toBe('list');
+      await stepUp.next('challenge:auth-1');
+      expect(stepOf(stepUp)).toBe('challenge.confirm');
+    });
+
     it('still shows the list when there are several options', async () => {
       const { apiClient } = createClient({
         getEnrollmentFactors: vi.fn(async () => [{ type: 'otp' }, { type: 'push' }]),
@@ -1754,7 +1782,7 @@ describe('createMfaStepUpMachine', () => {
 
     it('can have subscribe and getSnapshot used without the client, as React does', async () => {
       const { apiClient } = createClient({
-        getEnrollmentFactors: vi.fn(async () => [{ type: 'otp' }]),
+        getEnrollmentFactors: vi.fn(async () => [{ type: 'otp' }, { type: 'push' }]),
       });
       const stepUp = createMfaStepUpMachine({
         apiClient,
