@@ -11,7 +11,7 @@ The following 3rd-party software packages may be used by or distributed with
 auth0-ui-components. Any information relevant to third-party vendors listed
 below are collected using common, reasonable means.
 
-Date generated: 2026-12-08
+Date generated: 2026-12-09
 
 ================================================================================
 ================================================================================
@@ -58,8 +58,8 @@ limitations under the License.
 
 - @antfu/ni (25.0.0) [MIT]
 - @auth0/auth0-auth-js (1.5.0) [MIT]
-- @auth0/myaccount-js (1.0.0-beta.4) [MIT]
-- @auth0/myorganization-js (2.2.0) [Apache-2.0]
+- @auth0/myaccount-js (1.0.0-beta.5) [MIT]
+- @auth0/myorganization-js (2.3.0) [Apache-2.0]
 - @babel/code-frame (7.27.1) [MIT]
 - @babel/compat-data (7.28.5) [MIT]
 - @babel/core (7.28.5) [MIT]
