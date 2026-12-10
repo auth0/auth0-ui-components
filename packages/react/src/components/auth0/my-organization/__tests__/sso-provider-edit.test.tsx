@@ -101,6 +101,52 @@ describe('SsoProviderEdit', () => {
         expect(screen.getByText(mockProvider.display_name!)).toBeInTheDocument();
       });
     });
+
+    describe('when using custom messages for the SSO tab', () => {
+      it('should apply the text at tabs.sso.content to the access banner and the tab heading', async () => {
+        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
+        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue({
+          ...mockProvider,
+          access_level: 'readonly',
+        });
+        const customMessages = {
+          tabs: {
+            sso: {
+              content: {
+                title: 'Custom tab title',
+                description: 'Custom tab description',
+                access_alerts: { readonly: 'Custom read-only text' },
+              },
+            },
+          },
+        };
+
+        renderWithProviders(
+          <SsoProviderEdit {...createMockSsoProviderEditProps({ customMessages })} />,
+        );
+
+        expect(await screen.findByText('Custom read-only text')).toBeInTheDocument();
+        expect(screen.getByText('Custom tab title')).toBeInTheDocument();
+        expect(screen.getByText('Custom tab description')).toBeInTheDocument();
+      });
+
+      it('should apply the text at tabs.sso.content to the limited access banner', async () => {
+        const organizationApi = mockCoreClient.getMyOrganizationApiClient().organization;
+        vi.mocked(organizationApi.identityProviders.get).mockResolvedValue({
+          ...mockProvider,
+          access_level: 'limited',
+        });
+        const customMessages = {
+          tabs: { sso: { content: { access_alerts: { limited: 'Custom limited text' } } } },
+        };
+
+        renderWithProviders(
+          <SsoProviderEdit {...createMockSsoProviderEditProps({ customMessages })} />,
+        );
+
+        expect(await screen.findByText('Custom limited text')).toBeInTheDocument();
+      });
+    });
   });
 
   describe('styling', () => {
@@ -1101,19 +1147,21 @@ describe('SsoProviderEdit', () => {
         );
       };
 
-      it('does not turn provisioning on or open guided setup when onBefore returns false', async () => {
-        const createAction = { onBefore: vi.fn(() => false), onAfter: vi.fn() };
+      it('does not offer guided setup while provisioning is off', async () => {
+        const createAction = { onBefore: vi.fn(() => true), onAfter: vi.fn() };
+        provisioningApi().get = vi.fn().mockRejectedValue({ status: 404 });
         const user = userEvent.setup();
         renderWithCreateAction(createAction);
         await waitForComponentToLoad();
         await user.click(screen.getByText(/tabs.provisioning.name/i));
 
-        await user.click(await screen.findByRole('button', { name: /guided_setup_button_label/ }));
-
-        await waitFor(() => expect(createAction.onBefore).toHaveBeenCalledTimes(1));
+        await waitFor(() =>
+          expect(within(screen.getByRole('tabpanel')).getByRole('switch')).not.toBeChecked(),
+        );
+        expect(
+          screen.queryByRole('button', { name: /guided_setup_button_label/ }),
+        ).not.toBeInTheDocument();
         expect(provisioningApi().create).not.toHaveBeenCalled();
-        expect(createAction.onAfter).not.toHaveBeenCalled();
-        expect(document.querySelector('[data-slot="sso-guided-setup-page-title"]')).toBeNull();
       });
 
       it('does not turn provisioning on from the switch when onBefore returns false', async () => {
@@ -1127,36 +1175,6 @@ describe('SsoProviderEdit', () => {
 
         await waitFor(() => expect(createAction.onBefore).toHaveBeenCalledTimes(1));
         expect(provisioningApi().create).not.toHaveBeenCalled();
-        expect(createAction.onAfter).not.toHaveBeenCalled();
-      });
-
-      it('runs onBefore, then createGuidedSetupAction.onAfter when guided setup turns provisioning on', async () => {
-        const createAction = { onBefore: vi.fn(() => true), onAfter: vi.fn() };
-        const createGuidedSetupAction = { onAfter: vi.fn() };
-        const config = { strategy: 'samlp', user_id_attribute: 'externalId', attributes: [] };
-        let isCreated = false;
-        provisioningApi().get = vi.fn(() =>
-          isCreated ? Promise.resolve(config) : Promise.reject({ status: 404 }),
-        );
-        provisioningApi().create = vi.fn(async () => {
-          isCreated = true;
-          return config;
-        });
-        const user = userEvent.setup();
-        renderWithCreateAction(createAction, { createGuidedSetupAction });
-        await waitForComponentToLoad();
-        await user.click(screen.getByText(/tabs.provisioning.name/i));
-
-        await user.click(await screen.findByRole('button', { name: /guided_setup_button_label/ }));
-
-        await waitFor(() =>
-          expect(
-            document.querySelector('[data-slot="sso-guided-setup-page-title"]'),
-          ).toBeInTheDocument(),
-        );
-        expect(createAction.onBefore).toHaveBeenCalledTimes(1);
-        expect(provisioningApi().create).toHaveBeenCalledTimes(1);
-        await waitFor(() => expect(createGuidedSetupAction.onAfter).toHaveBeenCalledTimes(1));
         expect(createAction.onAfter).not.toHaveBeenCalled();
       });
 

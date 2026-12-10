@@ -4,6 +4,7 @@
     "copied": "Copied!",
     "copy_failed": "Failed to copy",
     "your_domain_placeholder": "YOUR_DOMAIN",
+    "image_unavailable": "Image unavailable",
     "last_updated": "Last updated",
     "refresh": "Refresh",
     "time": {
@@ -127,6 +128,8 @@
         "scan_helper": "Complete the setup by scanning this code with your Authenticator App. If you can't scan the code, manually enter the code below.",
         "push_scan_description": "Scan this QR code with the Guardian app",
         "qr_alt": "Enrollment QR code",
+        "secret_label": "Setup key",
+        "backup_code_label": "Backup code",
         "invalid_email": "Please enter a valid email address.",
         "invalid_phone_number": "Please enter a valid phone number.",
         "backup_code_title": "Create backup code",
@@ -424,7 +427,9 @@
         },
         "actions": {
           "menu_label": "Actions for ${organizationName}",
-          "edit_button_text": "Edit"
+          "edit_button_text": "Edit",
+          "delete_button_text": "Delete",
+          "delete_other_organization_hint": "Switch to this organization to delete it"
         }
       }
     },
@@ -535,6 +540,22 @@
             "placeholder": "Enter display name",
             "helper_text": "The name displayed to end users of this provider.",
             "error": "Please enter a valid display name"
+          },
+          "domains": {
+            "label": "Domains",
+            "label_optional": "Domains (Optional)",
+            "placeholder": "Select verified Domains",
+            "helper_text": "Only verified domains that aren't already associated with an identity provider appear here.",
+            "empty_message": "No domains are available to assign.",
+            "error": "Select at least one verified domain.",
+            "no_permission": "You don't have access to list domains, so a domain can't be selected.",
+            "learn_more": "Need a different domain? Create a new domain on the <link>Domains page</link>"
+          }
+        },
+        "alerts": {
+          "no_verified_domains": {
+            "title": "Verify a domain first.",
+            "description": "This identity provider requires at least one verified domain that isn't already associated with another identity provider, and none is available. Domain verification can take a while to go through DNS. <link>Go to Domains</link>"
           }
         }
       },
@@ -855,6 +876,7 @@
         "optional": {
           "title": "Optional Attributes",
           "description": "Mapping these attributes will enhance the user profile but is not required.",
+          "empty": "No optional attributes are available for this connection.",
           "table": {
             "columns": {
               "attribute_name_label": "Attribute Name",
@@ -1386,8 +1408,10 @@
         }
       },
       "attribute_mapping_pending": "Attribute mappings appear here once the provider is created.",
-      "attribute_mapping_unavailable": "Attribute mappings aren't available because no user attribute profile is assigned. Contact your administrator to finish setting up this provider.",
-      "attribute_mapping_load_failed": "Attribute mappings couldn't be loaded. Try again, or continue and check them later.",
+      "attribute_mapping_unavailable_title": "Attribute mapping isn't available",
+      "attribute_mapping_unavailable": "Your identity provider can't be set up yet because user attributes haven't been configured for your account.",
+      "attribute_mapping_load_failed_title": "We couldn't load attributes",
+      "attribute_mapping_load_failed": "Something went wrong while loading attribute mappings. Try again. If the problem continues, contact your service provider.",
       "attribute_mapping_retry": "Try again",
       "lifecycle": {
         "out_of_date": "Provider instructions may be outdated. Please contact ${organizationDisplayName} support for assistance if needed.",

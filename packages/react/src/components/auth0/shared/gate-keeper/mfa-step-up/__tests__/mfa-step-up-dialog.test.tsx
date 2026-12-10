@@ -103,7 +103,8 @@ describe('MfaStepUpDialog', () => {
     expect(await outcome).toMatchObject({ code: 'cancelled' });
   });
 
-  it('fails the caller with the real reason when the service is down', async () => {
+  it('fails the caller with the real reason, once the user closes the message, when the service is down', async () => {
+    const user = userEvent.setup();
     vi.mocked(apiClient.getAuthenticators).mockRejectedValue(
       Object.assign(new Error('Bad Request'), {
         status: 400,
@@ -113,6 +114,7 @@ describe('MfaStepUpDialog', () => {
     renderHost();
 
     const outcome = open();
+    await user.click(await screen.findByRole('button', { name: 'mfa.cancel' }));
 
     expect(await outcome).toMatchObject({ code: 'unavailable' });
   });

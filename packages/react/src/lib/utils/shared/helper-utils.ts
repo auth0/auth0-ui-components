@@ -1,5 +1,7 @@
 import type { EnhancedTranslationFunction } from '@auth0/universal-components-core';
 
+import { isHttpsUrl } from '@/lib/utils/my-organization/idp-management/sso-provider-test-utils';
+
 /**
  * Formats a number using locale-aware digit grouping.
  * @param num - The number to format. Nullish and `NaN` values format as `0`.
@@ -108,15 +110,9 @@ export function getRelativeTimeLabel(fromTime: number, t: EnhancedTranslationFun
  * the browser blocked the new tab.
  */
 export function openHttpsUrlInNewTab(url: string): boolean {
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== 'https:') return false;
+  if (!isHttpsUrl(url)) return false;
 
-  window.open(parsed.href, '_blank', 'noopener,noreferrer');
+  window.open(url, '_blank', 'noopener,noreferrer');
   return true;
 }
 
@@ -131,4 +127,23 @@ export async function resolveOrFalse(action: () => Promise<boolean> | boolean): 
   } catch {
     return false;
   }
+}
+
+/**
+ * Scrolls the nearest scrollable ancestor of an element back to its start, or the page when none scrolls.
+ * @param element - Element whose scroll container should return to the top.
+ */
+export function scrollToStart(element: Element | null | undefined): void {
+  for (
+    let node = element?.parentElement;
+    node && node !== document.body && node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    const { overflowY } = window.getComputedStyle(node);
+    if (/auto|scroll|hidden/.test(overflowY) && node.scrollHeight > node.clientHeight) {
+      node.scrollTop = 0;
+      return;
+    }
+  }
+  (document.scrollingElement ?? document.documentElement).scrollTop = 0;
 }

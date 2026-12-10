@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTranslator } from '@/hooks/shared/use-translator';
+import { SCIM_NAMESPACE } from '@/lib/constants/my-organization/idp-management/idp-management-constants';
 import { cn } from '@/lib/utils';
 import type { SsoProviderAttributeMappingsProps } from '@/types/my-organization/idp-management/sso-provider/sso-provider-edit-types';
 
@@ -25,8 +26,6 @@ type AttributeItem = BaseUserAttributeMapItem & {
   provisioning_field?: string;
   sso_field?: string[];
 };
-
-export const SCIM_NAMESPACE = 'urn:ietf:params:scim:schemas:core:2.0:User';
 
 const CHANGE_STATUS = {
   UPDATED: 'updated',
@@ -111,6 +110,7 @@ const AttributeNameCell = ({
  * @param props.hideExternalNamespace - Leave out the External Namespace field.
  * @param props.customMessages - Custom i18n message overrides.
  * @param props.hideHeader - Hides the section title and description.
+ * @param props.showEmptyOptional - Shows the Optional Attributes section with a notice when it's empty.
  * @param props.className - Additional CSS class names.
  * @returns Attribute mappings component.
  * @internal
@@ -121,6 +121,7 @@ export function SsoProviderAttributeMappings({
   isProvisioning = false,
   hideExternalNamespace = false,
   hideHeader = false,
+  showEmptyOptional = false,
   customMessages,
   className,
 }: SsoProviderAttributeMappingsProps) {
@@ -197,7 +198,7 @@ export function SsoProviderAttributeMappings({
         }
       />
 
-      {optionalItems.length > 0 && (
+      {(optionalItems.length > 0 || showEmptyOptional) && (
         <Mapping
           expanded
           card={{
@@ -207,6 +208,7 @@ export function SsoProviderAttributeMappings({
               items: optionalItems,
               columns: getColumns('optional'),
             },
+            emptyMessage: t('mappings.optional.empty'),
           }}
           content={null}
         />

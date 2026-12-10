@@ -7,6 +7,7 @@
 
 import {
   getStatusCode,
+  IDP_POLL_TIMING,
   type CreateIdpTestResponseContent,
   type GetIdpTestResponseContent,
   type IdpId,
@@ -19,12 +20,7 @@ import { useCoreClient } from '@/hooks/shared/use-core-client';
 import { useErrorHandler } from '@/hooks/shared/use-error-handler';
 import { usePollUntil } from '@/hooks/shared/use-poll-until';
 import { useTranslator } from '@/hooks/shared/use-translator';
-import {
-  SSO_PROVIDER_TEST_FATAL_POLL_STATUSES,
-  SSO_PROVIDER_TEST_MAX_POLL_ATTEMPTS,
-  SSO_PROVIDER_TEST_MAX_POLL_DURATION_MS,
-  SSO_PROVIDER_TEST_POLL_INTERVAL_MS,
-} from '@/lib/constants/my-organization/idp-management/idp-management-constants';
+import { SSO_PROVIDER_TEST_FATAL_POLL_STATUSES } from '@/lib/constants/my-organization/idp-management/idp-management-constants';
 import { isMutationLoading } from '@/lib/utils/tanstack-compat';
 import type {
   SsoProviderTestPoll,
@@ -98,10 +94,9 @@ export function useSsoProviderTestService(
     },
     isDone: (data) => data !== null && data.status !== 'in_progress',
     getInterval: ({ elapsedMs, attempts }) =>
-      attempts >= SSO_PROVIDER_TEST_MAX_POLL_ATTEMPTS ||
-      elapsedMs >= SSO_PROVIDER_TEST_MAX_POLL_DURATION_MS
+      attempts >= IDP_POLL_TIMING.MAX_ATTEMPTS || elapsedMs >= IDP_POLL_TIMING.MAX_DURATION_MS
         ? false
-        : SSO_PROVIDER_TEST_POLL_INTERVAL_MS,
+        : IDP_POLL_TIMING.INTERVAL_MS,
     onDone: (data) => setOutcome({ ...emptyOutcome(testId), data: data ?? undefined }),
     onError: (error) => setOutcome({ ...emptyOutcome(testId), error }),
     onExhausted: () => setOutcome({ ...emptyOutcome(testId), timedOut: true }),

@@ -1,7 +1,7 @@
 import { $ } from "execa"
 import ora from "ora"
 
-import { auth0ApiCall, throwIfApiError } from "./auth0-api.mjs"
+import { auth0ApiCall, auth0ApiGetAll, throwIfApiError } from "./auth0-api.mjs"
 import { ChangeAction, createChangeItem } from "./change-plan.mjs"
 
 // Constants
@@ -22,7 +22,7 @@ const SCIM_TOKEN_LIMITS = {
 // Stricter limits for one strategy, so the demo shows a strategy override
 const SCIM_TOKEN_LIMITS_BY_STRATEGY = {
   okta: {
-    scopes: ["get:users", "patch:users"],
+    scopes: ["get:users", "post:users", "put:users", "patch:users"],
     default_expiry: ONE_HOUR_IN_SECONDS,
     max_allowed_expiry: SEVEN_DAYS_IN_SECONDS,
   },
@@ -69,6 +69,57 @@ function withSeededStrategyOverrides(existingOverrides = {}) {
 // ============================================================================
 // CHECK FUNCTIONS - Determine what changes are needed
 // ============================================================================
+
+/**
+ * Client IDs enabled on a connection. The connection itself no longer lists them,
+ * so they are read from its clients endpoint.
+ * Returns null when they can't be read in full.
+ */
+async function fetchConnectionClientIds(connectionId) {
+  const clients = await auth0ApiGetAll(`connections/${connectionId}/clients`, "clients", { take: 100 })
+  if (!clients) return null
+
+  return clients.filter((client) => client.status !== false).map((client) => client.client_id)
+}
+
+/**
+ * Enable clients on a connection and read them back to confirm. The update returns no body,
+ * so a missing client means it didn't apply, or the clients couldn't be read.
+ */
+async function ensureClientsEnabledOnConnection(connectionId, clientIds) {
+  throwIfApiError(
+    (await auth0ApiCall(
+      "patch",
+      `connections/${connectionId}/clients`,
+      clientIds.map((clientId) => ({ client_id: clientId, status: true }))
+    )) ?? {},
+    `Failed to enable the clients on the ${DEFAULT_CONNECTION_NAME} connection`
+  )
+
+  const enabled = await fetchConnectionClientIds(connectionId)
+  if (clientIds.some((clientId) => !enabled?.includes(clientId))) {
+    throw new Error(
+      `Couldn't confirm that the clients are enabled on the ${DEFAULT_CONNECTION_NAME} connection. Turn them on in the dashboard (Authentication > Database > ${DEFAULT_CONNECTION_NAME} > Applications), then run the bootstrap again.`
+    )
+  }
+}
+
+/**
+ * Give the default database connection the clients that are actually enabled on it.
+ * The connections list leaves them out, which made every run plan to add them again.
+ * The list is returned unchanged when the clients can't be read.
+ */
+export async function addConnectionClients(connections) {
+  const connection = connections.find((c) => c.name === DEFAULT_CONNECTION_NAME)
+  if (!connection) return connections
+
+  const clientIds = await fetchConnectionClientIds(connection.id)
+  if (!clientIds) return connections
+
+  return connections.map((c) =>
+    c === connection ? { ...c, enabled_clients: clientIds } : c
+  )
+}
 
 /**
  * Check if Database Connection needs changes
@@ -303,12 +354,15 @@ export async function applyDatabaseConnectionChanges(
           strategy: "auth0",
           name: DEFAULT_CONNECTION_NAME,
           display_name: "Universal-Components",
-          enabled_clients: [dashboardClientId],
         }),
       ];
 
       const { stdout } = await $`auth0 ${createConnectionArgs}`
-      const connection = JSON.parse(stdout)
+      const connection = throwIfApiError(
+        JSON.parse(stdout),
+        `Failed to create the ${DEFAULT_CONNECTION_NAME} connection`
+      )
+      await ensureClientsEnabledOnConnection(connection.id, [dashboardClientId])
       spinner.succeed(`Created ${DEFAULT_CONNECTION_NAME} connection`)
       return connection
     } catch (e) {
@@ -339,11 +393,7 @@ export async function applyDatabaseConnectionChanges(
         return existing
       }
 
-      const updatedClients = [...existingEnabledClients, ...clientsToAdd]
-
-      await auth0ApiCall("patch", `connections/${existing.id}`, {
-        enabled_clients: updatedClients,
-      })
+      await ensureClientsEnabledOnConnection(existing.id, clientsToAdd)
       spinner.succeed(
         `Updated ${DEFAULT_CONNECTION_NAME} connection with ${clientsToAdd.length} new enabled client(s)`
       )

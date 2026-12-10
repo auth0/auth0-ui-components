@@ -27,13 +27,17 @@ export const createMfaStepUpError = (
 ): MfaStepUpError =>
   Object.assign(new Error(message, { cause }), { code, name: STEP_UP_ERROR_NAME });
 
+const hasStepUpError = (err: unknown, visited: Set<unknown>): boolean =>
+  err instanceof Error &&
+  !visited.has(err) &&
+  (err.name === STEP_UP_ERROR_NAME || hasStepUpError(err.cause, visited.add(err)));
+
 /**
  * @param err - Anything that was thrown or rejected.
  * @returns Whether it is a failure of an MFA step-up, made by `createMfaStepUpError`, or an error
  * that was caused by one. The SDK clients wrap what their fetcher throws.
  */
-export const isMfaStepUpError = (err: unknown): boolean =>
-  err instanceof Error && (err.name === STEP_UP_ERROR_NAME || isMfaStepUpError(err.cause));
+export const isMfaStepUpError = (err: unknown): boolean => hasStepUpError(err, new Set());
 
 interface RawApiError {
   status?: number;

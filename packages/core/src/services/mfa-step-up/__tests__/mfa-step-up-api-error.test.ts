@@ -12,6 +12,23 @@ describe('isMfaStepUpError', () => {
     expect(isMfaStepUpError(createMfaStepUpError('unavailable'))).toBe(true);
   });
 
+  it('knows a step-up failure that an SDK client wrapped as the cause', () => {
+    const wrapped = new Error('request failed', { cause: createMfaStepUpError('cancelled') });
+
+    expect(isMfaStepUpError(wrapped)).toBe(true);
+  });
+
+  it('stops at an error whose cause leads back to itself', () => {
+    const first = new Error('first');
+    const second = new Error('second', { cause: first });
+    first.cause = second;
+    const self = new Error('self');
+    self.cause = self;
+
+    expect(isMfaStepUpError(first)).toBe(false);
+    expect(isMfaStepUpError(self)).toBe(false);
+  });
+
   it.each([
     ['another error with a code', Object.assign(new Error('x'), { code: 'unavailable' })],
     ['a plain error', new Error('x')],

@@ -111,6 +111,14 @@ describe('PushChallenge', () => {
       expect(screen.getByText('mfa.challenge.push_approved_description')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /mfa\./ })).not.toBeInTheDocument();
     });
+
+    it('announces the result to screen readers', async () => {
+      renderPush(snapshotAt('approved'));
+
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        'mfa.challenge.push_approved_title',
+      );
+    });
   });
 
   describe('denied', () => {
@@ -124,6 +132,12 @@ describe('PushChallenge', () => {
 
       expect(machine.resend).toHaveBeenCalledTimes(1);
       expect(machine.chooseAnotherFactor).toHaveBeenCalledTimes(1);
+    });
+
+    it('announces the failure to screen readers', async () => {
+      renderPush(snapshotAt('denied'));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('mfa.challenge.push_denied_title');
     });
 
     it('offers Cancel instead when there is no other method', async () => {
@@ -140,6 +154,14 @@ describe('PushChallenge', () => {
   });
 
   describe('expired', () => {
+    it('announces the failure to screen readers', async () => {
+      renderPush(snapshotAt('expired'));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'mfa.challenge.push_expired_title',
+      );
+    });
+
     it('lets the user send the notification again, or use another method', async () => {
       const user = userEvent.setup();
       const machine = renderPush(snapshotAt('expired', { canChooseAnotherFactor: true }));

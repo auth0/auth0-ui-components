@@ -1,0 +1,22 @@
+{
+  "name": "functional-tests",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "bash scripts/run-tests.sh",
+    "type-check": "tsc --noEmit",
+    "org:setup": "tsx scripts/setup-org.ts",
+    "org:teardown": "tsx scripts/teardown-org.ts",
+    "cleanup:stale": "tsx scripts/cleanup-stale-resources.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.15.27",
+    "dotenv": "^16.4.5",
+    "otpauth": "^9.6.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.0"
+  }
+}

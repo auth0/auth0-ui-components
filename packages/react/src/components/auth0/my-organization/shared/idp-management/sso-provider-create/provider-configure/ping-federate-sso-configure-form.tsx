@@ -86,6 +86,7 @@ export const PingFederateProviderForm = React.forwardRef<
   const form = useStrategyConfigureForm(ref, {
     schema,
     readOnly,
+    isLoginSettingsReadOnly,
     onFormDirty,
     defaultValues: {
       pingFederateBaseUrl: pingFederateData?.pingFederateBaseUrl || '',

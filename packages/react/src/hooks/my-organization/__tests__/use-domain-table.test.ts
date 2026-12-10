@@ -16,7 +16,17 @@ import type { UseDomainTableOptions } from '@/types/my-organization/domain-manag
 const mockHandleError = vi.fn();
 
 vi.mock('@/hooks/shared/use-translator', () => ({
-  useTranslator: () => ({ t: (key: string) => key }),
+  useTranslator: (_namespace: string, overrides?: Record<string, unknown>) => ({
+    t: (key: string, _vars?: unknown, fallback?: string) => {
+      const override = key
+        .split('.')
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+          overrides,
+        );
+      return typeof override === 'string' ? override : (fallback ?? key);
+    },
+  }),
 }));
 
 vi.mock('@/hooks/shared/use-error-handler', () => ({
@@ -208,6 +218,42 @@ describe('useDomainTable', () => {
     });
 
     expect(result.current.verifyError).toBe('domain_verify.modal.errors.verification_failed');
+  });
+
+  it('should use the custom verify dialog error from customMessages.verify', async () => {
+    mockUseDomainTableService.mockReturnValue(
+      createMockDomainTableServiceReturn({ onVerifyDomain: vi.fn().mockResolvedValue(false) }),
+    );
+
+    const { result } = render({
+      ...defaultOptions,
+      customMessages: { verify: { errors: { verification_failed: 'Custom error' } } },
+    });
+
+    await act(async () => {
+      await result.current.handleVerify(mockDomain);
+    });
+
+    expect(result.current.verifyError).toBe('Custom error');
+  });
+
+  it('should use the custom verify success toast from the nested notifications key', async () => {
+    mockUseDomainTableService.mockReturnValue(
+      createMockDomainTableServiceReturn({ onVerifyDomain: vi.fn().mockResolvedValue(true) }),
+    );
+
+    const { result } = render({
+      ...defaultOptions,
+      customMessages: {
+        domain_table: { notifications: { domain_verify: { success: 'Custom success' } } },
+      },
+    });
+
+    await act(async () => {
+      await result.current.handleVerify(mockDomain);
+    });
+
+    expect(mockedShowToast).toHaveBeenCalledWith({ type: 'success', message: 'Custom success' });
   });
 
   it('should handle verify error on handleVerify', async () => {

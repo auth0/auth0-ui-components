@@ -4,7 +4,7 @@
  * @internal
  */
 
-import { GOOGLE_WORKSPACE_CONSENT_TIMING } from '@auth0/universal-components-core';
+import { IDP_POLL_TIMING } from '@auth0/universal-components-core';
 import { useCallback, useState } from 'react';
 
 import { showToast } from '@/components/auth0/shared/toast';
@@ -20,7 +20,7 @@ import type {
   UseGoogleWorkspaceProvisioningReturn,
 } from '@/types/my-organization/idp-management/sso-provisioning/google-workspace-provisioning-types';
 
-const { VERIFY_INTERVAL_MS, MAX_POLL_MS, MAX_POLL_ATTEMPTS } = GOOGLE_WORKSPACE_CONSENT_TIMING;
+const { INTERVAL_MS, MAX_DURATION_MS, MAX_ATTEMPTS } = IDP_POLL_TIMING;
 
 /**
  * Hook for Google Workspace directory provisioning: the Google consent flow and its polling,
@@ -101,9 +101,9 @@ export function useGoogleWorkspaceProvisioning({
     request: service.verifyConsent,
     isDone: (result) => result.status !== 'waiting',
     immediate: false,
-    focusThrottleMs: VERIFY_INTERVAL_MS,
+    focusThrottleMs: INTERVAL_MS,
     getInterval: ({ elapsedMs, attempts }) =>
-      elapsedMs >= MAX_POLL_MS || attempts >= MAX_POLL_ATTEMPTS ? false : VERIFY_INTERVAL_MS,
+      elapsedMs >= MAX_DURATION_MS || attempts >= MAX_ATTEMPTS ? false : INTERVAL_MS,
     onDone: (result) => (result.status === 'complete' ? handleConsentComplete() : failConsent()),
     onExhausted: () => failConsent(),
     onError: failConsent,

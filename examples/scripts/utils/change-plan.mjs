@@ -34,6 +34,7 @@ export function createChangePlan(featureConfig = { enableMyOrg: true, enableMyAc
       member: null,
     },
     orgs: null,
+    orgClientAccess: null,
     orgMembers: null,
     tenantConfig: {
       settings: null,

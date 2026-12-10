@@ -22,13 +22,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { ActionRow } from './elements/action-row';
+import { ActionRow } from './shared/action-row';
 import {
   MfaButton,
   MfaDialogDescription,
   MfaDialogHeader,
   MfaDialogTitle,
-} from './elements/dialog-elements';
+} from './shared/dialog-elements';
 
 import AppleLogo from '@/assets/icons/apple-logo';
 import GoogleLogo from '@/assets/icons/google-logo';
@@ -304,7 +304,11 @@ export function QrStep({ snapshot, machine, classes }: EnrollmentStepProps) {
         {!isPush && <p className="font-normal text-paragraph">{t('mfa.enroll.scan_helper')}</p>}
 
         {authenticatorType === FACTOR_TYPE_OTP && secret && (
-          <CopyableTextField value={secret} className={classes?.['MfaStepUp-field']} />
+          <CopyableTextField
+            value={secret}
+            aria-label={t('mfa.enroll.secret_label')}
+            className={classes?.['MfaStepUp-field']}
+          />
         )}
       </div>
 
@@ -368,6 +372,7 @@ export function RecoveryStep({ snapshot, machine, classes }: EnrollmentStepProps
           <CopyableTextField
             key={code}
             value={code}
+            aria-label={t('mfa.enroll.backup_code_label')}
             className={cn(classes?.['MfaStepUp-field'], classes?.['MfaStepUp-recoveryCode'])}
           />
         ))}
