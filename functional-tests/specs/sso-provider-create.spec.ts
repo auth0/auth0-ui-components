@@ -71,6 +71,8 @@ for (const {
     test('creates the provider at the create step of guided setup, and lands on its edit page after Done', async ({
       page,
     }) => {
+      // Walks every guided setup step (up to 20s each) and creates the provider mid-flow, so the
+      // worst case is more than the default allows.
       test.setTimeout(180_000);
       const stamp = Date.now();
       const name = `e2e-guided-${strategy}-${stamp}`;

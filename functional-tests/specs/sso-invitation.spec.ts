@@ -27,6 +27,8 @@ for (const strategy of strategies) {
   const connectionName = `ft-${strategy}-${Date.now()}`;
 
   test.describe(`SSO invitation (${strategy})`, () => {
+    // Two sign-ins (admin, then the invitee through real Okta in a fresh context). A normal run
+    // takes about 45s; the extra room covers slow Okta round trips.
     test.setTimeout(180_000);
 
     let connectionId: string | undefined;

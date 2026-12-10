@@ -52,6 +52,8 @@ async function waitForSelfClose(popup: Page): Promise<void> {
 
 for (const strategy of strategies) {
   test.describe(`Provider connection test (${strategy})`, () => {
+    // Real Okta sign-in in the popup, then up to 60s for the popup to close and 90s for the
+    // result poll, which is more than the default allows.
     test.setTimeout(180_000);
 
     let connectionId: string | undefined;

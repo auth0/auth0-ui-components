@@ -71,6 +71,7 @@ test.describe('SCIM tokens', () => {
     page,
     wizardProvider,
   }) => {
+    // Up to 8 backend polls (30s each) while SCIM config, tokens and revocation propagate.
     test.setTimeout(180_000);
     const { connectionId } = wizardProvider;
     const providerEdit = new SsoProviderEditPage(page);
