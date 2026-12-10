@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="http://ft-e2e-adfs.example.com/adfs/services/trust">
+  <RoleDescriptor xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:fed="http://docs.oasis-open.org/wsfed/federation/200706" xsi:type="fed:SecurityTokenServiceType" protocolSupportEnumeration="http://docs.oasis-open.org/wsfed/federation/200706">
+    <KeyDescriptor use="signing">
+      <KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#">
+        <X509Data>
+          <X509Certificate>MIICvjCCAaYCCQDe8zmnJsVCETANBgkqhkiG9w0BAQsFADAhMR8wHQYDVQQDDBZmdC1lMmUtaWRwLmV4YW1wbGUuY29tMB4XDTI2MTEyNzEwMDI1NVoXDTM2MTEyNDEwMDI1NVowITEfMB0GA1UEAwwWZnQtZTJlLWlkcC5leGFtcGxlLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKOpubOd+kQkF3YE5jFNJKqL3AKmMsJLHSzaFVM++SYIlYR0XclO7gO08Q5S58bb+aPQbIRg0Irp+qlnXmlhdZ9tvoV0x8MOX0+8BHCW3gm2k7CCSEFKPBM5cABDJRSFbP3w8Kx5HI6JpqKmY90xao/EIKbdR9yfhS/xaO2b13LsEMD3xpJ99TMNKLLQc9nlY6iPI5e7Q/Du9B08RwJDLDoOD/1usSZnXvjTqUQJ47KXDddDd4r9IlfVn17cQjtAZg/jcZ1PcGubU3Li1K29MuRFzkLsatMbUAICbXo/VZHEycsIohUNzWepYTKfYeywgpJcl9T8pDHaMOlBcMtiSdkCAwEAATANBgkqhkiG9w0BAQsFAAOCAQEATJLavnup6aWg1I/fUmVJ9aKdFoLadeXI1MP8BP6Z9LEA5oWhQSVo2Kc9jsOIEkQE2pisiFJbTdg/XXZ9E30Nc7LShlK5U8MlYrD97wNQ1X+vGvYcsITaEvurFarLjITvN8O646ZmuIJnQ0HmLVAmnPNV3AXlHBMDgVibQrjc0vOao8HLzQKnDrXA0bb7gdLUgGK0t5ceFCpWyyZy/6FQ+A3r/PA1CzWLIvknlVKj/AZwg+W3fswPOb35bSYvlbD4LytZJdFTVKnQ854jUSljGOi7D9QCR5/akYyqMDwAUrGJUmEg5RrE0vQRWJoKW6bvLxOLXoEifRzOOLoTHrR6BA==</X509Certificate>
+        </X509Data>
+      </KeyInfo>
+    </KeyDescriptor>
+    <fed:PassiveRequestorEndpoint>
+      <EndpointReference xmlns="http://www.w3.org/2005/08/addressing">
+        <Address>https://ft-e2e-adfs.example.com/adfs/ls/</Address>
+      </EndpointReference>
+    </fed:PassiveRequestorEndpoint>
+  </RoleDescriptor>
+  <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <KeyDescriptor use="signing">
+      <KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#">
+        <X509Data>
+          <X509Certificate>MIICvjCCAaYCCQDe8zmnJsVCETANBgkqhkiG9w0BAQsFADAhMR8wHQYDVQQDDBZmdC1lMmUtaWRwLmV4YW1wbGUuY29tMB4XDTI2MTEyNzEwMDI1NVoXDTM2MTEyNDEwMDI1NVowITEfMB0GA1UEAwwWZnQtZTJlLWlkcC5leGFtcGxlLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKOpubOd+kQkF3YE5jFNJKqL3AKmMsJLHSzaFVM++SYIlYR0XclO7gO08Q5S58bb+aPQbIRg0Irp+qlnXmlhdZ9tvoV0x8MOX0+8BHCW3gm2k7CCSEFKPBM5cABDJRSFbP3w8Kx5HI6JpqKmY90xao/EIKbdR9yfhS/xaO2b13LsEMD3xpJ99TMNKLLQc9nlY6iPI5e7Q/Du9B08RwJDLDoOD/1usSZnXvjTqUQJ47KXDddDd4r9IlfVn17cQjtAZg/jcZ1PcGubU3Li1K29MuRFzkLsatMbUAICbXo/VZHEycsIohUNzWepYTKfYeywgpJcl9T8pDHaMOlBcMtiSdkCAwEAATANBgkqhkiG9w0BAQsFAAOCAQEATJLavnup6aWg1I/fUmVJ9aKdFoLadeXI1MP8BP6Z9LEA5oWhQSVo2Kc9jsOIEkQE2pisiFJbTdg/XXZ9E30Nc7LShlK5U8MlYrD97wNQ1X+vGvYcsITaEvurFarLjITvN8O646ZmuIJnQ0HmLVAmnPNV3AXlHBMDgVibQrjc0vOao8HLzQKnDrXA0bb7gdLUgGK0t5ceFCpWyyZy/6FQ+A3r/PA1CzWLIvknlVKj/AZwg+W3fswPOb35bSYvlbD4LytZJdFTVKnQ854jUSljGOi7D9QCR5/akYyqMDwAUrGJUmEg5RrE0vQRWJoKW6bvLxOLXoEifRzOOLoTHrR6BA==</X509Certificate>
+        </X509Data>
+      </KeyInfo>
+    </KeyDescriptor>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://ft-e2e-adfs.example.com/adfs/ls/"/>
+  </IDPSSODescriptor>
+</EntityDescriptor>

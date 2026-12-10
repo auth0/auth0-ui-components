@@ -36,7 +36,7 @@ jobs:
       (github.event.label.name == 'run-ft' &&
       github.event.pull_request.head.repo.fork == false)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
     env:
@@ -85,8 +85,7 @@ jobs:
 
       - name: Run Playwright tests
         working-directory: functional-tests
-        # TODO: remove --pass-with-no-tests in specs pr
-        run: pnpm exec playwright test --pass-with-no-tests
+        run: pnpm exec playwright test
 
       - name: Teardown ephemeral test org
         if: always()
