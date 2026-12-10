@@ -289,6 +289,7 @@ async function main() {
   // 8g-8i. Organization resources (only if MyOrg is enabled)
   let adminRole = null
   let org = null
+  const incompleteSteps = []
 
   if (featureConfig.enableMyOrg) {
     // 8g. Roles
@@ -310,13 +311,18 @@ async function main() {
 
     // 8j. Default Organization Template (required to create organizations from My Account)
     console.log("Configuring Organization Template...")
-    await applyOrganizationTemplateChanges(plan.organizationTemplate, {
+    const templateResult = await applyOrganizationTemplateChanges(plan.organizationTemplate, {
       connectionProfileId: connectionProfile.id,
       userAttributeProfileId: userAttributeProfile.id,
       adminRoleId: adminRole.id,
       orgId: org.id,
       dashboardClientId: dashboardClient.client_id,
     })
+    if (templateResult.error) {
+      incompleteSteps.push(
+        `Organization Template was not configured (${templateResult.error}). Creating organizations from My Account won't work until it is; fix the cause and re-run the bootstrap.`
+      )
+    }
     console.log("")
   }
 
@@ -329,6 +335,13 @@ async function main() {
     exampleType,
     featureConfig
   )
+
+  if (incompleteSteps.length > 0) {
+    console.log("\n⚠️  Bootstrap finished, but some steps were not applied:")
+    incompleteSteps.forEach((step) => console.log(`  - ${step}`))
+    console.log("")
+    process.exit(1)
+  }
 
   // Done!
   console.log("\n✅ Bootstrap complete!\n")
