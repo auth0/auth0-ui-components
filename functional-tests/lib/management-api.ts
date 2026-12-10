@@ -252,6 +252,107 @@ export function deleteOrganization(organizationId: string): Promise<void> {
   return mgmt<void>('DELETE', `organizations/${organizationId}`);
 }
 
+// For orgs a spec may already have deleted through the UI.
+export async function deleteOrganizationIfExists(organizationId: string): Promise<void> {
+  try {
+    await deleteOrganization(organizationId);
+  } catch (error) {
+    if (error instanceof ManagementApiError && error.status === 404) return;
+    throw error;
+  }
+}
+
+export interface DiscoveryPolicy {
+  default_value: boolean;
+  allowed_values: boolean[];
+}
+
+export interface ThirdPartyClientAccess {
+  default_value: string;
+  allowed_values: string[];
+}
+
+// The My Organization settings a client and a template share.
+export interface MyOrganizationSettings {
+  connection_profile_id?: string;
+  user_attribute_profile_id?: string;
+  allowed_strategies?: string[];
+  connection_deletion_behavior?: string;
+  invitation_landing_client_id?: string;
+  third_party_client_access?: ThirdPartyClientAccess;
+}
+
+export interface OrganizationTemplate extends MyOrganizationSettings {
+  id: string;
+  name: string;
+  is_default?: boolean;
+  organization_deletion_behavior?: string;
+  enforce_permission_ceiling?: boolean;
+  enforce_self_assignment_restriction?: boolean;
+  admin_roles_assignment?: string[] | null;
+  use_for_organization_discovery?: DiscoveryPolicy;
+}
+
+export type OrganizationTemplateInput = Omit<OrganizationTemplate, 'id'>;
+
+export async function listOrganizationTemplates(): Promise<OrganizationTemplate[]> {
+  const { organization_templates } = await mgmt<{ organization_templates: OrganizationTemplate[] }>(
+    'GET',
+    'organization-templates',
+  );
+  return organization_templates;
+}
+
+export function createOrganizationTemplate(
+  input: OrganizationTemplateInput,
+): Promise<OrganizationTemplate> {
+  return createOrRecover(
+    () => mgmt<OrganizationTemplate>('POST', 'organization-templates', input),
+    async () => {
+      const existing = (await listOrganizationTemplates()).find(
+        (template) => template.name === input.name,
+      );
+      if (!existing) throw new Error(`Organization template "${input.name}" not found after a 409`);
+      return existing;
+    },
+  );
+}
+
+export function updateOrganizationTemplate(
+  templateId: string,
+  patch: Partial<OrganizationTemplateInput>,
+): Promise<OrganizationTemplate> {
+  return mgmt<OrganizationTemplate>(
+    'PATCH',
+    `organization-templates/${encodeURIComponent(templateId)}`,
+    patch,
+  );
+}
+
+export async function getAssignedOrganizationTemplate(
+  organizationId: string,
+): Promise<OrganizationTemplate | null> {
+  try {
+    return await mgmt<OrganizationTemplate>(
+      'GET',
+      `organizations/${organizationId}/organization-templates`,
+    );
+  } catch (error) {
+    if (error instanceof ManagementApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export function assignOrganizationTemplate(
+  organizationId: string,
+  templateId: string,
+): Promise<void> {
+  return mgmt<void>(
+    'PUT',
+    `organizations/${organizationId}/organization-templates/${encodeURIComponent(templateId)}`,
+  );
+}
+
 export function enableConnection(organizationId: string, connectionId: string): Promise<void> {
   return mgmt<void>('POST', `organizations/${organizationId}/enabled_connections`, {
     connection_id: connectionId,
@@ -264,17 +365,48 @@ export interface DiscoveryDomain {
   id: string;
   domain: string;
   status: 'pending' | 'verified';
+  use_for_organization_discovery?: boolean;
 }
 
+// Leaving useForOrganizationDiscovery out stores true, whatever the template's default.
 export function createDiscoveryDomain(
   organizationId: string,
   domainName: string,
   status: DiscoveryDomain['status'] = 'pending',
+  useForOrganizationDiscovery?: boolean,
 ): Promise<DiscoveryDomain> {
   return mgmt<DiscoveryDomain>('POST', `organizations/${organizationId}/discovery-domains`, {
     domain: domainName,
     status,
+    ...(useForOrganizationDiscovery === undefined
+      ? {}
+      : { use_for_organization_discovery: useForOrganizationDiscovery }),
   });
+}
+
+export function getDiscoveryDomain(
+  organizationId: string,
+  discoveryDomainId: string,
+): Promise<DiscoveryDomain> {
+  return mgmt<DiscoveryDomain>(
+    'GET',
+    `organizations/${organizationId}/discovery-domains/${discoveryDomainId}`,
+  );
+}
+
+export async function getDiscoveryDomainByName(
+  organizationId: string,
+  domainName: string,
+): Promise<DiscoveryDomain | null> {
+  try {
+    return await mgmt<DiscoveryDomain>(
+      'GET',
+      `organizations/${organizationId}/discovery-domains/name/${encodeURIComponent(domainName)}`,
+    );
+  } catch (error) {
+    if (error instanceof ManagementApiError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export async function discoveryDomainExists(
@@ -321,6 +453,11 @@ export function getConnection(connectionId: string): Promise<SsoProvider> {
   return mgmt<SsoProvider>('GET', `connections/${encodeURIComponent(connectionId)}`);
 }
 
+// A provider's assigned domains live on its connection as options.domain_aliases.
+export async function getConnectionDomainAliases(connectionId: string): Promise<unknown> {
+  return (await getConnection(connectionId)).options?.domain_aliases ?? [];
+}
+
 export async function connectionExists(connectionId: string): Promise<boolean> {
   try {
     await getConnection(connectionId);
@@ -333,6 +470,96 @@ export async function connectionExists(connectionId: string): Promise<boolean> {
 
 export function deleteSsoProvider(connectionId: string): Promise<void> {
   return mgmt<void>('DELETE', `connections/${encodeURIComponent(connectionId)}`);
+}
+
+export async function getScimConfiguration(
+  connectionId: string,
+): Promise<Record<string, unknown> | null> {
+  try {
+    return await mgmt<Record<string, unknown>>(
+      'GET',
+      `connections/${encodeURIComponent(connectionId)}/scim-configuration`,
+    );
+  } catch (error) {
+    if (error instanceof ManagementApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export interface ScimTokenRecord {
+  token_id: string;
+  scopes?: string[];
+  created_at?: string;
+  valid_until?: string;
+}
+
+export function listScimTokens(connectionId: string): Promise<ScimTokenRecord[]> {
+  return mgmt<ScimTokenRecord[]>(
+    'GET',
+    `connections/${encodeURIComponent(connectionId)}/scim-configuration/tokens`,
+  );
+}
+
+export async function deleteScimToken(connectionId: string, tokenId: string): Promise<void> {
+  try {
+    await mgmt<void>(
+      'DELETE',
+      `connections/${encodeURIComponent(connectionId)}/scim-configuration/tokens/${encodeURIComponent(tokenId)}`,
+    );
+  } catch (error) {
+    if (!(error instanceof ManagementApiError) || error.status !== 404) throw error;
+  }
+}
+
+export interface ConnectionProfile {
+  id: string;
+  name: string;
+  provisioning?: {
+    scim?: {
+      tokens?: { scopes?: string[]; default_expiry?: number; max_allowed_expiry?: number };
+    };
+  };
+}
+
+export async function listConnectionProfiles(): Promise<ConnectionProfile[]> {
+  const { connection_profiles } = await mgmt<{ connection_profiles: ConnectionProfile[] }>(
+    'GET',
+    'connection-profiles',
+  );
+  return connection_profiles;
+}
+
+export type OrgAccessLevel = 'none' | 'readonly' | 'limited' | 'full';
+
+export interface OrgConnection {
+  connection_id: string;
+  is_enabled: boolean;
+  show_as_button?: boolean;
+  assign_membership_on_login?: boolean;
+  organization_access_level?: OrgAccessLevel;
+  organization_member_access_level?: OrgAccessLevel;
+}
+
+export function getOrgConnection(
+  organizationId: string,
+  connectionId: string,
+): Promise<OrgConnection> {
+  return mgmt<OrgConnection>(
+    'GET',
+    `organizations/${organizationId}/connections/${encodeURIComponent(connectionId)}`,
+  );
+}
+
+export function updateOrgConnection(
+  organizationId: string,
+  connectionId: string,
+  patch: Partial<Omit<OrgConnection, 'connection_id'>>,
+): Promise<OrgConnection> {
+  return mgmt<OrgConnection>(
+    'PATCH',
+    `organizations/${organizationId}/connections/${encodeURIComponent(connectionId)}`,
+    patch,
+  );
 }
 
 // Every connection attached to the org, on or off; check is_enabled for the switch state.
@@ -381,6 +608,17 @@ export async function findSsoConnectionIdByProviderName(providerName: string): P
     throw new Error(`SSO connection ending in "${providerName}" not found on tenant ${domain()}`);
   }
   return match.id;
+}
+
+// Requires `read:clients`.
+export async function getClientMyOrganizationSettings(
+  clientId: string,
+): Promise<MyOrganizationSettings | undefined> {
+  const client = await mgmt<{ my_organization_configuration?: MyOrganizationSettings }>(
+    'GET',
+    `clients/${encodeURIComponent(clientId)}?fields=my_organization_configuration&include_fields=true`,
+  );
+  return client.my_organization_configuration;
 }
 
 export interface ClientRefreshTokenPolicy {

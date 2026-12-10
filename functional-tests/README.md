@@ -43,17 +43,26 @@ The suite needs a correctly configured Auth0 tenant before any env var below exi
    ```
    Creates the **SPA client** (5173 callbacks, org-login required), the demo connection, an admin role with `my_org` scopes, `demo-org`, and one admin member.
 4. Create the **CI test user** in the tenant: a dedicated email (e.g. a `+ci` alias) + strong password. This is the identity Playwright logs in as; each run's `setup-org.ts` adds it to the run's ephemeral org and grants it admin, so no manual org membership is needed here.
-5. Create a **separate M2M app** for setup/teardown (Applications → Create → Machine to Machine), authorized for the **Management API**, granting exactly:
+5. Create a **separate M2M app** for setup/teardown (Applications → Create → Machine to Machine), authorized for the **Management API**, granting at least:
 
-   `create:organizations`, `read:organizations`, `delete:organizations`, `create:organization_connections`, `create:organization_members`, `read:organization_members`, `create:organization_member_roles`, `read:organization_member_roles`, `read:connections`, `delete:connections`, `read:roles`, `create:roles`, `delete:roles`, `read:users`, `create:users`, `delete:users`, `create:organization_invitations`, `read:organization_invitations`, `delete:organization_invitations`, `read:clients`, `update:clients`, `create:organization_discovery_domains`, `read:organization_discovery_domains`, `update:organization_discovery_domains`, `delete:organization_discovery_domains`, `update:authentication_methods`, `read:actions`, `create:actions`, `update:actions`, `read:triggers`, `update:triggers`, `read:guardian_factors`, `update:guardian_factors`, `read:tenant_settings`, `update:tenant_settings`
+   `create:organizations`, `read:organizations`, `update:organizations`, `delete:organizations`, `create:organization_connections`, `read:organization_connections`, `update:organization_connections`, `create:organization_members`, `read:organization_members`, `delete:organization_members`, `create:organization_member_roles`, `read:organization_member_roles`, `read:connections`, `delete:connections`, `read:roles`, `create:roles`, `delete:roles`, `read:users`, `create:users`, `delete:users`, `create:organization_invitations`, `read:organization_invitations`, `delete:organization_invitations`, `read:clients`, `update:clients`, `create:organization_discovery_domains`, `read:organization_discovery_domains`, `update:organization_discovery_domains`, `delete:organization_discovery_domains`, `update:authentication_methods`, `read:actions`, `create:actions`, `update:actions`, `read:triggers`, `update:triggers`, `read:guardian_factors`, `update:guardian_factors`, `read:tenant_settings`, `update:tenant_settings`, `read:organization_templates`, `create:organization_templates`, `update:organization_templates`, `read:connection_profiles`, `read:scim_config`, `read:scim_token`, `delete:scim_token`
 
-   The `*_organization_discovery_domains` scopes let `fixtures/domain.fixture.ts` seed pending and verified domains directly through the Management API (a verified one needs no DNS record) and clean them up, so specs that aren't about the create flow don't click through it.
+   `setup-org.ts` manages the tenant's Organization Template, `Universal-Components-Org-Template` (override with `FT_ORG_TEMPLATE_NAME`). A run org takes its My Organization settings from it: the domain discovery policy, organization deletion behavior and the role an organization's creator gets. A new org gets no template until one is assigned. So on every run, setup does three things, like the step-up config:
+   - reads the template, and creates it only if it's missing;
+   - fixes the fields the specs rely on if they drifted (it copies the My Org settings from the SPA client's `my_organization_configuration`, as bootstrap does);
+   - assigns it to the run org.
+
+   It is made the tenant default unless another template already is. That assignment is the only use of `update:organizations`. If the template can't be ensured, setup fails, since the discovery, org create/delete and guided setup specs need it. Nothing is set up by hand, and one template serves every run.
+
+   The `*_organization_discovery_domains` scopes let `fixtures/domain.fixture.ts` seed pending and verified domains directly through the Management API (a verified one needs no DNS record) and clean them up, so specs that aren't about the create flow don't click through it. A domain created this way has discovery **on** unless `use_for_organization_discovery: false` is sent, whatever the template's default.
+
+   `read:organization_connections` / `update:organization_connections` read a provider's org link and downgrade it to `limited` access for the limited-access tests in the provider edit spec. `read:scim_config`, `read:scim_token` and `delete:scim_token` let the provisioning spec check SCIM config and tokens and revoke leftovers; `read:connection_profiles` checks the SCIM token limits exist first.
 
    `update:authentication_methods` and the `actions`, `triggers`, `guardian_factors` and `tenant_settings` grants are for step-up MFA: setup provisions the tenant side and the spec gives its throwaway user a TOTP secret the test knows (see [Step-up MFA setup](#step-up-mfa-setup-step-up-spec)). `update:triggers` lets CI change what runs on every login, so only grant it on a test tenant.
 
-   `read:clients` / `update:clients` are used for one thing: `setup-org.ts` raises the SPA client's refresh-token rotation **leeway** to 300s so overlapping exchanges don't fail with "invalid refresh token". Setup warns and continues if these grants are missing.
+   `read:clients` is **required**: `setup-org.ts` reads the SPA client's My Organization settings to build the org template, and setup fails if the grant is missing. `update:clients` is optional: it lets setup raise the SPA client's refresh-token rotation **leeway** to 300s so overlapping exchanges don't fail with "invalid refresh token". Setup warns and continues if `update:clients` is missing.
 
-   **Deliberately no `update:organizations`:** only the component under test may modify org details (via the My Organization API). Admin write access would let an assertion pass while the component is broken. Kept separate from the SPA client so CI credentials rotate independently.
+   **Specs never write org details through the Management API:** only the component under test may modify org details (via the My Organization API), or an assertion could pass while the component is broken. Kept separate from the SPA client so CI credentials rotate independently.
 
 When swapping to a new tenant later, repeat these steps, update the secrets below, and delete the old M2M app. No code or spec changes needed; tenant identity is entirely secrets-driven.
 
@@ -67,7 +76,7 @@ When swapping to a new tenant later, repeat these steps, update the secrets belo
 - **Customize MFA Factors using Actions** on (`customize_mfa_in_postlogin_action`),
 - the `ft-step-up-mfa` Action from [`tenant/step-up-action.js`](./tenant/step-up-action.js) deployed and bound to post-login.
 
-Each one is read first and only written when missing or different, so this runs every time but costs a few GETs once the tenant is set up, and editing the Action file redeploys it on the next run. The tenant is the record of what's in place, so there is no marker file to go stale. Leave the MFA policy ("Require Multi-factor Auth") at its default, **Never**.
+Each one is read first and only written when missing or different, so this runs every time but costs a few GETs once the tenant is set up, and editing the Action file redeploys it on the next run. The tenant is the record of what's in place, so there is no marker file to go stale. Leave the MFA policy ("Require Multi-factor Auth") at its default, **Never**. Also keep the Layer0 flag `api_authentication_assurance` off for the tenant: when it's on, any user with MFA enrolled is challenged at sign-in, so the invite popup never appears.
 
 Nothing is ever removed, and nothing needs to be. The Action only challenges users with `app_metadata.ft_step_up`, and only the step-up spec creates one: a throwaway org admin with a random password and TOTP secret, deleted by the spec (the scheduled cleanup removes it if that fails). The CI user is never challenged, so the other specs are unaffected and run order doesn't matter.
 
@@ -229,8 +238,8 @@ One running server = one org value, so the org is pinned per run, not per worker
 
 - Pagination/sorting: forwarding logic is fully mockable; E2E version needs exact row counts against a shared org
 - Member role filter/search: non-functional, no backend API support, UI intentionally hidden
-- SSO provider create: planned specs were mockable wizard-state checks
-- Anything gated on a verified DNS domain: needs a real TXT record + up to 48h propagation
+- SSO provider create wizard-state checks: mockable. Guided setup is covered because it creates the provider mid-flow from live instructions
+- The domain verify action itself: needs a real TXT record + up to 48h propagation. Verified domains are seeded through the Management API instead
 
 ---
 
@@ -254,7 +263,7 @@ Teardown and each spec's `afterAll` clean up after themselves, but a cancelled r
 
 Only resources older than 24h are deleted (age comes from the timestamp in the name, or `created_at` for the SSO user), so live CI runs and local sessions are safe. Each type is capped at 100 deletions per run; the rest wait for the next run. Orgs and users are read one page of 100 at a time, which assumes the FT tenant is dedicated: a tenant with 100+ other orgs or users on the connection could keep leaks off that page. The job fails if any delete fails, and the step summary lists counts.
 
-**Keep the patterns in sync.** If you change how a test resource is named (`generateOrgName` in `setup-org.ts`, `uniqueEmail` or the `ft-role-` name in the specs) or start creating a new kind of resource, update the patterns in `scripts/cleanup-stale-resources.ts` in the same PR. Anything that doesn't match is skipped silently and left on the tenant. Run `pnpm run cleanup:stale --dry-run` to check.
+**Keep the patterns in sync.** If you change how a test resource is named (`generateOrgName` in `lib/org-name.ts`, `uniqueEmail` or the `ft-role-` name in the specs) or start creating a new kind of resource, update the patterns in `scripts/cleanup-stale-resources.ts` in the same PR. Anything that doesn't match is skipped silently and left on the tenant. Run `pnpm run cleanup:stale --dry-run` to check.
 
 Run it manually from the Actions tab (`dry_run` defaults to on), or locally:
 

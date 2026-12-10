@@ -3,6 +3,8 @@ import type { Locator, Page } from '@playwright/test';
 import { reactSpaNpmApp } from '../apps/react-spa-npm.app';
 import { env } from '../env';
 
+import { OktaSignInPage } from './okta-sign-in.page';
+
 const appOrigin = new URL(reactSpaNpmApp.baseURL).origin;
 
 export class SsoLoginPage {
@@ -21,10 +23,6 @@ export class SsoLoginPage {
 
   private isOnOkta(): boolean {
     return new URL(this.page.url()).hostname === env.FT_OKTA_DOMAIN;
-  }
-
-  private isOnApp(): boolean {
-    return new URL(this.page.url()).origin === appOrigin;
   }
 
   async gotoInvitation(invitation: string, organization: string): Promise<void> {
@@ -64,7 +62,7 @@ export class SsoLoginPage {
         );
       }
       if (this.isOnOkta()) {
-        await this.signInToOkta();
+        await new OktaSignInPage(this.page).signIn();
         await this.page.waitForURL((url) => url.hostname !== env.FT_OKTA_DOMAIN);
         continue;
       }
@@ -76,23 +74,6 @@ export class SsoLoginPage {
       await Promise.all([this.page.waitForURL((url) => url.href !== before), next.click()]);
     }
     throw new Error(`SSO login did not complete; stuck at ${this.page.url()}`);
-  }
-
-  private async signInToOkta(): Promise<void> {
-    const username = this.page.getByLabel(/username/i);
-    await Promise.any([
-      username.waitFor({ state: 'visible' }),
-      this.page.waitForURL((url) => url.origin === appOrigin),
-    ]);
-    if (this.isOnApp()) return;
-
-    await username.fill(env.FT_OKTA_SSO_USER_EMAIL);
-
-    const next = this.page.getByRole('button', { name: /^next$/i });
-    if (await next.isVisible()) await next.click();
-
-    await this.page.locator('input[type="password"]').fill(env.FT_OKTA_SSO_USER_PASSWORD);
-    await this.page.getByRole('button', { name: /^(verify|sign in)$/i }).click();
   }
 
   async signOut(): Promise<void> {
