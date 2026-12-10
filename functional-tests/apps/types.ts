@@ -1,5 +1,7 @@
 export type FeatureKey =
   | 'organizationManagement'
+  | 'organizations'
+  | 'organizationCreate'
   | 'memberManagement'
   | 'domainManagement'
   | 'ssoProviders'
