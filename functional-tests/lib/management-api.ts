@@ -75,7 +75,8 @@ const MAX_RETRY_AFTER_MS = 5_000;
 
 // Space requests out to stay under Auth0's per-tenant rate limit rather than trip it and recover via
 // 429 backoff — that backoff was the real cause of the CI-only flakes.
-const MIN_REQUEST_INTERVAL_MS = 120;
+// Tune this to the tenant's rate limit; it can be lowered once the dedicated FT tenant's limit is raised.
+const MIN_REQUEST_INTERVAL_MS = 250;
 let nextRequestAt = 0;
 
 async function rateLimitGate(): Promise<void> {
@@ -248,6 +249,15 @@ export function getOrganizationByName(name: string): Promise<Organization> {
   return mgmt<Organization>('GET', `organizations/name/${name}`);
 }
 
+export async function findOrganizationByName(name: string): Promise<Organization | undefined> {
+  try {
+    return await getOrganizationByName(name);
+  } catch (error) {
+    if (error instanceof ManagementApiError && error.status === 404) return undefined;
+    throw error;
+  }
+}
+
 export function deleteOrganization(organizationId: string): Promise<void> {
   return mgmt<void>('DELETE', `organizations/${organizationId}`);
 }
@@ -375,13 +385,21 @@ export function createDiscoveryDomain(
   status: DiscoveryDomain['status'] = 'pending',
   useForOrganizationDiscovery?: boolean,
 ): Promise<DiscoveryDomain> {
-  return mgmt<DiscoveryDomain>('POST', `organizations/${organizationId}/discovery-domains`, {
-    domain: domainName,
-    status,
-    ...(useForOrganizationDiscovery === undefined
-      ? {}
-      : { use_for_organization_discovery: useForOrganizationDiscovery }),
-  });
+  return createOrRecover(
+    () =>
+      mgmt<DiscoveryDomain>('POST', `organizations/${organizationId}/discovery-domains`, {
+        domain: domainName,
+        status,
+        ...(useForOrganizationDiscovery === undefined
+          ? {}
+          : { use_for_organization_discovery: useForOrganizationDiscovery }),
+      }),
+    async () => {
+      const existing = await getDiscoveryDomainByName(organizationId, domainName);
+      if (!existing) throw new Error(`Discovery domain "${domainName}" not found after a 409`);
+      return existing;
+    },
+  );
 }
 
 export function getDiscoveryDomain(
