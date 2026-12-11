@@ -136,6 +136,8 @@
         "scan_helper": "認証アプリでこのコードをスキャンしてセットアップを完了してください。スキャンできない場合は、以下のコードを手動で入力してください。",
         "push_scan_description": "このQRコードをGuardianアプリでスキャンしてください。",
         "qr_alt": "登録QRコード",
+        "secret_label": "セットアップキー",
+        "backup_code_label": "バックアップコード",
         "invalid_email": "有効なメールアドレスを入力してください。",
         "invalid_phone_number": "有効な電話番号を入力してください。",
         "backup_code_title": "バックアップコードを作成",
