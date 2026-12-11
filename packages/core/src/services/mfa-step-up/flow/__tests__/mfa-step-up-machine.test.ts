@@ -202,6 +202,126 @@ describe('createMfaStepUpMachine', () => {
       },
     );
 
+    describe('a user whose methods the flow cannot use', () => {
+      const securityKey = authenticator({
+        id: 'key',
+        authenticatorType: 'webauthn-roaming' as never,
+      });
+      const passkey = authenticator({ id: 'pk', authenticatorType: 'passkey' as never });
+
+      it.each([
+        ['a security key', [securityKey]],
+        ['a passkey', [passkey]],
+        ['a passkey and a security key', [passkey, securityKey]],
+      ])('blocks with unsupported_authenticators when all they have is %s', async (_n, owned) => {
+        const { apiClient } = createClient({ getAuthenticators: vi.fn(async () => owned) });
+        const { stepUp } = await setup(apiClient);
+
+        expect(stepUp.getSnapshot()).toMatchObject({
+          status: 'blocked',
+          reason: 'unsupported_authenticators',
+          failure: { code: 'unsupported_authenticators' },
+        });
+      });
+
+      it('blocks the same way in proxy mode, when there is nothing to enroll either', async () => {
+        const { apiClient } = createClient({ getAuthenticators: vi.fn(async () => [passkey]) });
+        const { stepUp } = await setup(apiClient, { isProxyMode: true });
+
+        expect(stepUp.getSnapshot()).toMatchObject({
+          status: 'blocked',
+          reason: 'unsupported_authenticators',
+        });
+      });
+
+      it('offers to enroll instead, in proxy mode, when the tenant asks for a factor to enroll', async () => {
+        const { apiClient } = createClient({ getAuthenticators: vi.fn(async () => [passkey]) });
+        const { stepUp } = await setup(apiClient, {
+          isProxyMode: true,
+          requirements: { enroll: [{ type: 'otp' }] },
+        });
+
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'active' });
+        expect(stepUp.getSnapshot().options.map((option) => option.id)).toEqual(['enroll:otp']);
+      });
+
+      it.each<[string, { enroll?: Array<{ type: string }>; challenge?: Array<{ type: string }> }]>([
+        ['to enroll', { enroll: [{ type: 'webauthn-roaming' }] }],
+        ['to challenge', { challenge: [{ type: 'webauthn-roaming' }] }],
+      ])(
+        'blocks with unsupported_authenticators when the tenant asks only for a security key %s',
+        async (_n, requirements) => {
+          const { apiClient } = createClient({
+            getEnrollmentFactors: vi.fn(async () => requirements.enroll ?? []),
+          });
+          const { stepUp } = await setup(apiClient, { requirements });
+
+          expect(stepUp.getSnapshot()).toMatchObject({
+            status: 'blocked',
+            reason: 'unsupported_authenticators',
+          });
+        },
+      );
+
+      it('blocks the same way in proxy mode when the tenant asks only for a security key', async () => {
+        const { apiClient } = createClient();
+        const { stepUp } = await setup(apiClient, {
+          isProxyMode: true,
+          requirements: { enroll: [{ type: 'webauthn-roaming' }] },
+        });
+
+        expect(stepUp.getSnapshot()).toMatchObject({
+          status: 'blocked',
+          reason: 'unsupported_authenticators',
+        });
+      });
+
+      it('offers the factors it can enroll, and does not block, next to a security key', async () => {
+        const { apiClient } = createClient({
+          getEnrollmentFactors: vi.fn(async () => [{ type: 'otp' }, { type: 'webauthn-roaming' }]),
+        });
+        const { stepUp } = await setup(apiClient, {
+          requirements: { enroll: [{ type: 'otp' }, { type: 'webauthn-roaming' }] },
+        });
+
+        expect(stepUp.getSnapshot().options.map((option) => option.id)).toEqual(['enroll:otp']);
+      });
+
+      it('does not count a recovery code that the tenant lists to enroll', async () => {
+        const { apiClient } = createClient();
+        const { stepUp } = await setup(apiClient, {
+          isProxyMode: true,
+          requirements: { enroll: [{ type: 'recovery-code' }] },
+        });
+
+        expect(stepUp.getSnapshot()).toMatchObject({
+          status: 'blocked',
+          reason: 'no_authenticators',
+        });
+      });
+
+      it('lists the methods it can use, and does not block, when they have both kinds', async () => {
+        const { apiClient } = createClient({
+          getAuthenticators: vi.fn(async () => [passkey, authenticator({ id: 'app' })]),
+        });
+        const { stepUp } = await setup(apiClient);
+
+        expect(stepUp.getSnapshot().options.map((option) => option.id)).toEqual(['challenge:app']);
+      });
+
+      it('does not count a method that is not active', async () => {
+        const { apiClient } = createClient({
+          getAuthenticators: vi.fn(async () => [{ ...passkey, active: false }]),
+        });
+        const { stepUp } = await setup(apiClient);
+
+        expect(stepUp.getSnapshot()).toMatchObject({
+          status: 'blocked',
+          reason: 'no_authenticators',
+        });
+      });
+    });
+
     it('offers only the factors the flow can enroll', async () => {
       const { apiClient } = createClient({
         getEnrollmentFactors: vi.fn(async () => [

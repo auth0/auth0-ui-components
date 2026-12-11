@@ -77,6 +77,10 @@
         "title": "Verification complete",
         "description": "You're verified. Continuing…"
       },
+      "unsupported": {
+        "title": "Security keys and passkeys aren’t supported here yet",
+        "description": "To continue, add another verification method, like an authenticator app or SMS, then try again."
+      },
       "verify_button": "Verify",
       "enroll_button": "Set up",
       "cancel": "Cancel",

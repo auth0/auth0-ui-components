@@ -9,6 +9,7 @@ export type MfaStepUpErrorCode =
   | 'token_invalid'
   | 'rate_limited'
   | 'no_authenticators'
+  | 'unsupported_authenticators'
   | 'unavailable'
   | 'unexpected';
 
