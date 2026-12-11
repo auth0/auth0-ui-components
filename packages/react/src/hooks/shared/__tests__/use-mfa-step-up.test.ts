@@ -12,7 +12,10 @@ import {
   createMockCoreClient,
   createMockMfaApiClient,
 } from '@/tests/utils/__mocks__/core/core-client.mocks';
-import { mockMfaRequiredError } from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
+import {
+  keepEveryStep,
+  mockMfaRequiredError,
+} from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
 import { setupAllCommonMocks } from '@/tests/utils/test-utilities';
 
 describe('useMfaStepUp', () => {
@@ -39,7 +42,11 @@ describe('useMfaStepUp', () => {
   const render = (
     props: { error: unknown } = { error: mockMfaRequiredError },
     wrapper?: React.FC<{ children: ReactNode }>,
-  ) => renderHook((hookProps) => useMfaStepUp(hookProps), { initialProps: props, wrapper });
+  ) =>
+    renderHook((hookProps) => useMfaStepUp({ ...hookProps, flow: keepEveryStep() }), {
+      initialProps: props,
+      wrapper,
+    });
 
   it('loads the options and lands on the list', async () => {
     const { result } = render();
@@ -96,7 +103,7 @@ describe('useMfaStepUp', () => {
     const seen: Array<{ token: string; machine?: unknown }> = [];
     const { result, rerender } = renderHook(
       ({ error }) => {
-        const value = useMfaStepUp({ error });
+        const value = useMfaStepUp({ error, flow: keepEveryStep() });
         seen.push({ token: error.mfa_token, machine: value.machine });
         return value;
       },
