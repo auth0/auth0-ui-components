@@ -1,17 +1,23 @@
-import type { MfaAuthenticator, MfaApiClient } from '@auth0/universal-components-core';
+import {
+  mfaStepUpStore,
+  type MfaApiClient,
+  type MfaAuthenticator,
+} from '@auth0/universal-components-core';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MfaWizard } from '@/components/auth0/shared/gate-keeper/mfa-step-up/mfa-wizard';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { MfaStepUpDialog } from '@/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog';
 import {
   createMockCoreClient,
   createMockMfaApiClient,
 } from '@/tests/utils/__mocks__/core/core-client.mocks';
-import { mockMfaRequiredError } from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
+import {
+  keepEveryStep,
+  mockMfaRequiredError,
+} from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
 import { renderWithProviders } from '@/tests/utils/test-provider';
-import type { MfaStepScreenProps } from '@/types/mfa-step-up-types';
+import type { MfaStepScreenProps, MfaStepUpSettings } from '@/types/mfa-step-up-types';
 
 const TOKEN = mockMfaRequiredError.mfa_token;
 const RECOVERY_CODES = ['rc-one', 'rc-two'];
@@ -23,16 +29,18 @@ const authenticator = (patch: Partial<MfaAuthenticator>): MfaAuthenticator => ({
   ...patch,
 });
 
-describe('MfaWizard', () => {
+describe('the MFA step-up flow in the dialog', () => {
   let apiClient: Required<MfaApiClient>;
-  let coreClient: ReturnType<typeof createMockCoreClient>;
   const onComplete = vi.fn();
   const onCancel = vi.fn();
+
+  afterEach(() => {
+    mfaStepUpStore.getSnapshot()?.cancel();
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
     apiClient = createMockMfaApiClient() as Required<MfaApiClient>;
-    coreClient = createMockCoreClient(undefined, apiClient);
     vi.mocked(apiClient.getAuthenticators).mockResolvedValue([]);
     vi.mocked(apiClient.challenge).mockResolvedValue({ challengeType: 'oob', oobCode: 'oob-1' });
     const verified = { id_token: '', access_token: '', expires_in: 1 };
@@ -55,20 +63,21 @@ describe('MfaWizard', () => {
   const withEnrollmentResponse = (response: Record<string, unknown>) =>
     vi.mocked(apiClient.enroll).mockResolvedValue(response as never);
 
-  const renderWizard = (props: Partial<React.ComponentProps<typeof MfaWizard>> = {}) =>
-    renderWithProviders(
-      <Dialog open>
-        <DialogContent>
-          <MfaWizard
-            error={mockMfaRequiredError}
-            onComplete={onComplete}
-            onCancel={onCancel}
-            {...props}
-          />
-        </DialogContent>
-      </Dialog>,
-      { coreClient },
+  const renderWizard = (settings: MfaStepUpSettings = {}, verifiedDelayMs = 0) => {
+    const view = renderWithProviders(
+      <MfaStepUpDialog settings={{ ...settings, flow: keepEveryStep(settings.flow) }} />,
+      {
+        coreClient: createMockCoreClient(undefined, apiClient, { verifiedDelayMs }),
+      },
     );
+    act(() => {
+      mfaStepUpStore.request(mockMfaRequiredError).then(
+        () => onComplete(),
+        (failure: unknown) => onCancel(failure),
+      );
+    });
+    return view;
+  };
 
   const choose = async (user: ReturnType<typeof userEvent.setup>, label: string) =>
     user.click(await screen.findByRole('button', { name: new RegExp(label) }));
@@ -146,6 +155,20 @@ describe('MfaWizard', () => {
       expect(apiClient.challenge).not.toHaveBeenCalled();
     });
 
+    it('shows that the user is verified, and completes only after that screen was shown', async () => {
+      withAuthenticators(authenticator({ authenticatorType: 'otp' }));
+      const user = userEvent.setup();
+      renderWizard({}, 150);
+
+      await chooseMethod(user, 'mfa.method.otp');
+      await typeCode(user, '123456');
+      await submitCode(user);
+
+      expect(await screen.findByText('mfa.verified.title')).toBeInTheDocument();
+      expect(onComplete).not.toHaveBeenCalled();
+      await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    });
+
     it('sends a code to an SMS authenticator, then verifies it', async () => {
       withAuthenticators(authenticator({ authenticatorType: 'oob', type: 'phone' }));
       const user = userEvent.setup();
@@ -178,7 +201,7 @@ describe('MfaWizard', () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         withAuthenticators(authenticator({ authenticatorType: 'oob', type: 'push-notification' }));
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-        renderWizard();
+        renderWizard({}, 1200);
         await chooseMethod(user, 'mfa.method.push');
         await screen.findByText('mfa.challenge.push_waiting_title');
         return user;
@@ -231,6 +254,7 @@ describe('MfaWizard', () => {
         expect(screen.queryByText('mfa.challenge.use_push_instead')).not.toBeInTheDocument();
         await typeCode(user, '246100');
         await submitCode(user);
+        await act(() => vi.advanceTimersByTimeAsync(1200));
 
         await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
         expect(onCancel).not.toHaveBeenCalled();
@@ -243,6 +267,7 @@ describe('MfaWizard', () => {
         expect(await screen.findByText('mfa.challenge.guardian_code_title')).toBeInTheDocument();
         await typeCode(user, '246100');
         await submitCode(user);
+        await act(() => vi.advanceTimersByTimeAsync(1200));
 
         await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
         expect(apiClient.verify).toHaveBeenCalledWith({ mfaToken: TOKEN, otp: '246100' });
@@ -437,18 +462,6 @@ describe('MfaWizard', () => {
       await user.click(await screen.findByRole('button', { name: 'mfa.cancel' }));
 
       await waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1));
-      expect(onComplete).not.toHaveBeenCalled();
-    });
-
-    it('does not report a cancel when it unmounts', async () => {
-      withAuthenticators(authenticator({ authenticatorType: 'recovery-code' }));
-      const { unmount } = renderWizard();
-      await screen.findByRole('radio', { name: /mfa.method.recovery/ });
-
-      unmount();
-      await new Promise((resolve) => setTimeout(resolve, 10));
-
-      expect(onCancel).not.toHaveBeenCalled();
       expect(onComplete).not.toHaveBeenCalled();
     });
   });

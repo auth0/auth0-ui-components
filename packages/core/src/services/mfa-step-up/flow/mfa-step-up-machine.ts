@@ -26,7 +26,7 @@ import {
 
 const DEFAULT_PUSH_POLL_INTERVAL_MS = 3000;
 const DEFAULT_PUSH_TIMEOUT_MS = 120_000;
-const DEFAULT_PUSH_APPROVED_DELAY_MS = 1200;
+const DEFAULT_VERIFIED_DELAY_MS = 1200;
 const SLOW_DOWN_STEP_MS = 5000;
 
 type StepExit = 'leave' | 'stay' | 'start-over';
@@ -69,7 +69,7 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
   const {
     pushPollIntervalMs = DEFAULT_PUSH_POLL_INTERVAL_MS,
     pushTimeoutMs = DEFAULT_PUSH_TIMEOUT_MS,
-    pushApprovedDelayMs = DEFAULT_PUSH_APPROVED_DELAY_MS,
+    verifiedDelayMs = DEFAULT_VERIFIED_DELAY_MS,
   } = options;
 
   let startPromise: Promise<void> | undefined;
@@ -133,6 +133,22 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
     return steps.slice(fromIndex + 1).find((step) => step.isVisible(facts));
   };
 
+  /**
+   * Lets the user see that they passed, before the flow ends. A push shows its own approved screen
+   * for that long, so it does not wait again.
+   *
+   * @returns Whether the flow is still on, after the wait.
+   */
+  const showPassed = async () => {
+    const state = getState();
+    if (!isVerified(state)) return true;
+    dispatch({ type: 'passed' });
+    if (state.pushPhase === 'approved' || verifiedDelayMs <= 0) return true;
+    const { signal } = (polling = new AbortController());
+    await wait(verifiedDelayMs, signal);
+    return !isFinal(getState());
+  };
+
   const goToNextStep = async (fromStep: string | undefined): Promise<boolean> => {
     selectOnlyOption();
 
@@ -146,6 +162,7 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
     if (isFinal(getState())) return false;
 
     if (!target) {
+      if (!(await showPassed())) return false;
       dispatch({ type: 'flowEnded', status: 'done' });
       return true;
     }
@@ -183,7 +200,7 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
           case 'approved':
             clearTimeout(expiry);
             dispatch({ type: 'pushPhaseChanged', phase: 'approved' });
-            await wait(pushApprovedDelayMs, signal);
+            await wait(verifiedDelayMs, signal);
             if (isCurrent()) await withBusy(() => goToNextStep(MFA_STEP.challenge));
             return;
           case 'denied':

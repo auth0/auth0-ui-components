@@ -64,6 +64,10 @@ export {
   type MfaStepUpSnapshot,
 } from '@auth0/universal-components-core';
 
+// MFA step-up view and machine, to show the dialog with mock data, as the docs do
+export { MfaStepUpView } from './components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog';
+export { createMfaStepUpMachine, type MfaApiClient } from '@auth0/universal-components-core';
+
 // Shared hooks
 export { useCoreClient, CoreClientContext } from './hooks/shared/use-core-client';
 export { useTranslator } from './hooks/shared/use-translator';

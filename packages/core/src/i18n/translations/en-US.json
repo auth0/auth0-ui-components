@@ -73,6 +73,10 @@
         "voice": "Voice"
       },
       "no_authenticators": "No authentication methods available.",
+      "verified": {
+        "title": "Verification complete",
+        "description": "You're verified. Continuing…"
+      },
       "verify_button": "Verify",
       "enroll_button": "Set up",
       "cancel": "Cancel",
