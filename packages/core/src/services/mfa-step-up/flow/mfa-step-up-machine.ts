@@ -258,9 +258,11 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
     const loaded = await requests.resolveOptions();
     if (isFinal(getState())) return;
     if (!loaded) return blockFlow('unavailable');
-    if (loaded.length === 0) return blockFlow('no_authenticators');
+    if (loaded.options.length === 0) {
+      return blockFlow(loaded.hasUnsupported ? 'unsupported_authenticators' : 'no_authenticators');
+    }
 
-    dispatch({ type: 'optionsLoaded', options: loaded });
+    dispatch({ type: 'optionsLoaded', options: loaded.options });
     await goToNextStep(undefined);
   };
 

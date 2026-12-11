@@ -77,6 +77,10 @@
         "title": "本人確認が完了しました",
         "description": "続行します…"
       },
+      "unsupported": {
+        "title": "セキュリティキーとパスキーは、ここではまだサポートされていません",
+        "description": "続行するには、認証アプリやSMSなど、別の確認方法を追加してから、もう一度お試しください。"
+      },
       "verify_button": "確認",
       "enroll_button": "設定",
       "cancel": "キャンセル",
