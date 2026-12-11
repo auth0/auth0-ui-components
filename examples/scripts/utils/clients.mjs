@@ -50,6 +50,14 @@ function mergeReadBack(client, readBack) {
   }
 }
 
+// The MFA grants the in-component step-up uses to verify the second factor.
+const MFA_GRANT_TYPES = [
+  "http://auth0.com/oauth/grant-type/mfa-otp",
+  "http://auth0.com/oauth/grant-type/mfa-oob",
+  "http://auth0.com/oauth/grant-type/mfa-recovery-code",
+]
+const DASHBOARD_GRANT_TYPES = ["authorization_code", "refresh_token", ...MFA_GRANT_TYPES]
+
 // My Organization settings shared by the dashboard client and the default Organization Template.
 // A template that applies to an organization is used as a whole, so it must carry these too.
 const MY_ORG_CONNECTION_DELETION_BEHAVIOR = "allow_if_empty"
@@ -154,6 +162,9 @@ export async function checkDashboardClientChanges(
   const missingAllowedWebOrigins = desiredAllowedWebOrigins.filter(
     (o) => !clientToCheck.allowed_web_origins?.includes(o)
   )
+  const missingGrantTypes = MFA_GRANT_TYPES.filter(
+    (grantType) => !clientToCheck.grant_types?.includes(grantType)
+  )
   const checkAppType = {
     wrongAppType: (exampleType === 'next-rwa' ? clientToCheck.app_type !== "regular_web" : clientToCheck.app_type !== "spa"),
     requiredAppType: (exampleType === 'next-rwa' ? "regular_web" : "spa")
@@ -225,6 +236,7 @@ export async function checkDashboardClientChanges(
     missingCallbacks.length > 0 ||
     missingLogoutUrls.length > 0 ||
     missingAllowedWebOrigins.length > 0 ||
+    missingGrantTypes.length > 0 ||
     checkAppType.wrongAppType ||
     myOrgConfigNeedsUpdate ||
     organizationSettingsNeedUpdate ||
@@ -239,6 +251,8 @@ export async function checkDashboardClientChanges(
       changes.push(`Add ${missingLogoutUrls.length} logout URL(s)`)
     if (missingAllowedWebOrigins.length > 0)
       changes.push(`Add ${missingAllowedWebOrigins.length} allowed web origin(s)`)
+    if (missingGrantTypes.length > 0)
+      changes.push(`Add ${missingGrantTypes.length} MFA grant type(s)`)
     if (checkAppType.wrongAppType) changes.push(`Set app_type to ${checkAppType.requiredAppType}`)
     if (myOrgConfigNeedsUpdate) changes.push("Update My Org configuration")
     if (organizationSettingsNeedUpdate)
@@ -256,6 +270,7 @@ export async function checkDashboardClientChanges(
         missingCallbacks,
         missingLogoutUrls,
         missingAllowedWebOrigins,
+        missingGrantTypes,
         checkAppType,
         myOrgConfigNeedsUpdate,
         organizationSettingsNeedUpdate,
@@ -456,7 +471,7 @@ export async function applyDashboardClientChanges(
         app_type: desiredAppType,
         oidc_conformant: true,
         is_first_party: true,
-        grant_types: ["authorization_code", "refresh_token"],
+        grant_types: DASHBOARD_GRANT_TYPES,
         token_endpoint_auth_method: desiredTokenEndpointAuthMethod,
         jwt_configuration: {
           alg: "RS256",
@@ -551,6 +566,13 @@ export async function applyDashboardClientChanges(
         updateData.web_origins = [
           ...(existing.allowed_web_origins || []),
           ...updates.missingAllowedWebOrigins,
+        ]
+      }
+
+      if (updates.missingGrantTypes.length > 0) {
+        updateData.grant_types = [
+          ...(existing.grant_types || []),
+          ...updates.missingGrantTypes,
         ]
       }
 
