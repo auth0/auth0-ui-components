@@ -80,7 +80,7 @@ async function setup(
     resendCooldownMs?: number;
     pushPollIntervalMs?: number;
     pushTimeoutMs?: number;
-    pushApprovedDelayMs?: number;
+    verifiedDelayMs?: number;
   } = {},
 ) {
   const onError = vi.fn();
@@ -99,7 +99,7 @@ async function setup(
     resendCooldownMs: extra.resendCooldownMs,
     pushPollIntervalMs: extra.pushPollIntervalMs,
     pushTimeoutMs: extra.pushTimeoutMs,
-    pushApprovedDelayMs: extra.pushApprovedDelayMs,
+    verifiedDelayMs: extra.verifiedDelayMs ?? 0,
     error: {
       error: 'mfa_required',
       mfa_token: TOKEN,
@@ -547,6 +547,63 @@ describe('createMfaStepUpMachine', () => {
       expect(stepUp.getSnapshot().status).toBe('done');
     });
 
+    describe('showing that the user passed', () => {
+      it('says so for the approved delay, then ends the flow, for any method', async () => {
+        vi.useFakeTimers();
+        const { apiClient } = challengeSetup({ authenticatorType: 'otp' });
+        const { stepUp } = await setup(apiClient, { verifiedDelayMs: 500 });
+        await pickAndConfirm(stepUp, 'challenge:auth-1');
+
+        const verifying = stepUp.next('123456');
+        await vi.advanceTimersByTimeAsync(100);
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'active', hasVerified: true });
+
+        await vi.advanceTimersByTimeAsync(500);
+        await verifying;
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'done', hasVerified: true });
+        vi.useRealTimers();
+      });
+
+      it('ends the flow at once without a delay', async () => {
+        const { apiClient } = challengeSetup({ authenticatorType: 'otp' });
+        const { stepUp } = await setup(apiClient, { verifiedDelayMs: 0 });
+        await pickAndConfirm(stepUp, 'challenge:auth-1');
+
+        await stepUp.next('123456');
+
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'done', hasVerified: true });
+      });
+
+      it('stays out of the way of a user who has not passed yet', async () => {
+        const { apiClient } = challengeSetup({ authenticatorType: 'otp' });
+        vi.mocked(apiClient.verify).mockRejectedValueOnce(
+          Object.assign(new Error('x'), { data: { error: 'invalid_grant' } }),
+        );
+        const { stepUp } = await setup(apiClient, { verifiedDelayMs: 500 });
+        await pickAndConfirm(stepUp, 'challenge:auth-1');
+
+        await stepUp.next('000000');
+
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'active', hasVerified: false });
+      });
+
+      it('does not end the flow when the user cancels during the wait', async () => {
+        vi.useFakeTimers();
+        const { apiClient } = challengeSetup({ authenticatorType: 'otp' });
+        const { stepUp } = await setup(apiClient, { verifiedDelayMs: 500 });
+        await pickAndConfirm(stepUp, 'challenge:auth-1');
+
+        const verifying = stepUp.next('123456');
+        await vi.advanceTimersByTimeAsync(100);
+        stepUp.cancel();
+        await vi.advanceTimersByTimeAsync(1000);
+        await verifying;
+
+        expect(stepUp.getSnapshot().status).toBe('cancelled');
+        vi.useRealTimers();
+      });
+    });
+
     it('shows the new recovery code after a recovery code was used, until the user continues', async () => {
       const { apiClient } = challengeSetup({ authenticatorType: 'recovery-code' });
       vi.mocked(apiClient.verify).mockResolvedValue({
@@ -679,7 +736,7 @@ describe('createMfaStepUpMachine', () => {
         });
         const { stepUp, onError } = await setup(apiClient, {
           pushPollIntervalMs: 1000,
-          pushApprovedDelayMs: 500,
+          verifiedDelayMs: 500,
           ...extra,
         });
         await pickAndConfirm(stepUp, 'challenge:auth-1');
@@ -827,7 +884,7 @@ describe('createMfaStepUpMachine', () => {
             isProxyMode: true,
             pushApproval: 'poll',
             pushPollIntervalMs: 1000,
-            pushApprovedDelayMs: 0,
+            verifiedDelayMs: 0,
           });
           await pickAndConfirm(stepUp, 'challenge:auth-1');
 
@@ -874,7 +931,9 @@ describe('createMfaStepUpMachine', () => {
 
         await stepUp.switchToPush();
         await tick(10_000);
-        await stepUp.next('246100');
+        const verifying = stepUp.next('246100');
+        await tick(500);
+        await verifying;
 
         expect(stepUp.getSnapshot().status).toBe('done');
         expect(apiClient.verify).toHaveBeenLastCalledWith({ mfaToken: TOKEN, otp: '246100' });
@@ -937,7 +996,9 @@ describe('createMfaStepUpMachine', () => {
         });
         await tick(5000);
         expect(apiClient.verify).not.toHaveBeenCalled();
-        await stepUp.next('246100');
+        const verifying = stepUp.next('246100');
+        await tick(500);
+        await verifying;
 
         expect(apiClient.verify).toHaveBeenCalledWith({ mfaToken: TOKEN, otp: '246100' });
         expect(stepUp.getSnapshot().status).toBe('done');

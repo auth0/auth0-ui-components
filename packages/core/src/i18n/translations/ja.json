@@ -73,6 +73,10 @@
         "voice": "音声通話"
       },
       "no_authenticators": "利用可能な認証方法がありません。",
+      "verified": {
+        "title": "本人確認が完了しました",
+        "description": "続行します…"
+      },
       "verify_button": "確認",
       "enroll_button": "設定",
       "cancel": "キャンセル",

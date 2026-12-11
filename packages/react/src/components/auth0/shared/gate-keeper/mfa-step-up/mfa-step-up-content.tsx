@@ -1,14 +1,16 @@
 /**
- * MFA wizard orchestrator.
- * @module mfa-wizard
+ * The content of the MFA step-up dialog: the screen of the current step, or what shows while the
+ * flow loads, when the user passed, or when it cannot go on.
+ * @module mfa-step-up-content
  * @internal
  */
 import {
   MFA_STEP,
-  type MfaFlowConfig,
   type MfaStepUpError,
+  type MfaStepUpMachine,
+  type MfaStepUpSnapshot,
 } from '@auth0/universal-components-core';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import { AuthenticatorsList } from './authenticators-list';
 import { ConfirmStep } from './confirm-step';
@@ -20,29 +22,18 @@ import {
   MfaDialogHeader,
   MfaDialogTitle,
 } from './shared/dialog-elements';
+import { StatusIcon, StatusMessage } from './shared/status-message';
 import { VerifyForm } from './verify-form';
 
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
-import { useMfaStepUp } from '@/hooks/shared/use-mfa-step-up';
 import { useTranslator } from '@/hooks/shared/use-translator';
 import { cn } from '@/lib/utils';
 import type {
-  MfaActionsAlign,
   MfaStepScreen,
   MfaStepScreenProps,
   MfaStepUpClasses,
 } from '@/types/mfa-step-up-types';
-
-interface MfaWizardProps {
-  error: unknown;
-  actionsAlign?: MfaActionsAlign;
-  onComplete: () => void;
-  onCancel: (failure?: MfaStepUpError) => void;
-  flow?: MfaFlowConfig;
-  screens?: Partial<Record<string, MfaStepScreen>>;
-  classes?: MfaStepUpClasses;
-}
 
 /**
  * The first step: the factors the user can enroll, or the authenticators they can use.
@@ -131,34 +122,64 @@ function Unavailable({
 }
 
 /**
- * Runs the MFA step-up flow and shows the screen of the current step.
+ * What the dialog shows once the user passed MFA with a code, before it closes. A push shows its
+ * own approved screen instead.
  *
  * @param props - Component props.
- * @param props.error - The MFA required error from the step-up flow.
- * @param props.onComplete - Called once, after the user passed MFA.
- * @param props.onCancel - Called once, when the flow ended without that.
- * @param props.flow - Flow customization: hide steps, add steps.
- * @param props.screens - Screens for added steps, or replacements for built-in ones.
  * @param props.classes - The integrator's class overrides.
- * @returns The screen of the current step.
+ * @returns Verified element.
  * @internal
  */
-function MfaWizardContent({ error, onComplete, onCancel, flow, screens, classes }: MfaWizardProps) {
+function VerifiedStep({ classes }: { classes?: MfaStepUpClasses }) {
   const { t } = useTranslator('gate_keeper');
-  const { machine, snapshot } = useMfaStepUp({ error, flow });
 
-  const callbacks = useRef({ onComplete, onCancel });
-  useEffect(() => {
-    callbacks.current = { onComplete, onCancel };
-  });
+  return (
+    <StatusMessage
+      classes={classes}
+      role="status"
+      title={t('mfa.verified.title')}
+      description={t('mfa.verified.description')}
+    >
+      <StatusIcon classes={classes} variant="success" />
+    </StatusMessage>
+  );
+}
 
-  const status = snapshot?.status;
-  const reason = snapshot?.reason;
-  const failure = snapshot?.failure;
+interface MfaStepUpContentProps {
+  snapshot?: MfaStepUpSnapshot;
+  machine?: MfaStepUpMachine;
+  screens?: Partial<Record<string, MfaStepScreen>>;
+  classes?: MfaStepUpClasses;
+  onCancel?: (failure?: MfaStepUpError) => void;
+}
+
+/**
+ * The screen of the current step, or what shows while the flow loads, when the user passed, or when
+ * it cannot go on.
+ *
+ * @param props - Component props.
+ * @param props.snapshot - The flow's snapshot. Without it, the loading state shows.
+ * @param props.machine - The flow's machine.
+ * @param props.screens - Screens for added steps, or replacements for built-in ones.
+ * @param props.classes - The integrator's class overrides.
+ * @param props.onCancel - Called with the failure when the user closes a flow that cannot go on.
+ * @returns The content of the dialog.
+ * @internal
+ */
+export function MfaStepUpContent({
+  snapshot,
+  machine,
+  screens,
+  classes,
+  onCancel,
+}: MfaStepUpContentProps) {
+  const { t } = useTranslator('gate_keeper');
+  const step = snapshot?.step;
+  const Screen = step ? (screens?.[step] ?? BUILT_IN_SCREENS[step]) : undefined;
+
   useEffect(() => {
-    if (status === 'done') callbacks.current.onComplete();
-    if (status === 'cancelled' && reason !== 'disposed') callbacks.current.onCancel(failure);
-  }, [status, reason, failure]);
+    if (step && !Screen) console.warn(`MFA step-up: there is no screen for the step "${step}"`);
+  }, [step, Screen]);
 
   if (!machine || !snapshot || snapshot.status === 'loading') {
     return (
@@ -178,6 +199,12 @@ function MfaWizardContent({ error, onComplete, onCancel, flow, screens, classes 
     );
   }
 
+  // A push that was approved shows its own screen, which says so. Every other way of passing ends
+  // on the verified screen.
+  if (snapshot.hasVerified && snapshot.push?.phase !== 'approved') {
+    return <VerifiedStep classes={classes} />;
+  }
+
   if (snapshot.status === 'blocked') {
     return (
       <Unavailable
@@ -187,16 +214,12 @@ function MfaWizardContent({ error, onComplete, onCancel, flow, screens, classes 
             ? t('mfa.no_authenticators')
             : t('fallback.description')
         }
-        onCancel={() => onCancel(failure)}
+        onCancel={() => onCancel?.(snapshot.failure)}
       />
     );
   }
 
-  const Screen = snapshot.step
-    ? (screens?.[snapshot.step] ?? BUILT_IN_SCREENS[snapshot.step])
-    : undefined;
   if (!Screen) {
-    console.warn(`MFA step-up: there is no screen for the step "${snapshot.step}"`);
     return (
       <Unavailable
         classes={classes}
@@ -206,20 +229,4 @@ function MfaWizardContent({ error, onComplete, onCancel, flow, screens, classes 
     );
   }
   return <Screen snapshot={snapshot} machine={machine} classes={classes} />;
-}
-
-/**
- * Runs the MFA step-up flow and shows the screen of the current step.
- *
- * @param props - Component props.
- * @param props.actionsAlign - Where the buttons at the bottom of the built-in screens sit.
- * @returns MFA wizard element.
- * @internal
- */
-export function MfaWizard({ actionsAlign = 'right', ...props }: MfaWizardProps) {
-  return (
-    <div className="group/mfa contents" data-actions-align={actionsAlign}>
-      <MfaWizardContent {...props} />
-    </div>
-  );
 }

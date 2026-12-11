@@ -1,90 +1,14 @@
 /** @internal */
-import type { MfaPushPhase } from '@auth0/universal-components-core';
-import { Bell, CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
-import type { ComponentType, ReactNode } from 'react';
+import { Bell } from 'lucide-react';
 
 import { ActionRow } from './shared/action-row';
-import {
-  MfaButton,
-  MfaDialogDescription,
-  MfaDialogHeader,
-  MfaDialogTitle,
-  MfaLink,
-} from './shared/dialog-elements';
+import { MfaButton, MfaLink } from './shared/dialog-elements';
+import { StatusIcon, StatusMessage } from './shared/status-message';
 
 import { Spinner } from '@/components/ui/spinner';
 import { useTranslator } from '@/hooks/shared/use-translator';
 import { cn } from '@/lib/utils';
-import type { MfaStepScreenProps, MfaStepUpClasses } from '@/types/mfa-step-up-types';
-
-const PHASE_ICONS: Record<
-  Exclude<MfaPushPhase, 'waiting'>,
-  { icon: ComponentType<{ className?: string }>; className: string }
-> = {
-  approved: { icon: CircleCheck, className: 'bg-success/15 text-success-foreground' },
-  denied: { icon: CircleAlert, className: 'bg-destructive/15 text-destructive-foreground' },
-  expired: { icon: TriangleAlert, className: 'bg-warning/15 text-warning-foreground' },
-};
-
-/**
- * @param props - Component props.
- * @param props.phase - Which answer to a push the icon stands for.
- * @returns A round icon.
- * @internal
- */
-function PhaseIcon({
-  phase,
-  classes,
-}: {
-  phase: Exclude<MfaPushPhase, 'waiting'>;
-  classes?: MfaStepUpClasses;
-}) {
-  const { icon: Icon, className } = PHASE_ICONS[phase];
-  return (
-    <span
-      className={cn(
-        'mx-auto flex size-12 items-center justify-center rounded-full',
-        className,
-        classes?.['MfaStepUp-statusIcon'],
-      )}
-    >
-      <Icon className="size-6" />
-    </span>
-  );
-}
-
-/**
- * @param props - Component props.
- * @param props.title - What the dialog is about.
- * @param props.description - Why, in a sentence.
- * @param props.children - What the user can do.
- * @param props.role - Makes screen readers announce the message when it appears: `alert` for a failure, `status` otherwise.
- * @returns A centered message.
- * @internal
- */
-function PushMessage({
-  title,
-  description,
-  children,
-  role,
-  classes,
-}: {
-  title: string;
-  description: string;
-  children?: ReactNode;
-  role?: 'alert' | 'status';
-  classes?: MfaStepUpClasses;
-}) {
-  return (
-    <div className="space-y-6 text-center" role={role}>
-      <MfaDialogHeader classes={classes} className="items-center text-center">
-        {children}
-        <MfaDialogTitle classes={classes}>{title}</MfaDialogTitle>
-        <MfaDialogDescription classes={classes}>{description}</MfaDialogDescription>
-      </MfaDialogHeader>
-    </div>
-  );
-}
+import type { MfaStepScreenProps } from '@/types/mfa-step-up-types';
 
 /**
  * The push notification step of a challenge: waiting for the user to approve it on their device,
@@ -119,21 +43,21 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
 
   if (phase === 'approved') {
     return (
-      <PushMessage
+      <StatusMessage
         classes={classes}
         role="status"
         title={t('mfa.challenge.push_approved_title')}
         description={t('mfa.challenge.push_approved_description')}
       >
-        <PhaseIcon classes={classes} phase="approved" />
-      </PushMessage>
+        <StatusIcon classes={classes} variant="success" />
+      </StatusMessage>
     );
   }
 
   if (phase === 'denied') {
     return (
       <div className="space-y-6">
-        <PushMessage
+        <StatusMessage
           classes={classes}
           role="alert"
           title={t('mfa.challenge.push_denied_title')}
@@ -143,8 +67,8 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
               : t('mfa.challenge.push_denied_description_generic')
           }
         >
-          <PhaseIcon classes={classes} phase="denied" />
-        </PushMessage>
+          <StatusIcon classes={classes} variant="error" />
+        </StatusMessage>
         <ActionRow classes={classes} className="justify-center">
           <MfaButton classes={classes} type="button" variant="primary" onClick={machine.resend}>
             {t('mfa.challenge.push_try_again')}
@@ -158,14 +82,14 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
   if (phase === 'expired') {
     return (
       <div className="space-y-6">
-        <PushMessage
+        <StatusMessage
           classes={classes}
           role="alert"
           title={t('mfa.challenge.push_expired_title')}
           description={t('mfa.challenge.push_expired_description')}
         >
-          <PhaseIcon classes={classes} phase="expired" />
-        </PushMessage>
+          <StatusIcon classes={classes} variant="warning" />
+        </StatusMessage>
         <ActionRow classes={classes} className="justify-center">
           <MfaButton classes={classes} type="button" variant="primary" onClick={machine.resend}>
             {t('mfa.challenge.push_resend')}
@@ -178,7 +102,7 @@ export function PushChallenge({ snapshot, machine, classes }: MfaStepScreenProps
 
   return (
     <div className="space-y-6">
-      <PushMessage
+      <StatusMessage
         classes={classes}
         title={t('mfa.challenge.push_waiting_title')}
         description={
