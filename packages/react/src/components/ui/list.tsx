@@ -62,7 +62,7 @@ const List = React.forwardRef<HTMLUListElement, ListProps>(
 
           variant === 'bullet' && 'list-inside list-disc',
           variant === 'number' && 'list-inside list-decimal',
-          variant === 'plain' && 'divide-border list-none divide-y',
+          variant === 'plain' && 'list-none',
           className,
         )}
         {...props}
