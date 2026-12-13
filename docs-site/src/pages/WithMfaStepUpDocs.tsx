@@ -49,12 +49,13 @@ export default function WithMfaStepUpDocs() {
                   name: 'flow.hide',
                   type: 'Record<step, boolean | condition>',
                   description:
-                    'Skip a built-in step: enroll.install, enroll.recovery or challenge.confirm. Pass true, or a condition that receives the flow facts.',
+                    'Skip a built-in step: enroll.install, enroll.recovery or challenge.confirm. Pass true, or a condition that receives the flow facts. challenge.confirm is hidden by default for a user with one method. Pass false to keep it.',
                 },
                 {
                   name: 'flow.skipListForSingleOption',
                   type: 'boolean',
-                  description: 'Skip the method list when the user has only one option.',
+                  description:
+                    'Skip the method list when the user has only one option. On by default. Pass false to keep the list.',
                 },
                 {
                   name: 'screens',
@@ -213,9 +214,22 @@ function TermsScreen({ machine }: MfaStepScreenProps) {
   domain="your-tenant.auth0.com"
   proxyConfig={{ baseUrl: '/api/auth' }}
   mfaStepUpSettings={{
+    flow: { hide: { [MFA_STEP.recovery]: true } },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+            },
+            {
+              label: 'Keep every step',
+              code: `<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
     flow: {
-      hide: { [MFA_STEP.confirm]: true },
-      skipListForSingleOption: true,
+      skipListForSingleOption: false,
+      hide: { [MFA_STEP.confirm]: false },
     },
   }}
 >
@@ -241,6 +255,216 @@ function TermsScreen({ machine }: MfaStepScreenProps) {
             },
           ]}
         />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-gray-900">How the steps go</h2>
+        <p className="text-gray-600">
+          The dialog goes through the steps the user needs, and skips the ones they don't. You can
+          hide steps or add your own, as shown above.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border border-gray-200 rounded-lg">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">
+                  The user
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Steps
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {[
+                [
+                  'Has one method',
+                  'Straight to the code. The method list and the confirm step are skipped, and the code or push is sent when the screen opens.',
+                ],
+                [
+                  'Has several methods',
+                  'Choose a method, confirm it, then the code (or the push waits for approval).',
+                ],
+                [
+                  'Has none, and has to enroll',
+                  'Choose a method, then the steps of that method (see the table below), then the code. Recovery codes are shown last, when the tenant returns them.',
+                ],
+                [
+                  'Passed MFA',
+                  'A short screen says so ("Verification complete", or "Request approved" for a push). Then the dialog closes and your call runs again.',
+                ],
+              ].map(([who, steps]) => (
+                <tr key={who}>
+                  <td className="px-4 py-2 text-sm font-medium text-gray-900">{who}</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">{steps}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-gray-600">
+          To keep the method list and the confirm step for a user with one method, see the
+          &quot;Keep every step&quot; example above.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-gray-900">Supported factors</h2>
+        <p className="text-gray-600">
+          The dialog offers the methods your tenant has enabled and the server asks for. These are
+          the ones it can handle:
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full border border-gray-200 rounded-lg">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/5">
+                  Factor
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12">
+                  Verify
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12">
+                  Enroll
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  How it works
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {[
+                [
+                  'Authenticator app (OTP)',
+                  'Yes',
+                  'Yes',
+                  'The user enters the 6-digit code from the app. Enrolling shows a QR code, and the key to type in by hand.',
+                ],
+                [
+                  'SMS',
+                  'Yes',
+                  'Yes',
+                  'A code is sent by text message. Enrolling asks for the phone number first.',
+                ],
+                [
+                  'Voice',
+                  'Yes',
+                  'Yes',
+                  'A code is read out in a call. Enrolling asks for the phone number first.',
+                ],
+                [
+                  'Email',
+                  'Yes',
+                  'Yes',
+                  'A code is sent by email. Enrolling asks for the address first.',
+                ],
+                [
+                  'Push (Guardian)',
+                  'Yes',
+                  'Yes',
+                  'The user approves a notification in the Guardian app. In a single-page app the dialog waits for the answer and shows approved, denied or expired. In proxy mode (regular web apps) it cannot check a push, so it asks for the code from the Guardian app instead. Enrolling shows how to install the app, then a QR code to scan.',
+                ],
+                [
+                  'Recovery code',
+                  'Yes',
+                  'No',
+                  'The user enters a saved code. It is used up, and the dialog shows the replacement. Recovery codes are shown when a user enrolls a first method and the tenant returns them.',
+                ],
+              ].map(([factor, verify, enroll, how]) => (
+                <tr key={factor}>
+                  <td className="px-4 py-2 text-sm font-medium text-gray-900">{factor}</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">{verify}</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">{enroll}</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">{how}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
+          <strong>Not supported:</strong> security keys (WebAuthn) and other authenticator types.
+          Passkeys are a way to log in, not a second factor, so MFA never offers them. The dialog
+          leaves security keys out of the list. A user who has only methods like these, or whose
+          tenant offers only a security key to enroll, sees &quot;Security keys and passkeys
+          aren&apos;t supported here yet&quot;, with the hint to add another verification method,
+          like an authenticator app or SMS, and try again. When the user closes it with Cancel, the
+          call fails with an <code className="text-xs">MfaStepUpError</code> whose code is{' '}
+          <code className="text-xs">unsupported_authenticators</code> (closing it with Escape or the
+          X gives <code className="text-xs">cancelled</code>). A user with no methods at all sees
+          &quot;No authentication methods available.&quot; (code{' '}
+          <code className="text-xs">no_authenticators</code>).
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold text-gray-900">
+          Universal Login instead of the dialog (single-page apps)
+        </h2>
+        <p className="text-gray-600">
+          By default the dialog handles <code className="text-xs">mfa_required</code> inside your
+          app. If you would rather have the user complete MFA on the Universal Login page, set{' '}
+          <code className="text-xs">interactiveErrorHandler</code> on the{' '}
+          <code className="text-xs">Auth0Provider</code> from{' '}
+          <code className="text-xs">@auth0/auth0-react</code>. It is an option of that SDK, so it
+          does not go on <code className="text-xs">Auth0ComponentProvider</code>.
+        </p>
+        <CodeBlock
+          title="Auth0Provider"
+          language="tsx"
+          code={`import { Auth0Provider } from '@auth0/auth0-react';
+import { Auth0ComponentProvider } from '@auth0/universal-components-react/spa';
+
+<Auth0Provider
+  domain="your-tenant.auth0.com"
+  clientId="your-client-id"
+  authorizationParams={{ redirect_uri: window.location.origin }}
+  useRefreshTokens
+  useMrrt
+  cacheLocation="localstorage"
+  interactiveErrorHandler="popup"
+>
+  <Auth0ComponentProvider>
+    <App />
+  </Auth0ComponentProvider>
+</Auth0Provider>`}
+        />
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 space-y-2">
+          <p>
+            <strong>What it does:</strong> when a token request gets{' '}
+            <code className="text-xs">mfa_required</code>, the SDK opens Universal Login in a popup,
+            keeps the audience and scope of the request, and returns the token once the user
+            finishes. The dialog does not open for those requests, because the SDK handles the error
+            before it reaches the library.
+          </p>
+          <p>
+            <strong>It is a popup, not a redirect.</strong>{' '}
+            <code className="text-xs">&apos;popup&apos;</code> is the only value the SDK accepts.
+            For a full-page redirect you handle the error in your own code and call{' '}
+            <code className="text-xs">loginWithRedirect</code> with the same audience and scope. The
+            library does not do that for you.
+          </p>
+          <p>
+            <strong>Only token requests are affected.</strong> The option applies to{' '}
+            <code className="text-xs">getTokenSilently()</code>. An{' '}
+            <code className="text-xs">mfa_required</code> answer that comes back from an API call is
+            still handled by the dialog, including calls wrapped in{' '}
+            <code className="text-xs">withMfaStepUp</code>.
+          </p>
+          <p>
+            <strong>If the popup fails</strong> (blocked by the browser, or the user closes it), the
+            SDK throws the error to the caller, and it shows up like any other failed request.
+          </p>
+          <p>
+            <strong>Regular web apps:</strong> this option is for single-page apps. In proxy mode
+            the dialog is used.
+          </p>
+          <p>
+            <strong>Version:</strong> the option is in{' '}
+            <code className="text-xs">@auth0/auth0-spa-js</code> 2.17.1, the version{' '}
+            <code className="text-xs">@auth0/auth0-react</code> 2.15.1 resolves to, and in later
+            versions.
+          </p>
+        </div>
       </section>
 
       <section className="space-y-4">
