@@ -454,6 +454,20 @@ describe('the MFA step-up flow in the dialog', () => {
       expect(onCancel).toHaveBeenCalledWith(expect.objectContaining({ code: 'no_authenticators' }));
     });
 
+    it('says that passkeys and security keys are not supported, and tells the caller why', async () => {
+      withAuthenticators(authenticator({ authenticatorType: 'passkey' as never }));
+      const user = userEvent.setup();
+      renderWizard();
+
+      expect(await screen.findByText('mfa.unsupported.title')).toBeInTheDocument();
+      expect(screen.getByText('mfa.unsupported.description')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'mfa.cancel' }));
+
+      expect(onCancel).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'unsupported_authenticators' }),
+      );
+    });
+
     it('cancels when the user cancels on the list', async () => {
       withAuthenticators(authenticator({ authenticatorType: 'recovery-code' }));
       const user = userEvent.setup();

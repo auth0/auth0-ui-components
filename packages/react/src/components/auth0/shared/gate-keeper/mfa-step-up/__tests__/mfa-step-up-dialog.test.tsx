@@ -345,6 +345,28 @@ describe('MfaStepUpView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('says that security keys and passkeys are not supported, when that is all the user has', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    renderWithProviders(
+      <MfaStepUpView
+        machine={createMockStepUpMachine()}
+        onClose={onClose}
+        snapshot={createMockSnapshot({
+          status: 'blocked',
+          reason: 'unsupported_authenticators',
+        })}
+      />,
+    );
+
+    expect(await screen.findByText('mfa.unsupported.title')).toBeInTheDocument();
+    expect(screen.getByText('mfa.unsupported.description')).toBeInTheDocument();
+    expect(screen.queryByText('mfa.no_authenticators')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'mfa.cancel' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('tells onClose when the dialog is dismissed with Escape', async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();

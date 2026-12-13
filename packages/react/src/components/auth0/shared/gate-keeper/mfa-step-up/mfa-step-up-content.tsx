@@ -77,20 +77,31 @@ const BUILT_IN_SCREENS: Record<string, MfaStepScreen> = {
   [MFA_STEP.newRecoveryCode]: RecoveryStep,
 };
 
+const BLOCKED_TEXTS: Partial<Record<string, { title?: string; message: string }>> = {
+  no_authenticators: { message: 'mfa.no_authenticators' },
+  unsupported_authenticators: {
+    title: 'mfa.unsupported.title',
+    message: 'mfa.unsupported.description',
+  },
+};
+
 /**
  * What the dialog shows when the flow cannot go on, with a way out.
  *
  * @param props - Component props.
+ * @param props.title - What went wrong, when it is more than "MFA is unavailable".
  * @param props.message - Why the flow cannot go on.
  * @param props.onCancel - Closes the dialog.
  * @returns Unavailable element.
  * @internal
  */
 function Unavailable({
+  title,
   message,
   onCancel,
   classes,
 }: {
+  title?: string;
   message: string;
   onCancel: () => void;
   classes?: MfaStepUpClasses;
@@ -100,8 +111,10 @@ function Unavailable({
   return (
     <>
       <MfaDialogHeader classes={classes}>
-        <MfaDialogTitle classes={classes}>{t('mfa.title')}</MfaDialogTitle>
-        <MfaDialogDescription classes={classes}>{t('mfa.subtitle')}</MfaDialogDescription>
+        <MfaDialogTitle classes={classes}>{title ?? t('mfa.title')}</MfaDialogTitle>
+        {!title && (
+          <MfaDialogDescription classes={classes}>{t('mfa.subtitle')}</MfaDialogDescription>
+        )}
       </MfaDialogHeader>
       <p className={cn('text-sm text-muted-foreground', classes?.['MfaStepUp-message'])}>
         {message}
@@ -206,14 +219,13 @@ export function MfaStepUpContent({
   }
 
   if (snapshot.status === 'blocked') {
+    const texts = BLOCKED_TEXTS[snapshot.reason ?? ''];
+
     return (
       <Unavailable
         classes={classes}
-        message={
-          snapshot.reason === 'no_authenticators'
-            ? t('mfa.no_authenticators')
-            : t('fallback.description')
-        }
+        title={texts?.title && t(texts.title)}
+        message={t(texts?.message ?? 'fallback.description')}
         onCancel={() => onCancel?.(snapshot.failure)}
       />
     );
