@@ -104,6 +104,7 @@ export interface MfaStepUpSnapshot {
   reason?: MfaBlockReason | MfaCancelReason;
   failure?: MfaStepUpError;
   round: number;
+  hasVerified: boolean;
   options: readonly MfaOption[];
   selected?: MfaOption;
   facts: MfaFlowFacts;
@@ -124,7 +125,7 @@ export interface MfaStepUpOptions {
   pushApproval?: MfaPushApproval;
   pushPollIntervalMs?: number;
   pushTimeoutMs?: number;
-  pushApprovedDelayMs?: number;
+  verifiedDelayMs?: number;
   now?: () => number;
 }
 

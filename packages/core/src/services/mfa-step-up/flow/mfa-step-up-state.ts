@@ -35,6 +35,7 @@ export interface StepUpState {
   newRecoveryCode?: string;
   request: MfaStepUpSnapshot['request'];
   isBusy: boolean;
+  hasVerified: boolean;
   enrollments: Record<string, EnrollmentResponse>;
   challenges: Record<string, { oobCode: string }>;
   resendAvailableAt?: number;
@@ -50,6 +51,7 @@ export type InitialStepUp = Pick<StepUpState, 'mfaToken' | 'mfaRequirements'> & 
 export type StepUpEvent =
   | { type: 'actionStarted' }
   | { type: 'actionEnded' }
+  | { type: 'passed' }
   | { type: 'requestStarted'; name: MfaRequestName }
   | { type: 'requestSucceeded' }
   | { type: 'requestFailed'; name: MfaRequestName; error: unknown }
@@ -124,6 +126,7 @@ export function createInitialState(initial: InitialStepUp): StepUpState {
     contact: '',
     request: { isLoading: false },
     isBusy: false,
+    hasVerified: false,
     enrollments: {},
     challenges: {},
     ...resetPush({ pushSupported }),
@@ -146,6 +149,8 @@ export function reduce(state: StepUpState, event: StepUpEvent): StepUpState {
       return state.isBusy ? state : { ...state, isBusy: true };
     case 'actionEnded':
       return state.isBusy ? { ...state, isBusy: false } : state;
+    case 'passed':
+      return state.hasVerified ? state : { ...state, hasVerified: true };
     case 'requestStarted':
       return { ...state, request: { name: event.name, isLoading: true } };
     case 'requestSucceeded':
@@ -318,6 +323,7 @@ export function toSnapshot(state: StepUpState): MfaStepUpSnapshot {
     reason: state.reason,
     failure: getFailure(state),
     round: state.round,
+    hasVerified: state.hasVerified,
     options: state.options,
     selected: state.selected,
     facts: getFacts(state),

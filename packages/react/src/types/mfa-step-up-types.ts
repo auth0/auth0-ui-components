@@ -6,6 +6,7 @@
 import type {
   MfaFlowConfig,
   MfaStepPath,
+  MfaStepUpError,
   MfaStepUpMachine,
   MfaStepUpSnapshot,
 } from '@auth0/universal-components-core';
@@ -51,4 +52,15 @@ export interface MfaStepUpSettings {
   /** Where the buttons at the bottom of the built-in screens sit. Defaults to `right`. */
   actionsAlign?: MfaActionsAlign;
   classes?: MfaStepUpClasses;
+}
+
+/** Props for MfaStepUpView. */
+export interface MfaStepUpViewProps {
+  /** The state of the flow. Pass one for each step you want to show. */
+  snapshot?: MfaStepUpSnapshot;
+  /** What the buttons of the screen call. */
+  machine?: MfaStepUpMachine;
+  settings?: MfaStepUpSettings;
+  /** Called when the user closes the dialog, with why when the flow could not go on. */
+  onClose?: (failure?: MfaStepUpError) => void;
 }

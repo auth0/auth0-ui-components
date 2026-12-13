@@ -1,15 +1,17 @@
-import type { MfaAuthenticator } from '@auth0/universal-components-core';
-import { screen } from '@testing-library/react';
+import { mfaStepUpStore, type MfaAuthenticator } from '@auth0/universal-components-core';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { MfaWizard } from '@/components/auth0/shared/gate-keeper/mfa-step-up/mfa-wizard';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { MfaStepUpDialog } from '@/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog';
 import {
   createMockCoreClient,
   createMockMfaApiClient,
 } from '@/tests/utils/__mocks__/core/core-client.mocks';
-import { mockMfaRequiredError } from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
+import {
+  keepEveryStep,
+  mockMfaRequiredError,
+} from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
 import { renderWithProviders } from '@/tests/utils/test-provider';
 import type { MfaStepUpClasses } from '@/types/mfa-step-up-types';
 
@@ -45,24 +47,24 @@ const everyClass: MfaStepUpClasses = {
 describe('classes for the MFA step-up dialog', () => {
   let apiClient: ReturnType<typeof createMockMfaApiClient>;
 
+  afterEach(() => {
+    mfaStepUpStore.getSnapshot()?.cancel();
+  });
+
   beforeEach(() => {
     apiClient = createMockMfaApiClient();
   });
 
-  const renderWizard = (classes: MfaStepUpClasses = everyClass) =>
-    renderWithProviders(
-      <Dialog open>
-        <DialogContent>
-          <MfaWizard
-            error={mockMfaRequiredError}
-            onComplete={vi.fn()}
-            onCancel={vi.fn()}
-            classes={classes}
-          />
-        </DialogContent>
-      </Dialog>,
+  const renderWizard = (classes: MfaStepUpClasses = everyClass) => {
+    const view = renderWithProviders(
+      <MfaStepUpDialog settings={{ classes, flow: keepEveryStep() }} />,
       { coreClient: createMockCoreClient(undefined, apiClient) },
     );
+    act(() => {
+      void mfaStepUpStore.request(mockMfaRequiredError).catch(() => undefined);
+    });
+    return view;
+  };
 
   it('puts them on the list: header, title, description, groups, cards, buttons', async () => {
     vi.mocked(apiClient.getAuthenticators).mockResolvedValue([authenticator({})]);

@@ -195,6 +195,7 @@ export const createMockMfaApiClient = (): MfaApiClient => ({
 export const createMockCoreClient = (
   authDetails?: Partial<AuthDetails>,
   mfaStepUpApiClient: MfaApiClient = createMockMfaApiClient(),
+  mfaStepUpOptions: { verifiedDelayMs?: number } = {},
 ): CoreClientInterface => {
   const mockMyAccountApiService = createMockMyAccountApiService();
   const mockMyOrgApiService = createMockMyOrgApiService();
@@ -211,7 +212,13 @@ export const createMockCoreClient = (
       () => mockMyOrgApiService,
     ) as CoreClientInterface['getMyOrganizationApiClient'],
     createMfaStepUpMachine: vi.fn((options) =>
-      createMfaStepUpMachine({ ...options, apiClient: mfaStepUpApiClient, isProxyMode: false }),
+      createMfaStepUpMachine({
+        verifiedDelayMs: 0,
+        ...mfaStepUpOptions,
+        ...options,
+        apiClient: mfaStepUpApiClient,
+        isProxyMode: false,
+      }),
     ) as CoreClientInterface['createMfaStepUpMachine'],
     getPermissionApiClient: vi.fn().mockReturnValue({
       getPermissions: vi.fn().mockResolvedValue([]),
