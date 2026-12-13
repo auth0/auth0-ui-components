@@ -651,7 +651,10 @@ export async function applyDashboardClientChanges(
         }
       }
 
-      await auth0ApiCall("patch", `clients/${existing.client_id}`, updateData)
+      throwIfApiError(
+        await auth0ApiCall("patch", `clients/${existing.client_id}`, updateData),
+        `Couldn't update the ${clientName} client (missing scope update:clients?)`
+      )
 
       // Fetch updated client with client_secret to return
       const { stdout } =
