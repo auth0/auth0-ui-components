@@ -5,6 +5,7 @@
  */
 
 import type { FetcherAuthParams, FetcherSupplier, SpaAuthConfig } from '../auth/auth-types';
+import { toReturnTo } from '../auth/auth-utils';
 import { UNMET_REQUIREMENTS_ERROR } from '../services/mfa-step-up/mfa-step-up-api-constants';
 import { getApiErrorCode } from '../services/mfa-step-up/mfa-step-up-api-error';
 import { withMfaStepUp } from '../services/mfa-step-up/mfa-step-up-interceptor';
@@ -18,16 +19,6 @@ import {
 import { coordinateProxyRequest, createCoordinatedTokenGetter } from './token-coordination';
 
 export const AUTH0_SCOPE_HEADER = HeaderName.Auth0Scope;
-
-/**
- * @param location - Where the app is now.
- * @returns The path to come back to after login, or `/` when the location does not resolve to
- * this site, as with a path that starts with `//`.
- */
-function toReturnTo({ origin, pathname, search, hash }: Location): string {
-  const url = new URL(pathname + search + hash, origin);
-  return url.origin === origin ? url.pathname + url.search + url.hash : '/';
-}
 
 /**
  * @param fetcher - Sends a request.
@@ -44,7 +35,9 @@ function fetcherWithStepUp(
       return await withMfaStepUp(() => fetcher(url, init, authParams));
     } catch (error) {
       if (!startLogin || getApiErrorCode(error) !== UNMET_REQUIREMENTS_ERROR) throw error;
-      await startLogin(toReturnTo(window.location));
+      await startLogin(toReturnTo(window.location)).catch((failure) =>
+        console.warn('Could not start a new login:', failure),
+      );
       throw error;
     }
   };

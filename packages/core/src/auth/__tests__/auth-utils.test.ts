@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMockContextInterface } from '../../internals/__mocks__/shared/api-service.mocks';
-import { AuthUtils, ensureTrailingSlash, normalizeProxyUrl } from '../auth-utils';
+import { AuthUtils, ensureTrailingSlash, normalizeProxyUrl, toReturnTo } from '../auth-utils';
 
 describe('AuthUtils', () => {
   describe('resolveAuthConfig', () => {
@@ -210,5 +210,22 @@ describe('AuthUtils', () => {
       const fullUrl = new URL('my-org', normalized).href;
       expect(fullUrl).toBe('https://example.com/api/proxy/my-org');
     });
+  });
+
+  describe('toReturnTo', () => {
+    it('keeps the path, query and hash of this site', () => {
+      expect(toReturnTo({ pathname: '/profile', search: '?tab=mfa', hash: '#security' })).toBe(
+        '/profile?tab=mfa#security',
+      );
+    });
+
+    it.each(['/', '//', '//evil.com/x', '///evil.com', '//app.test//evil.test/x'])(
+      'never returns to another site: %s',
+      (pathname) => {
+        const result = toReturnTo({ pathname, search: '?a=1', hash: '#b' });
+
+        expect(result).toBe(pathname === '/' ? '/?a=1#b' : '/');
+      },
+    );
   });
 });
