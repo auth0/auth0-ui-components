@@ -1200,19 +1200,28 @@ describe('SsoProviderEdit', () => {
         expect(await screen.findByRole('tablist')).toBeInTheDocument();
       });
 
-      it('disables Back while the final-button create is in flight', async () => {
+      it('disables Back while the final button creates and then loads the configuration', async () => {
         const { user, completeGuidedSetupAction } = await openWithoutConfig();
-        let finishCreate!: () => void;
-        const create = provisioningApi().create as ReturnType<typeof vi.fn>;
-        const runCreate = create.getMockImplementation()!;
-        create.mockImplementationOnce(
-          (...args) => new Promise((resolve) => (finishCreate = () => resolve(runCreate(...args)))),
-        );
+        const hold = (api: ReturnType<typeof vi.fn>) => {
+          const run = api.getMockImplementation()!;
+          let release!: () => void;
+          api.mockImplementationOnce(
+            (...args) => new Promise((resolve) => (release = () => resolve(run(...args)))),
+          );
+          return () => release();
+        };
+        const finishCreate = hold(provisioningApi().create as ReturnType<typeof vi.fn>);
+        const get = provisioningApi().get as ReturnType<typeof vi.fn>;
+        const finishFetch = hold(get);
+        const getCalls = get.mock.calls.length;
         const back = screen.getByRole('button', { name: /provisioning_setup\.back_button_text/ });
 
         await user.click(screen.getByRole('button', { name: /^create_provisioning$/ }));
         await waitFor(() => expect(back).toBeDisabled());
         finishCreate();
+        await waitFor(() => expect(get).toHaveBeenCalledTimes(getCalls + 1));
+        expect(back).toBeDisabled();
+        finishFetch();
 
         await waitFor(() => expect(completeGuidedSetupAction.onAfter).toHaveBeenCalledTimes(1));
       });

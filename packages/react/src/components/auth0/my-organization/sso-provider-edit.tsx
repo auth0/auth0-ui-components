@@ -246,6 +246,7 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
       setLeftProvisioningGuidedSetup(true);
       setProvisioningGuidedSetup(false);
     };
+    const isProvisioningPending = isProvisioningUpdating || isProvisioningLoading;
     const completeGuidedSetup = (config: GetIdPProvisioningConfigResponseContent) => {
       closeGuidedSetup();
       provisioning?.completeGuidedSetupAction?.onAfter?.(provider, config);
@@ -258,7 +259,7 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
             titleRef={guidedSetupTitleRef}
             backButton={{
               onClick: closeGuidedSetup,
-              disabled: isProvisioningUpdating,
+              disabled: isProvisioningPending,
               text: t('provisioning_setup.back_button_text', {
                 providerName: provider.display_name || provider.name || '',
               }),
@@ -271,7 +272,7 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
             idpConfig={idpConfig}
             organizationDisplayName={organizationDisplayName}
             hideLifecycleWarnings={provisioning?.guidedSetup?.hideLifecycleWarnings}
-            isProvisioningUpdating={isProvisioningUpdating}
+            isProvisioningUpdating={isProvisioningPending}
             onCreateProvisioning={createProvisioning}
             onFetchProvisioning={fetchProvisioning}
             onComplete={completeGuidedSetup}
