@@ -56,6 +56,18 @@ describe('ConfirmStep', () => {
     expect(screen.getByRole('heading', { name: 'mfa.confirm.method.phone' })).toBeInTheDocument();
   });
 
+  it('lists no authenticators when no method is picked', () => {
+    renderConfirm(
+      createMockSnapshot({
+        step: 'challenge.confirm',
+        options: [option('sms-1', 'sms', { name: '+•••2345' })],
+        selected: undefined,
+      }),
+    );
+
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+  });
+
   it('groups text and voice together', async () => {
     const sms = option('sms-1', 'sms', { name: '+1 •• 1111' });
     const voice = option('voice-1', 'voice', { name: '+1 •• 2222' });

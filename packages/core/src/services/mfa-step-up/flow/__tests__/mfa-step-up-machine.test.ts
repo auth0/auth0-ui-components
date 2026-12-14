@@ -595,6 +595,24 @@ describe('createMfaStepUpMachine', () => {
       expect(stepOf(stepUp)).toBe('enroll.recovery');
     });
 
+    it('stays on the contact step, and reports it, when the new authenticator has no id to challenge', async () => {
+      const { apiClient } = enrollSetup('phone');
+      vi.mocked(apiClient.enroll).mockResolvedValue({
+        authenticatorType: 'oob',
+        oobChannel: 'sms',
+      } as EnrollmentResponse);
+      const { stepUp, onError } = await setup(apiClient);
+
+      await pick(stepUp, 'enroll:sms');
+      await stepUp.next('+14155550123');
+
+      expect(apiClient.challenge).not.toHaveBeenCalled();
+      expect(stepOf(stepUp)).toBe('enroll.contact');
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'There is no authenticator to challenge.' }),
+      );
+    });
+
     it('trims the contact before it is sent', async () => {
       const { apiClient } = enrollSetup('email');
       const { stepUp } = await setup(apiClient);
@@ -923,6 +941,31 @@ describe('createMfaStepUpMachine', () => {
 
         expect(apiClient.verify).toHaveBeenCalledTimes(2);
         stepUp.dispose();
+      });
+
+      it('ends the flow, and stops asking, when the server limits the requests', async () => {
+        const { apiClient, stepUp } = await pushSetup();
+        vi.mocked(apiClient.verify).mockRejectedValue(
+          Object.assign(new Error('slow'), { status: 429 }),
+        );
+
+        await tick(1000);
+        await tick(10_000);
+
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'blocked', reason: 'rate_limited' });
+        expect(apiClient.verify).toHaveBeenCalledTimes(1);
+      });
+
+      it('blocks the flow when the check fails in a way that cannot be handled', async () => {
+        const { apiClient, stepUp, onError } = await pushSetup();
+        vi.mocked(apiClient.verify).mockRejectedValue(new Error('network down'));
+        onError.mockImplementation(() => {
+          throw new Error('onError failed');
+        });
+
+        await tick(1000);
+
+        expect(stepUp.getSnapshot()).toMatchObject({ status: 'blocked', reason: 'unexpected' });
       });
 
       it('expires on its own when the server never answers', async () => {
