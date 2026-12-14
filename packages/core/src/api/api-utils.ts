@@ -22,20 +22,20 @@ export const AUTH0_SCOPE_HEADER = HeaderName.Auth0Scope;
 
 /**
  * @param fetcher - Sends a request.
- * @param startLogin - Sends the user to a new login, which brings them back to the page they were on.
+ * @param startLogin - Sends the user to a new login for the audience and scopes of the failed request, which brings them back to the page they were on.
  * @returns A fetcher that has the user pass MFA when the server asks for it, then sends the request again.
  * When the user has nothing to answer with (`unmet_authentication_requirements`), it starts a new login instead.
  */
 function fetcherWithStepUp(
   fetcher: FetcherSupplier,
-  startLogin?: (returnTo: string) => Promise<void>,
+  startLogin?: (returnTo: string, authParams?: FetcherAuthParams) => Promise<void>,
 ): FetcherSupplier {
   return async (url, init, authParams) => {
     try {
       return await withMfaStepUp(() => fetcher(url, init, authParams));
     } catch (error) {
       if (!startLogin || getApiErrorCode(error) !== UNMET_REQUIREMENTS_ERROR) throw error;
-      await startLogin(toReturnTo(window.location)).catch((failure) =>
+      await startLogin(toReturnTo(window.location), authParams).catch((failure) =>
         console.warn('Could not start a new login:', failure),
       );
       throw error;
@@ -120,8 +120,15 @@ export function createSpaFetcher(
   const { loginWithRedirect } = contextInterface;
   const startLogin =
     loginWithRedirect &&
-    ((returnTo: string) =>
-      loginWithRedirect({ appState: { returnTo }, authorizationParams: { prompt: 'login' } }));
+    ((returnTo: string, { audience, scope }: FetcherAuthParams = {}) =>
+      loginWithRedirect({
+        appState: { returnTo },
+        authorizationParams: {
+          prompt: 'login',
+          ...(audience && { audience }),
+          ...(scope?.length && { scope: scope.join(' ') }),
+        },
+      }));
   const sdkFetcher = contextInterface.createFetcher({
     dpopNonceId,
     ...(!disableTokenRequestQueue &&

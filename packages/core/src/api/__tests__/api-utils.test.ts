@@ -138,6 +138,24 @@ describe('api-utils', () => {
       });
     });
 
+    it('asks the new login for the audience and scopes of the failed request', async () => {
+      const { fetcher, loginWithRedirect } = setup();
+
+      await fetcher('https://example.com/api', undefined, {
+        audience: 'https://tenant.test/me/',
+        scope: ['read:me:factors', 'create:me:authentication_methods'],
+      }).catch(() => undefined);
+
+      expect(loginWithRedirect).toHaveBeenCalledWith({
+        appState: { returnTo: '/profile?tab=mfa#security' },
+        authorizationParams: {
+          prompt: 'login',
+          audience: 'https://tenant.test/me/',
+          scope: 'read:me:factors create:me:authentication_methods',
+        },
+      });
+    });
+
     it('finds the error code in the data of an API error too', async () => {
       const error = { data: { error: 'unmet_authentication_requirements' } };
       const { fetcher, loginWithRedirect } = setup(vi.fn().mockRejectedValue(error));
