@@ -1611,11 +1611,6 @@
           "target": "types/toast-types.ts"
         },
         {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
-        },
-        {
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
@@ -1912,11 +1907,6 @@
           "target": "types/toast-types.ts"
         },
         {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
-        },
-        {
           "path": "src/lib/constants/telemetry-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/telemetry-constants.ts"
@@ -1930,11 +1920,6 @@
           "path": "src/lib/utils/shared/css-detection.ts",
           "type": "registry:component",
           "target": "lib/utils/shared/css-detection.ts"
-        },
-        {
-          "path": "src/lib/utils/use-id-compat.ts",
-          "type": "registry:component",
-          "target": "lib/utils/use-id-compat.ts"
         },
         {
           "path": "src/styles/globals.css",
@@ -2001,16 +1986,6 @@
           "path": "src/components/auth0/my-organization/shared/domain-management/domain-delete/domain-delete-modal.tsx",
           "type": "registry:component",
           "target": "components/auth0/my-organization/shared/domain-management/domain-delete/domain-delete-modal.tsx"
-        },
-        {
-          "path": "src/components/auth0/my-organization/shared/domain-management/domain-discovery/domain-discovery-modal.tsx",
-          "type": "registry:component",
-          "target": "components/auth0/my-organization/shared/domain-management/domain-discovery/domain-discovery-modal.tsx"
-        },
-        {
-          "path": "src/components/auth0/my-organization/shared/domain-management/domain-table/domain-discovery-switch.tsx",
-          "type": "registry:component",
-          "target": "components/auth0/my-organization/shared/domain-management/domain-table/domain-discovery-switch.tsx"
         },
         {
           "path": "src/components/auth0/my-organization/shared/domain-management/domain-table/domain-table-actions-column.tsx",
@@ -2368,11 +2343,6 @@
           "target": "hooks/my-organization/shared/services/use-domain-table-service.ts"
         },
         {
-          "path": "src/hooks/my-organization/shared/services/use-idp-config-service.ts",
-          "type": "registry:component",
-          "target": "hooks/my-organization/shared/services/use-idp-config-service.ts"
-        },
-        {
           "path": "src/hooks/my-organization/use-domain-table.ts",
           "type": "registry:component",
           "target": "hooks/my-organization/use-domain-table.ts"
@@ -2488,16 +2458,6 @@
           "target": "types/i18n-types.ts"
         },
         {
-          "path": "src/types/my-organization/config/config-idp-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/config/config-idp-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/config/config-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/config/config-types.ts"
-        },
-        {
           "path": "src/types/my-organization/domain-management/domain-configure-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/domain-management/domain-configure-types.ts"
@@ -2511,11 +2471,6 @@
           "path": "src/types/my-organization/domain-management/domain-delete-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/domain-management/domain-delete-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/domain-management/domain-discovery-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/domain-management/domain-discovery-types.ts"
         },
         {
           "path": "src/types/my-organization/domain-management/domain-table-types.ts",
@@ -2581,11 +2536,6 @@
           "path": "src/types/toast-types.ts",
           "type": "registry:component",
           "target": "types/toast-types.ts"
-        },
-        {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
         },
         {
           "path": "src/lib/constants/common-constants.ts",
@@ -2687,7 +2637,6 @@
         "@auth0/universal-components-core@3.7.0",
         "@auth0/auth0-react@2.15.1",
         "@hookform/resolvers@5.1.0",
-        "@radix-ui/react-dialog@1.1.14",
         "@radix-ui/react-label@2.1.7",
         "@radix-ui/react-popover@1.1.14",
         "@radix-ui/react-radio-group@1.2.0",
@@ -2796,11 +2745,6 @@
           "target": "components/ui/color-picker.tsx"
         },
         {
-          "path": "src/components/ui/dialog.tsx",
-          "type": "registry:component",
-          "target": "components/ui/dialog.tsx"
-        },
-        {
           "path": "src/components/ui/form.tsx",
           "type": "registry:component",
           "target": "components/ui/form.tsx"
@@ -2814,11 +2758,6 @@
           "path": "src/components/ui/label.tsx",
           "type": "registry:component",
           "target": "components/ui/label.tsx"
-        },
-        {
-          "path": "src/components/ui/modal.tsx",
-          "type": "registry:component",
-          "target": "components/ui/modal.tsx"
         },
         {
           "path": "src/components/ui/popover.tsx",
@@ -2871,19 +2810,9 @@
           "target": "hooks/my-organization/shared/services/use-config-service.ts"
         },
         {
-          "path": "src/hooks/my-organization/shared/services/use-organization-delete-service.ts",
-          "type": "registry:component",
-          "target": "hooks/my-organization/shared/services/use-organization-delete-service.ts"
-        },
-        {
           "path": "src/hooks/my-organization/shared/services/use-organization-details-edit-service.ts",
           "type": "registry:component",
           "target": "hooks/my-organization/shared/services/use-organization-details-edit-service.ts"
-        },
-        {
-          "path": "src/hooks/my-organization/use-organization-delete.ts",
-          "type": "registry:component",
-          "target": "hooks/my-organization/use-organization-delete.ts"
         },
         {
           "path": "src/hooks/my-organization/use-organization-details-edit.ts",
@@ -2996,16 +2925,6 @@
           "target": "types/my-organization/config/config-types.ts"
         },
         {
-          "path": "src/types/my-organization/domain-management/domain-table-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/domain-management/domain-table-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/organization-management/organization-delete-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/organization-management/organization-delete-types.ts"
-        },
-        {
           "path": "src/types/my-organization/organization-management/organization-details-edit-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/organization-management/organization-details-edit-types.ts"
@@ -3036,19 +2955,9 @@
           "target": "types/toast-types.ts"
         },
         {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
-        },
-        {
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
-        },
-        {
-          "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
-          "type": "registry:component",
-          "target": "lib/constants/my-organization/domain-management/domain-management-constants.ts"
         },
         {
           "path": "src/lib/constants/telemetry-constants.ts",
@@ -3059,11 +2968,6 @@
           "path": "src/lib/utils.ts",
           "type": "registry:component",
           "target": "lib/utils.ts"
-        },
-        {
-          "path": "src/lib/utils/my-organization/domain-management/domain-management-utils.ts",
-          "type": "registry:component",
-          "target": "lib/utils/my-organization/domain-management/domain-management-utils.ts"
         },
         {
           "path": "src/lib/utils/shared/css-detection.ts",
@@ -3675,11 +3579,6 @@
           "path": "src/types/toast-types.ts",
           "type": "registry:component",
           "target": "types/toast-types.ts"
-        },
-        {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
         },
         {
           "path": "src/lib/constants/common-constants.ts",
@@ -4409,11 +4308,6 @@
           "target": "types/toast-types.ts"
         },
         {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
-        },
-        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -4597,16 +4491,6 @@
           "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/common-configure-fields.tsx"
         },
         {
-          "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-defaults.ts",
-          "type": "registry:component",
-          "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-defaults.ts"
-        },
-        {
-          "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-fields.tsx",
-          "type": "registry:component",
-          "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-fields.tsx"
-        },
-        {
           "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/google-apps-sso-configure-form.tsx",
           "type": "registry:component",
           "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/google-apps-sso-configure-form.tsx"
@@ -4767,6 +4651,11 @@
           "target": "components/auth0/shared/copyable-text-field.tsx"
         },
         {
+          "path": "src/components/auth0/shared/data-pagination.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/data-pagination.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/data-table.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/data-table.tsx"
@@ -4800,6 +4689,11 @@
           "path": "src/components/auth0/shared/middle-ellipsis-text.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/middle-ellipsis-text.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/pagination.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/pagination.tsx"
         },
         {
           "path": "src/components/auth0/shared/permission-denied-tooltip.tsx",
@@ -4865,21 +4759,6 @@
           "path": "src/components/ui/checkbox.tsx",
           "type": "registry:component",
           "target": "components/ui/checkbox.tsx"
-        },
-        {
-          "path": "src/components/ui/chip.tsx",
-          "type": "registry:component",
-          "target": "components/ui/chip.tsx"
-        },
-        {
-          "path": "src/components/ui/code-block.tsx",
-          "type": "registry:component",
-          "target": "components/ui/code-block.tsx"
-        },
-        {
-          "path": "src/components/ui/combobox.tsx",
-          "type": "registry:component",
-          "target": "components/ui/combobox.tsx"
         },
         {
           "path": "src/components/ui/dialog.tsx",
@@ -5057,9 +4936,9 @@
           "target": "hooks/my-organization/use-sso-provider-create.ts"
         },
         {
-          "path": "src/hooks/my-organization/use-sso-provider-test.ts",
+          "path": "src/hooks/shared/use-checkpoint-pagination.ts",
           "type": "registry:component",
-          "target": "hooks/my-organization/use-sso-provider-test.ts"
+          "target": "hooks/shared/use-checkpoint-pagination.ts"
         },
         {
           "path": "src/hooks/shared/use-copy-to-clipboard.ts",
@@ -5085,11 +4964,6 @@
           "path": "src/hooks/shared/use-permissions.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-permissions.ts"
-        },
-        {
-          "path": "src/hooks/shared/use-poll-until.ts",
-          "type": "registry:component",
-          "target": "hooks/shared/use-poll-until.ts"
         },
         {
           "path": "src/hooks/shared/use-query-error-toast.ts",
@@ -5182,9 +5056,24 @@
           "target": "types/my-organization/config/config-types.ts"
         },
         {
+          "path": "src/types/my-organization/domain-management/domain-create-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/domain-management/domain-create-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/domain-management/domain-delete-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/domain-management/domain-delete-types.ts"
+        },
+        {
           "path": "src/types/my-organization/domain-management/domain-table-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/domain-management/domain-table-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/domain-management/domain-verify-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/domain-management/domain-verify-types.ts"
         },
         {
           "path": "src/types/my-organization/idp-management/sso-domain/sso-domain-tab-types.ts",
@@ -6265,16 +6154,6 @@
           "target": "types/my-organization/idp-management/sso-provider/sso-provider-tab-types.ts"
         },
         {
-          "path": "src/types/my-organization/idp-management/sso-provider/sso-provider-test-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/idp-management/sso-provider/sso-provider-test-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/idp-management/sso-provisioning/google-workspace-provisioning-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/idp-management/sso-provisioning/google-workspace-provisioning-types.ts"
-        },
-        {
           "path": "src/types/my-organization/idp-management/sso-provisioning/provisioning-manage-token-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/idp-management/sso-provisioning/provisioning-manage-token-types.ts"
@@ -6288,11 +6167,6 @@
           "path": "src/types/my-organization/idp-management/sso-provisioning/sso-provisioning-tab-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/idp-management/sso-provisioning/sso-provisioning-tab-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/organization-management/organization-delete-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/organization-management/organization-delete-types.ts"
         },
         {
           "path": "src/types/my-organization/organization-management/organization-details-edit-types.ts",
@@ -6325,11 +6199,6 @@
           "target": "types/toast-types.ts"
         },
         {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
-        },
-        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -6340,14 +6209,14 @@
           "target": "lib/constants/form-constants.ts"
         },
         {
-          "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
-          "type": "registry:component",
-          "target": "lib/constants/my-organization/domain-management/domain-management-constants.ts"
-        },
-        {
           "path": "src/lib/constants/my-organization/idp-management/idp-management-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/my-organization/idp-management/idp-management-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/shared/constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/shared/constants.ts"
         },
         {
           "path": "src/lib/constants/telemetry-constants.ts",
@@ -6368,21 +6237,6 @@
           "path": "src/lib/utils/my-organization/domain-management/domain-management-utils.ts",
           "type": "registry:component",
           "target": "lib/utils/my-organization/domain-management/domain-management-utils.ts"
-        },
-        {
-          "path": "src/lib/utils/my-organization/idp-management/google-workspace-provisioning-utils.ts",
-          "type": "registry:component",
-          "target": "lib/utils/my-organization/idp-management/google-workspace-provisioning-utils.ts"
-        },
-        {
-          "path": "src/lib/utils/my-organization/idp-management/idp-management-utils.ts",
-          "type": "registry:component",
-          "target": "lib/utils/my-organization/idp-management/idp-management-utils.ts"
-        },
-        {
-          "path": "src/lib/utils/my-organization/idp-management/sso-provider-test-utils.ts",
-          "type": "registry:component",
-          "target": "lib/utils/my-organization/idp-management/sso-provider-test-utils.ts"
         },
         {
           "path": "src/lib/utils/shared/css-detection.ts",
@@ -7034,11 +6888,6 @@
           "path": "src/types/toast-types.ts",
           "type": "registry:component",
           "target": "types/toast-types.ts"
-        },
-        {
-          "path": "src/types/use-poll-until-types.ts",
-          "type": "registry:component",
-          "target": "types/use-poll-until-types.ts"
         },
         {
           "path": "src/lib/constants/common-constants.ts",

@@ -52,6 +52,24 @@ export {
 // Providers
 export { PermissionProvider } from './providers/permission-provider';
 
+// MFA step-up for calls made outside the library's components
+export {
+  withMfaStepUp,
+  MFA_STEP,
+  type MfaBuiltInStepPath,
+  type MfaCustomStep,
+  type MfaFlowConfig,
+  type MfaFlowFacts,
+  type MfaStepUpMachine,
+  type MfaStepUpSnapshot,
+} from '@auth0/universal-components-core';
+
+export { MFA_STATE } from './lib/constants/mfa-step-up-constants';
+
+// MFA step-up view and machine, to show the dialog with mock data, as the docs do
+export { MfaStepUpView } from './components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog';
+export { createMfaStepUpMachine, type MfaApiClient } from '@auth0/universal-components-core';
+
 // Shared hooks
 export { useCoreClient, CoreClientContext } from './hooks/shared/use-core-client';
 export { useTranslator } from './hooks/shared/use-translator';
@@ -59,6 +77,11 @@ export { useTheme } from './hooks/shared/use-theme';
 export { useCoreClientInitialization } from './hooks/shared/use-core-client-initialization';
 export { useErrorHandler } from './hooks/shared/use-error-handler';
 export { usePermissions } from './hooks/shared/use-permissions';
+export {
+  useMfaStepUp,
+  type UseMfaStepUpOptions,
+  type UseMfaStepUpResult,
+} from './hooks/shared/use-mfa-step-up';
 
 // My Account hooks
 export { useUserMFA } from './hooks/my-account/use-user-mfa';
@@ -85,6 +108,7 @@ export { useOrganizationMemberDetail } from './hooks/my-organization/use-member-
 
 // Auth types
 export * from './types/auth-types';
+export * from './types/mfa-step-up-types';
 
 // My Account types
 export * from './types/my-account/user-mfa-management/user-mfa-management-types';
