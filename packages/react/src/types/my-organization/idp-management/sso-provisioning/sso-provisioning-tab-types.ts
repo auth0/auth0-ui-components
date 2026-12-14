@@ -30,6 +30,7 @@ export interface SsoProvisioningTabEditProps {
     IdpKnownResponse,
     CreateIdPProvisioningConfigResponseContent | DirectoryProvisioningConfig
   >;
+  /** Guided setup only: `onAfter` runs right after it creates the configuration, at Generate Token or the final button. */
   createGuidedSetupAction?: Pick<
     ComponentAction<
       IdpKnownResponse,
@@ -37,6 +38,7 @@ export interface SsoProvisioningTabEditProps {
     >,
     'onAfter'
   >;
+  /** Guided setup only: `onAfter` runs on its final button, with the configuration. */
   completeGuidedSetupAction?: Pick<
     ComponentAction<IdpKnownResponse, GetIdPProvisioningConfigResponseContent>,
     'onAfter'

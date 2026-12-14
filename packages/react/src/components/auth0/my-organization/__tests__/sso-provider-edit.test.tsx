@@ -1147,21 +1147,72 @@ describe('SsoProviderEdit', () => {
         );
       };
 
-      it('does not offer guided setup while provisioning is off', async () => {
-        const createAction = { onBefore: vi.fn(() => true), onAfter: vi.fn() };
-        provisioningApi().get = vi.fn().mockRejectedValue({ status: 404 });
+      const openWithoutConfig = async () => {
+        const config = { strategy: 'samlp', user_id_attribute: 'externalId', attributes: [] };
+        let isCreated = false;
+        provisioningApi().get = vi.fn(() =>
+          isCreated ? Promise.resolve(config) : Promise.reject({ status: 404 }),
+        );
+        provisioningApi().create = vi.fn(async () => ((isCreated = true), config));
+        const scimTokens = {
+          list: vi.fn(async () => ({ scim_tokens: [] })),
+          create: vi.fn(async () => ({ token_id: 'tok_1', token: 'secret' })),
+        };
+        Object.assign(provisioningApi(), { scimTokens });
+        const hooks = {
+          createAction: { onBefore: vi.fn(() => true), onAfter: vi.fn() },
+          createGuidedSetupAction: { onAfter: vi.fn() },
+          completeGuidedSetupAction: { onAfter: vi.fn() },
+        };
+        mockToast().mockedShowToast.mockClear();
         const user = userEvent.setup();
-        renderWithCreateAction(createAction);
-        await waitForComponentToLoad();
-        await user.click(screen.getByText(/tabs.provisioning.name/i));
+        const { createAction, ...guidedActions } = hooks;
+        renderWithCreateAction(createAction, guidedActions);
+        await openGuidedSetup(user);
+        return { ...hooks, scimTokens, user };
+      };
+      const completedWithConfig = () =>
+        expect.arrayContaining([expect.objectContaining({ strategy: 'samlp' })]);
+
+      it('creates nothing on open, and Cancel keeps provisioning off', async () => {
+        const { user, createGuidedSetupAction, scimTokens } = await openWithoutConfig();
+
+        expect(mockToast().mockedShowToast).not.toHaveBeenCalled();
+        expect(scimTokens.list).not.toHaveBeenCalled();
+        await user.click(screen.getByRole('button', { name: /^cancel$/ }));
+
+        expect(await screen.findByRole('tablist')).toBeInTheDocument();
+        expect(provisioningApi().create).not.toHaveBeenCalled();
+        expect(createGuidedSetupAction.onAfter).not.toHaveBeenCalled();
+      });
+
+      it('creates the configuration at the final button and runs both guided hooks', async () => {
+        const { user, createAction, createGuidedSetupAction, completeGuidedSetupAction } =
+          await openWithoutConfig();
+
+        await user.click(screen.getByRole('button', { name: /^create_provisioning$/ }));
 
         await waitFor(() =>
-          expect(within(screen.getByRole('tabpanel')).getByRole('switch')).not.toBeChecked(),
+          expect(completeGuidedSetupAction.onAfter.mock.calls[0]).toEqual(completedWithConfig()),
         );
-        expect(
-          screen.queryByRole('button', { name: /guided_setup_button_label/ }),
-        ).not.toBeInTheDocument();
-        expect(provisioningApi().create).not.toHaveBeenCalled();
+        expect(createGuidedSetupAction.onAfter).toHaveBeenCalledTimes(1);
+        expect(createAction.onAfter).not.toHaveBeenCalled();
+        expect(await screen.findByRole('tablist')).toBeInTheDocument();
+      });
+
+      it('creates the configuration, then the token, at Generate Token', async () => {
+        const { user, scimTokens, createGuidedSetupAction, completeGuidedSetupAction } =
+          await openWithoutConfig();
+
+        await user.click(screen.getByRole('button', { name: /generate_button_label/ }));
+        await user.click(await screen.findByRole('button', { name: /next_button_label/ }));
+        await waitFor(() => expect(scimTokens.create).toHaveBeenCalledTimes(1));
+        await user.click(screen.getByRole('button', { name: /copy_and_close_button_label/ }));
+        await user.click(await screen.findByRole('button', { name: /^done$/ }));
+
+        expect(createGuidedSetupAction.onAfter).toHaveBeenCalledTimes(1);
+        expect(completeGuidedSetupAction.onAfter.mock.calls[0]).toEqual(completedWithConfig());
+        expect(provisioningApi().create).toHaveBeenCalledTimes(1);
       });
 
       it('does not turn provisioning on from the switch when onBefore returns false', async () => {

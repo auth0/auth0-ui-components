@@ -369,13 +369,33 @@ describe('SsoProvisioningTab', () => {
       expect((await screen.findAllByText('lifecycle.deprecated')).length).toBeGreaterThan(0);
     });
 
-    it('is not offered while provisioning is off', async () => {
-      const onStartGuidedSetup = vi.fn();
-      renderComponent({ onStartGuidedSetup });
+    describe('while provisioning is off', () => {
+      it('is offered and opens without turning provisioning on', async () => {
+        const onStartGuidedSetup = vi.fn();
+        renderComponent({ onStartGuidedSetup });
 
-      await waitFor(() => expect(screen.getByRole('switch')).not.toBeChecked());
-      expect(guidedSetupButton()).not.toBeInTheDocument();
-      expect(mockOnCreateProvisioning).not.toHaveBeenCalled();
+        await userEvent.click(
+          await screen.findByRole('button', { name: /guided_setup_button_label/ }),
+        );
+
+        expect(onStartGuidedSetup).toHaveBeenCalledTimes(1);
+        expect(mockOnCreateProvisioning).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        ['the provider is disabled', { provider: { ...mockProvider, is_enabled: false } }],
+        [
+          'the admin cannot turn provisioning on',
+          { permissions: createIdpPermissions(['read:my_org:configuration']) },
+        ],
+      ])('is not offered when %s', async (_, props) => {
+        renderComponent({ ...props, onStartGuidedSetup: vi.fn() });
+        renderComponent({ onStartGuidedSetup: vi.fn() });
+
+        expect(
+          await screen.findAllByRole('button', { name: /guided_setup_button_label/ }),
+        ).toHaveLength(1);
+      });
     });
   });
 });

@@ -2,7 +2,11 @@
 
 'use client';
 
-import { PROVISIONING_METHODS, getComponentStyles } from '@auth0/universal-components-core';
+import {
+  PROVISIONING_METHODS,
+  getComponentStyles,
+  type GetIdPProvisioningConfigResponseContent,
+} from '@auth0/universal-components-core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { SsoDomainTab } from '@/components/auth0/my-organization/shared/idp-management/sso-provider-edit/sso-domain-tab';
@@ -242,9 +246,9 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
       setLeftProvisioningGuidedSetup(true);
       setProvisioningGuidedSetup(false);
     };
-    const completeGuidedSetup = () => {
+    const completeGuidedSetup = (config: GetIdPProvisioningConfigResponseContent) => {
       closeGuidedSetup();
-      provisioning?.completeGuidedSetupAction?.onAfter?.(provider, provisioningConfig ?? undefined);
+      provisioning?.completeGuidedSetupAction?.onAfter?.(provider, config);
     };
     return (
       <StyledScope style={currentStyles.variables}>
@@ -266,7 +270,11 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
             idpConfig={idpConfig}
             organizationDisplayName={organizationDisplayName}
             hideLifecycleWarnings={provisioning?.guidedSetup?.hideLifecycleWarnings}
+            isProvisioningUpdating={isProvisioningUpdating}
+            onCreateProvisioning={createProvisioning}
+            onFetchProvisioning={fetchProvisioning}
             onComplete={completeGuidedSetup}
+            onCancel={closeGuidedSetup}
             isScimTokensLoading={isScimTokensLoading}
             isScimTokenCreating={isScimTokenCreating}
             isScimTokenDeleting={isScimTokenDeleting}
