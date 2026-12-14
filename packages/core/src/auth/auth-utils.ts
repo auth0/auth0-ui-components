@@ -39,6 +39,18 @@ export function normalizeProxyUrl(proxyUrl: string): string {
   }
 }
 
+/**
+ * @param location - Where the app is now.
+ * @returns The path to come back to after login, or `/` for a path that starts with `//`, which a
+ * browser reads as another site.
+ */
+export const toReturnTo = ({
+  pathname,
+  search,
+  hash,
+}: Pick<Location, 'pathname' | 'search' | 'hash'>) =>
+  pathname.startsWith('//') ? '/' : pathname + search + hash;
+
 export const AuthUtils = {
   /**
    * Resolves the appropriate ClientAuthConfig based on provided AuthDetails.
