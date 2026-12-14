@@ -258,6 +258,7 @@ function SsoProviderEditView(props: SsoProviderEditViewProps) {
             titleRef={guidedSetupTitleRef}
             backButton={{
               onClick: closeGuidedSetup,
+              disabled: isProvisioningUpdating,
               text: t('provisioning_setup.back_button_text', {
                 providerName: provider.display_name || provider.name || '',
               }),
