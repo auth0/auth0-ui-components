@@ -45,6 +45,8 @@ export interface SsoGuidedSetupMessages {
   next?: string;
   create_provider?: string;
   done?: string;
+  create_provisioning?: string;
+  cancel?: string;
   unavailable?: string;
   load_error?: string;
   loading?: string;

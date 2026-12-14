@@ -57,6 +57,7 @@ export interface HeaderProps {
   backButton?: {
     text?: string;
     icon?: LucideIcon;
+    disabled?: boolean;
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
   };
   actions?: ActionProps[];
@@ -193,6 +194,7 @@ export const Header = React.forwardRef<
         <Button
           variant="link"
           onClick={backButton.onClick}
+          disabled={backButton.disabled}
           size="default"
           className="flex items-center text-sm mb-3"
           aria-label={backButton.text || 'Go back'}

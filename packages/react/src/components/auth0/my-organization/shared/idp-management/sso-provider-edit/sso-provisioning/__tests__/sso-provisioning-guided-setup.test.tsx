@@ -36,6 +36,13 @@ const IDP_CONFIG = {
   },
 } as unknown as React.ComponentProps<typeof SsoProvisioningGuidedSetup>['idpConfig'];
 
+type SetupProps = React.ComponentProps<typeof SsoProvisioningGuidedSetup>;
+
+const CONFIG = {
+  strategy: 'okta',
+  attributes: [],
+} as unknown as NonNullable<SetupProps['provisioningConfig']>;
+
 const mockListScimTokens = vi.fn(async () => ({ scim_tokens: [] }));
 
 const renderSetup = (
@@ -45,9 +52,12 @@ const renderSetup = (
   renderWithProviders(
     <SsoProvisioningGuidedSetup
       provider={PROVIDER}
-      provisioningConfig={null}
+      provisioningConfig={CONFIG}
       idpConfig={IDP_CONFIG}
+      onCreateProvisioning={vi.fn()}
+      onFetchProvisioning={vi.fn()}
       onComplete={vi.fn()}
+      onCancel={vi.fn()}
       isScimTokensLoading={false}
       isScimTokenCreating={false}
       isScimTokenDeleting={false}
@@ -196,6 +206,111 @@ describe('SsoProvisioningGuidedSetup', () => {
     await userEvent.click(next());
     await userEvent.click(screen.getByRole('button', { name: /^done$/ }));
 
-    expect(onComplete).toHaveBeenCalled();
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(CONFIG));
+  });
+
+  describe('without a provisioning configuration', () => {
+    const TOKEN = { token_id: 'tok_1', token: 'secret' } as unknown as Awaited<
+      ReturnType<SetupProps['onCreateScimToken']>
+    >;
+    const button = (name: RegExp) => screen.getByRole('button', { name });
+
+    const renderWithoutConfig = async (props: Partial<SetupProps> = {}, page = 1) => {
+      const handlers = {
+        onCreateProvisioning: vi.fn(async () => undefined),
+        onFetchProvisioning: vi.fn(async () => CONFIG),
+        onCreateScimToken: vi.fn(async () => TOKEN),
+        onComplete: vi.fn(),
+        onCancel: vi.fn(),
+        ...props,
+      };
+      renderSetup({ provisioningConfig: null, ...handlers });
+      await waitFor(() => expect(pageTitle()).toHaveTextContent('Add SCIM Template App'));
+      for (let i = 0; i < page; i += 1) await userEvent.click(next());
+      return handlers;
+    };
+
+    const generateToken = async () => {
+      await userEvent.click(await screen.findByRole('button', { name: /generate/i }));
+      await userEvent.click(await screen.findByRole('button', { name: /next_button_label/ }));
+    };
+
+    it('creates nothing and lists no tokens when opened', async () => {
+      const { onCreateProvisioning } = await renderWithoutConfig();
+
+      expect(mockListScimTokens).not.toHaveBeenCalled();
+      expect(onCreateProvisioning).not.toHaveBeenCalled();
+    });
+
+    it('creates the configuration, then the token, at Generate Token', async () => {
+      const calls: string[] = [];
+      await renderWithoutConfig({
+        onCreateProvisioning: vi.fn(async () => void calls.push('config')),
+        onCreateScimToken: vi.fn(async () => (calls.push('token'), TOKEN)),
+      });
+
+      await generateToken();
+
+      await waitFor(() => expect(calls).toEqual(['config', 'token']));
+    });
+
+    it('requests no token when creating the configuration is cancelled', async () => {
+      const { onCreateScimToken, onCreateProvisioning } = await renderWithoutConfig({
+        onFetchProvisioning: vi.fn(async () => null),
+      });
+
+      await generateToken();
+
+      await waitFor(() => expect(onCreateProvisioning).toHaveBeenCalled());
+      expect(onCreateScimToken).not.toHaveBeenCalled();
+    });
+
+    it('retries only the token when it fails after the configuration was created', async () => {
+      const onCreateScimToken = vi.fn().mockRejectedValueOnce(new Error('failed'));
+      const { onCreateProvisioning } = await renderWithoutConfig({ onCreateScimToken });
+      await generateToken();
+
+      await userEvent.click(button(/next_button_label/));
+
+      await waitFor(() => expect(onCreateScimToken).toHaveBeenCalledTimes(2));
+      expect(onCreateProvisioning).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers Cancel and Create Provisioning Configuration on the last page', async () => {
+      const { onCancel, onComplete, onCreateProvisioning } = await renderWithoutConfig({}, 2);
+
+      await userEvent.click(button(/^cancel$/));
+      expect(onCancel).toHaveBeenCalled();
+      expect(onCreateProvisioning).not.toHaveBeenCalled();
+
+      await userEvent.click(button(/^create_provisioning$/));
+      await userEvent.click(button(/^create_provisioning$/));
+      await waitFor(() => expect(onComplete).toHaveBeenCalledWith(CONFIG));
+      expect(onCreateProvisioning).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays on the last page when creating the configuration fails', async () => {
+      const { onComplete } = await renderWithoutConfig(
+        { onCreateProvisioning: vi.fn().mockRejectedValue(new Error('failed')) },
+        2,
+      );
+
+      await userEvent.click(button(/^create_provisioning$/));
+
+      await waitFor(() => expect(button(/^create_provisioning$/)).toBeEnabled());
+      expect(onComplete).not.toHaveBeenCalled();
+    });
+
+    it('opens the token dialog without a render-phase update warning', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      await renderWithoutConfig();
+
+      await userEvent.click(await screen.findByRole('button', { name: /generate/i }));
+
+      await screen.findByRole('button', { name: /next_button_label/ });
+      const messages = consoleError.mock.calls.map((args) => String(args[0]));
+      consoleError.mockRestore();
+      expect(messages.some((message) => message.includes('Cannot update a component'))).toBe(false);
+    });
   });
 });

@@ -138,6 +138,8 @@ export interface SsoGuidedSetupProps
   onBeforeCreate?: () => Promise<boolean> | boolean;
   onCreateProvider?: () => Promise<boolean>;
   onComplete?: () => void;
+  completeLabel?: 'done' | 'create_provisioning';
+  onCancel?: () => void;
   onLeavePage?: (page: InstructionsPageItem) => void;
   customMessages?: Partial<SsoGuidedSetupMessages>;
   className?: string;
@@ -201,7 +203,10 @@ export interface UseGuidedSetupPagesResult {
 }
 
 export interface UseGuidedSetupCreationOptions
-  extends Pick<SsoGuidedSetupProps, 'onBeforeCreate' | 'onCreateProvider' | 'onComplete'> {
+  extends Pick<
+    SsoGuidedSetupProps,
+    'onBeforeCreate' | 'onCreateProvider' | 'onComplete' | 'completeLabel'
+  > {
   flow: UseGuidedSetupFlowResult<InstructionsPageItem>;
   provider: IdpKnownResponse | null;
   leavePage: (navigate: () => void) => void;
@@ -211,7 +216,7 @@ export interface UseGuidedSetupCreationResult {
   isConfirmOpen: boolean;
   setConfirmOpen: (open: boolean) => void;
   isCreating: boolean;
-  primaryLabelKey: 'next' | 'create_provider' | 'done';
+  primaryLabelKey: 'next' | 'create_provider' | 'done' | 'create_provisioning';
   isPrimaryDisabled: boolean;
   handlePrimary: () => Promise<void>;
   handleProceed: () => Promise<void>;
