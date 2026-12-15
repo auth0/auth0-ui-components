@@ -43,7 +43,7 @@ If a request could mean either client or backend behaviour, work out which one d
 - **Controlled response (exception).** Real app, with one response controlled through `page.route`. Use it only when the real backend can't produce the condition on demand (429, 5xx, network failure, timeouts), and only when the outcome depends on code unit tests don't run: no partial backend state after a 5xx partway through a multi-call flow, or recovering from a 429 to show real data (unit tests mock the core client and set `retry: false`, so the real SDK fetcher and the provider's retry config never run there). Say why in the test. A "toast appears on 500" check is a unit test.
   - The My Org API is cross-origin, so `route.fulfill` needs an `access-control-allow-origin` header for the app origin, or the browser reports a network error instead of your status.
   - Count the intercepted calls and assert the count, or a pattern that matches nothing passes without testing anything.
-  - A fulfilled 429 shows up in the `rateLimitLog` annotation; that one is yours, not environmental.
+  - A fulfilled 429 shows up in the `browser-rate-limits` annotation (written by the `rateLimitLog` fixture); that one is yours, not environmental.
   - Keep the `page.route` in the spec next to the reason. It's test setup, not a locator.
 - **Unit test.** Anything the browser decides alone: validation, enabled or disabled states, dirty tracking, render variants, empty states, loading states, formatting, and how the UI renders a given error.
 
@@ -194,7 +194,7 @@ If a needed Management API call is missing, add a small typed function to `lib/m
 
 - Toasts: always `watchToasts(page)` before the trigger, never `innerText` polling. Create it after any full page load, which drops the watcher.
 - Eager reads: the My Account org list and create have per-user per-minute limits on the FT tenant. Reuse `OrganizationTablePage.waitForOrganizations`; do not add raw retries.
-- Rate-limit 429s and blocked CORS preflights are often environmental, not an app bug. `rateLimitLog` annotates them; check the annotations before blaming the component.
+- Rate-limit 429s and blocked CORS preflights are often environmental, not an app bug. The `rateLimitLog` fixture records them in the `browser-rate-limits` annotation; check it before blaming the component.
 - Refresh token rotation is handled by the fixture. New specs need no extra session code.
 - Secrets: never print env values, tokens, passwords, TOTP secrets. Read env through `env` from `env.ts`, not `process.env`, for required variables.
 
@@ -202,8 +202,8 @@ If a needed Management API call is missing, add a small typed function to `lib/m
 
 1. `nvm use` in `functional-tests/` first (pinned Node 22.22.3).
 2. After any package source change run `pnpm build` at the repo root; the app runs `dist/`, not source.
-3. Kill stale servers: `lsof -ti tcp:5173 -sTCP:LISTEN | xargs kill`.
-4. Fast loop: `pnpm run test specs/<file>.spec.ts --grep "<name>"`. It runs `org:setup`, forwards the args to `playwright test`, then always runs `org:teardown`, even after failures. Don't run the three steps by hand.
+3. Stale servers: check what holds the port with `lsof -nP -iTCP:5173 -sTCP:LISTEN`. Kill it only if it is a leftover test server from this repo; leave unrelated dev servers alone.
+4. Fast loop: `pnpm run test specs/<file>.spec.ts --grep "<name>"`. It runs `org:setup`, forwards the args to `playwright test`, then runs `org:teardown` even when tests fail. If `org:setup` itself fails, teardown does not run: run `pnpm run org:teardown` if `.run-state.json` exists, otherwise `pnpm run cleanup:stale`. Don't run the three steps by hand.
 5. Never run the full suite. Run the changed spec plus 3 to 4 related specs once (those exercising any shared code you touched). Say which were skipped.
 6. Before reporting done: `pnpm type-check` in `functional-tests/`, and `pnpm exec eslint functional-tests` from the repo root.
 7. A new test must pass at least twice in a row, and should fail when the behaviour is broken. If you cannot show it would catch a regression, say so.
