@@ -1770,7 +1770,7 @@ export default function OrganizationManagementPage() {
                     name: 'screens',
                     type: 'Record<step, Component>',
                     description:
-                      'The screen of each added step, by its id, or a replacement for a built-in step, by its path. A screen receives snapshot, machine and classes.',
+                      'The screen of each added step, by its id, or a replacement for a built-in step, by its path. MFA_STATE.verified and MFA_STATE.unavailable replace the "Verification complete" screen and the screen shown when the flow cannot continue. A screen receives snapshot, machine and classes.',
                   },
                   {
                     name: 'actionsAlign',
@@ -1848,7 +1848,7 @@ export default function OrganizationManagementPage() {
                     ['MfaStepUp-recoveryCode', 'Each recovery code field.'],
                     [
                       'MfaStepUp-statusIcon',
-                      'The round icon on the push approved, denied and expired screens.',
+                      'The round icon on the "Verification complete" screen and on the push approved, denied and expired screens.',
                     ],
                     ['MfaStepUp-pushStatus', 'The "waiting for approval" line on the push screen.'],
                     ['MfaStepUp-message', 'The message when the step-up cannot continue.'],
@@ -1911,6 +1911,37 @@ function TermsScreen({ machine }: MfaStepScreenProps) {
   mfaStepUpSettings={{
     flow: { add: [{ id: 'terms', after: MFA_STEP.list }] },
     screens: { terms: TermsScreen },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+              {
+                label: 'Replace a state screen',
+                code: `import { MFA_STATE, type MfaStepScreenProps } from '@auth0/universal-components-react';
+
+function VerifiedScreen() {
+  return <p>You are verified. Continuing…</p>;
+}
+
+function UnavailableScreen({ snapshot, machine }: MfaStepScreenProps) {
+  return (
+    <div>
+      <p>We cannot continue: {snapshot.reason}</p>
+      <button onClick={() => machine.cancel()}>Close</button>
+    </div>
+  );
+}
+
+<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
+    screens: {
+      [MFA_STATE.verified]: VerifiedScreen,
+      [MFA_STATE.unavailable]: UnavailableScreen,
+    },
   }}
 >
   <App />
