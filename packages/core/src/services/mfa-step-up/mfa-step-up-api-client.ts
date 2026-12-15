@@ -1,5 +1,6 @@
 import { ContentType, HeaderName } from '../../api/http-constants';
-import type { ClientAuthConfig } from '../../auth/auth-types';
+import type { ClientAuthConfig, ProxyAuthConfig } from '../../auth/auth-types';
+import { ensureTrailingSlash } from '../../auth/auth-utils';
 
 import type {
   AssociateFields,
@@ -20,7 +21,9 @@ export const createMfaApiError = (status: number, data: unknown) =>
  * @returns MFA API service instance.
  */
 export function initializeMfaStepUpClient(auth: ClientAuthConfig): MfaApiClient {
-  return auth.mode === 'proxy' ? createProxyMfaClient(auth.proxyUrl) : auth.contextInterface.mfa;
+  return auth.mode === 'proxy'
+    ? createProxyMfaClient(auth.proxyUrl, auth.fetcher)
+    : auth.contextInterface.mfa;
 }
 
 type RequestOptions = {
@@ -41,13 +44,14 @@ const ENROLL_FIELDS: Record<EnrollParams['factorType'], AssociateFields> = {
  * Creates a proxy-based MFA API client.
  *
  * @param authProxyUrl - Base URL for the auth proxy.
- * @param customFetch - The `fetch` to send requests with. Defaults to the global one.
+ * @param customFetch - The host's fetcher to send requests with. Defaults to the global `fetch`.
  * @returns Proxy-based MFA API client.
  */
 export function createProxyMfaClient(
   authProxyUrl: string,
-  customFetch: typeof fetch = (...args) => fetch(...args),
+  customFetch: ProxyAuthConfig['fetcher'] = (...args) => fetch(...args),
 ): MfaApiClient {
+  const baseUrl = ensureTrailingSlash(authProxyUrl);
   const request = async <T>(
     path: string,
     mfaToken: string,
@@ -55,7 +59,7 @@ export function createProxyMfaClient(
   ): Promise<T> => {
     const method = options.method ?? (options.body !== undefined ? 'POST' : 'GET');
 
-    const res = await customFetch(new URL(path, authProxyUrl).href, {
+    const res = await customFetch(new URL(path, baseUrl).href, {
       method,
       headers: {
         [HeaderName.ContentType]: ContentType.JSON,
@@ -71,7 +75,7 @@ export function createProxyMfaClient(
 
   return {
     getAuthenticators: async (mfaToken) => {
-      const raw = await request<Record<string, unknown>[]>('/auth/mfa/authenticators', mfaToken);
+      const raw = await request<Record<string, unknown>[]>('auth/mfa/authenticators', mfaToken);
       return raw.map((item) => ({
         ...item,
         authenticatorType: item.authenticatorType ?? item.authenticator_type,
@@ -82,7 +86,7 @@ export function createProxyMfaClient(
     },
 
     enroll: async (params: EnrollParams) => {
-      const raw = await request<Record<string, unknown>>('/auth/mfa/associate', params.mfaToken, {
+      const raw = await request<Record<string, unknown>>('auth/mfa/associate', params.mfaToken, {
         method: 'POST',
         body: {
           ...ENROLL_FIELDS[params.factorType],
@@ -102,7 +106,7 @@ export function createProxyMfaClient(
     },
 
     challenge: async ({ mfaToken, challengeType, authenticatorId }) => {
-      const raw = await request<Record<string, unknown>>('/auth/mfa/challenge', mfaToken, {
+      const raw = await request<Record<string, unknown>>('auth/mfa/challenge', mfaToken, {
         method: 'POST',
         body: {
           mfa_token: mfaToken,
@@ -118,7 +122,7 @@ export function createProxyMfaClient(
     },
 
     verify: ({ mfaToken, otp, oobCode, bindingCode, recoveryCode }) =>
-      request<MfaVerifyResult>('/auth/mfa/verify', mfaToken, {
+      request<MfaVerifyResult>('auth/mfa/verify', mfaToken, {
         method: 'POST',
         credentials: 'include',
         body: {
