@@ -26,8 +26,6 @@ interface AuthenticatorsListProps {
   classes?: MfaStepUpClasses;
 }
 
-const UNKNOWN_FACTOR = 'oob';
-
 /**
  * @param props - Component props.
  * @param props.snapshot - The flow's snapshot. Its options are listed.
@@ -50,11 +48,8 @@ function EnrollList({ snapshot, machine, classes }: AuthenticatorsListProps) {
 
   const items = snapshot.options.map((option) => ({
     key: option.id,
-    label:
-      option.factor === UNKNOWN_FACTOR
-        ? option.authenticator?.name
-        : t(`mfa.authenticator_type.${option.factor}`),
-    buttonLabel: option.kind === 'enroll' ? t('mfa.enroll_button') : t('mfa.verify_button'),
+    label: t(`mfa.authenticator_type.${option.factor}`),
+    buttonLabel: t('mfa.enroll_button'),
     onSelect: () => handleSelect(option.id),
   }));
 

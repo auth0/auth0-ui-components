@@ -12,6 +12,7 @@ import {
   MfaStepUpDialog,
   MfaStepUpView,
 } from '@/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog';
+import { MFA_STATE } from '@/lib/constants/mfa-step-up-constants';
 import {
   createMockCoreClient,
   createMockMfaApiClient,
@@ -24,7 +25,7 @@ import {
   mockMfaRequiredError,
 } from '@/tests/utils/__mocks__/shared/mfa-step-up.mocks';
 import { renderWithProviders } from '@/tests/utils/test-provider';
-import type { MfaStepUpSettings } from '@/types/mfa-step-up-types';
+import type { MfaStepScreenProps, MfaStepUpSettings } from '@/types/mfa-step-up-types';
 
 const recoveryCode: MfaAuthenticator = {
   id: 'rc-1',
@@ -343,6 +344,63 @@ describe('MfaStepUpView', () => {
     await user.click(screen.getByRole('button', { name: 'mfa.cancel' }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that security keys and passkeys are not supported, when that is all the user has', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    renderWithProviders(
+      <MfaStepUpView
+        machine={createMockStepUpMachine()}
+        onClose={onClose}
+        snapshot={createMockSnapshot({
+          status: 'blocked',
+          reason: 'unsupported_authenticators',
+        })}
+      />,
+    );
+
+    expect(await screen.findByText('mfa.unsupported.title')).toBeInTheDocument();
+    expect(screen.getByText('mfa.unsupported.description')).toBeInTheDocument();
+    expect(screen.queryByText('mfa.no_authenticators')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'mfa.cancel' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the integrator’s screen in place of the verified one', async () => {
+    const Verified = () => <p>Thanks, all done</p>;
+    renderWithProviders(
+      <MfaStepUpView
+        machine={createMockStepUpMachine()}
+        settings={{ screens: { [MFA_STATE.verified]: Verified } }}
+        snapshot={createMockSnapshot({ status: 'active', hasVerified: true })}
+      />,
+    );
+
+    expect(await screen.findByText('Thanks, all done')).toBeInTheDocument();
+    expect(screen.queryByText('mfa.verified.title')).not.toBeInTheDocument();
+  });
+
+  it('shows the integrator’s screen in place of the blocked one, and its cancel tells onClose why', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    const Blocked = ({ snapshot, machine }: MfaStepScreenProps) => (
+      <button onClick={machine.cancel}>Close {snapshot.reason}</button>
+    );
+    renderWithProviders(
+      <MfaStepUpView
+        machine={createMockStepUpMachine()}
+        onClose={onClose}
+        settings={{ screens: { [MFA_STATE.unavailable]: Blocked } }}
+        snapshot={createMockSnapshot({ status: 'blocked', reason: 'no_authenticators' })}
+      />,
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Close no_authenticators' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('mfa.no_authenticators')).not.toBeInTheDocument();
   });
 
   it('tells onClose when the dialog is dismissed with Escape', async () => {

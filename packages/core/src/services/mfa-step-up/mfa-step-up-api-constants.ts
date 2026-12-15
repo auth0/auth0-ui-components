@@ -1,4 +1,5 @@
 export const MFA_REQUIRED_ERROR = 'mfa_required';
+export const UNMET_REQUIREMENTS_ERROR = 'unmet_authentication_requirements';
 
 export const FACTOR_TYPE_OTP = 'otp';
 export const FACTOR_TYPE_SMS = 'sms';

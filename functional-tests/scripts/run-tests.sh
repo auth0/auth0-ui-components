@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Wraps org lifecycle around `playwright test`, forwarding any args (a spec
 # path, --grep, etc.) straight through — unlike the old package.json script
-# string, which couldn't take arguments at all (see plan/status.md §1).
+# string, which couldn't take arguments at all.
 set -e
 
 pnpm run org:setup

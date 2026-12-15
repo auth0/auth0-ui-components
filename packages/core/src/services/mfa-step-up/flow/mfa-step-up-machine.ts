@@ -194,7 +194,7 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
         if (!isCurrent()) return;
 
         const check = await requests.checkPush(signal);
-        if (!isCurrent()) return;
+        if (!isCurrent() || check === 'stopped') return;
 
         switch (check) {
           case 'approved':
@@ -211,8 +211,6 @@ export function createMfaStepUpMachine(options: MfaStepUpOptions): MfaStepUpMach
             return;
           case 'unsupported':
             return dispatch({ type: 'pushUnsupported' });
-          case 'stopped':
-            return;
           case 'slow-down':
             interval += SLOW_DOWN_STEP_MS;
             break;

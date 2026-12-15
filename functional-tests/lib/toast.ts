@@ -1,4 +1,4 @@
-import { expect, type JSHandle, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Waits for toasts an action just produced, ignoring any already on screen. Toasts last a few
@@ -19,49 +19,61 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const POLL_INTERVAL_MS = 100;
 const SNAPSHOT_LIMIT = 1_500;
 
-// Shape stored in the in-page accumulator created by startAccumulator().
 interface ToastRecord {
   type: string;
   text: string;
 }
 
-// Handle to the in-page JS object that accumulates every toast ever added to the DOM.
-// Using a MutationObserver means toasts that appear and auto-dismiss before a poll tick
-// are still captured — the primary cause of flaky toast assertions under CI load.
-// The observer is never disconnected, and a full page load drops it with the old document, so
-// toasts shown after one are missed. Create the watcher after any such navigation.
-type AccumulatorHandle = JSHandle<{ records: ToastRecord[] }>;
+type ToastListener = (record: ToastRecord) => void;
 
-async function startAccumulator(page: Page): Promise<AccumulatorHandle> {
-  return page.evaluateHandle((selector) => {
-    const state: { records: ToastRecord[] } = { records: [] };
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        for (const node of Array.from(mutation.addedNodes)) {
-          if (!(node instanceof Element)) continue;
-          const toasts = node.matches(selector)
-            ? [node]
-            : Array.from(node.querySelectorAll(selector));
-          for (const toast of toasts) {
-            state.records.push({
-              type: (toast as HTMLElement).dataset['type'] ?? '',
-              text: (toast as HTMLElement).innerText ?? '',
-            });
+const BINDING = '__ftToastAdded';
+// One binding per page. Each watcher's observer reports under its own id, so watchers stay separate.
+const watchersByPage = new WeakMap<Page, Map<number, ToastListener>>();
+let nextWatcherId = 0;
+
+// A MutationObserver catches toasts that appear and auto-dismiss before a poll tick, the main cause
+// of flaky toast assertions under CI load. It reports each toast to Node as it is added, so a toast
+// shown right before the app navigates away is still seen. A full page load drops the observer with
+// the old document, so toasts shown after one are missed: create the watcher after any navigation.
+async function startObserver(page: Page, listener: ToastListener): Promise<void> {
+  let watchers = watchersByPage.get(page);
+  if (!watchers) {
+    const created = new Map<number, ToastListener>();
+    watchersByPage.set(page, created);
+    await page.exposeBinding(BINDING, (_source, id: number, record: ToastRecord) =>
+      created.get(id)?.(record),
+    );
+    watchers = created;
+  }
+  nextWatcherId += 1;
+  const id = nextWatcherId;
+  watchers.set(id, listener);
+
+  await page.evaluate(
+    ({ selector, binding, watcherId }) => {
+      const report = (window as unknown as Record<string, (id: number, record: unknown) => void>)[
+        binding
+      ];
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          for (const node of Array.from(mutation.addedNodes)) {
+            if (!(node instanceof Element)) continue;
+            const toasts = node.matches(selector)
+              ? [node]
+              : Array.from(node.querySelectorAll(selector));
+            for (const toast of toasts) {
+              void report(watcherId, {
+                type: (toast as HTMLElement).dataset['type'] ?? '',
+                text: (toast as HTMLElement).innerText ?? '',
+              });
+            }
           }
         }
-      }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    return state;
-  }, TOAST);
-}
-
-async function drainAccumulator(handle: AccumulatorHandle): Promise<ToastRecord[]> {
-  return handle.evaluate((state) => {
-    const records = state.records.slice();
-    state.records = [];
-    return records;
-  });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    },
+    { selector: TOAST, binding: BINDING, watcherId: id },
+  );
 }
 
 async function pageSnapshot(page: Page): Promise<string> {
@@ -89,20 +101,15 @@ export interface ToastWatcher {
 }
 
 export async function watchToasts(page: Page): Promise<ToastWatcher> {
-  // The observer only fires for nodes *added* after it attaches, so pre-existing toasts
-  // are excluded by construction — no baseline snapshot needed.
-  const accumulator = await startAccumulator(page);
-
-  // Accumulated records seen so far in this watcher's lifetime, split by type.
+  // Records seen so far in this watcher's lifetime, split by type.
   const seen: Record<string, string[]> = { [SUCCESS_ATTR]: [], [ERROR_ATTR]: [] };
 
-  const flush = async () => {
-    const fresh = await drainAccumulator(accumulator);
-    for (const { type, text } of fresh) {
-      if (!seen[type]) seen[type] = [];
-      seen[type].push(text);
-    }
-  };
+  // The observer only fires for nodes *added* after it attaches, so pre-existing toasts
+  // are excluded by construction; no baseline snapshot is needed.
+  await startObserver(page, ({ type, text }) => {
+    if (!seen[type]) seen[type] = [];
+    seen[type].push(text);
+  });
 
   const waitFor = async (
     type: string,
@@ -112,8 +119,7 @@ export async function watchToasts(page: Page): Promise<ToastWatcher> {
   ): Promise<void> => {
     let state = 'waiting' as 'found' | 'error' | 'waiting';
 
-    const check = async () => {
-      await flush();
+    const check = () => {
       if (countContaining(seen[type] ?? [], message) >= 1) state = 'found';
       else if (failOnError && (seen[ERROR_ATTR] ?? []).length > 0) state = 'error';
       else state = 'waiting';

@@ -4,7 +4,10 @@ import { t } from '../lib/i18n';
 
 const DETAILS_NAMESPACE = 'organization_management.organization_details';
 const EDIT_NAMESPACE = 'organization_management.organization_details_edit';
+const CREATE_NAMESPACE = 'organization_management.organization_create';
+const DELETE_NAMESPACE = 'organization_management.organization_delete';
 
+/** OrganizationDetailsEdit, and OrganizationCreate, which reuses the same form and labels. */
 export class OrganizationDetailsPage {
   readonly root: Locator;
 
@@ -53,5 +56,78 @@ export class OrganizationDetailsPage {
 
   saveSuccessMessage(organizationName: string): string {
     return t(`${EDIT_NAMESPACE}.save_organization_changes_message`, { organizationName });
+  }
+
+  get createButton(): Locator {
+    return this.root.getByRole('button', {
+      name: t(`${CREATE_NAMESPACE}.details.submit_button_label`),
+    });
+  }
+
+  async fillNewOrganization(name: string, displayName: string): Promise<void> {
+    await this.nameInput.fill(name);
+    await this.setDisplayName(displayName);
+    await expect(this.nameInput).toHaveValue(name);
+  }
+
+  createSuccessMessage(organizationName: string): string {
+    return t(`${CREATE_NAMESPACE}.notifications.success`, { organizationName });
+  }
+
+  // Only click this on a throwaway org: the other tests run on the shared run org.
+  get deleteButton(): Locator {
+    return this.root.getByRole('button', {
+      name: t(`${DELETE_NAMESPACE}.delete_button_label`),
+      exact: true,
+    });
+  }
+
+  deleteDialog(organizationName: string): OrganizationDeleteDialog {
+    return new OrganizationDeleteDialog(this.page, organizationName);
+  }
+}
+
+/** The typed-name confirmation shared by the details delete section and the organization table. */
+export class OrganizationDeleteDialog {
+  readonly root: Locator;
+
+  constructor(
+    page: Page,
+    private readonly organizationName: string,
+  ) {
+    this.root = page.getByRole('dialog', {
+      name: t(`${DELETE_NAMESPACE}.modal_title`, { organizationName }),
+    });
+  }
+
+  get confirmationInput(): Locator {
+    return this.root.getByLabel(t(`${DELETE_NAMESPACE}.organization_name_field_label`), {
+      exact: true,
+    });
+  }
+
+  get deleteButton(): Locator {
+    return this.root.getByRole('button', {
+      name: t(`${DELETE_NAMESPACE}.delete_button_label`),
+      exact: true,
+    });
+  }
+
+  async confirm(): Promise<void> {
+    await this.confirmationInput.fill(this.organizationName);
+    await expect(this.confirmationInput).toHaveValue(this.organizationName);
+    await this.deleteButton.click();
+  }
+
+  get successMessage(): string {
+    return t(`${DELETE_NAMESPACE}.notifications.success`, {
+      organizationName: this.organizationName,
+    });
+  }
+
+  get notEmptyMessage(): string {
+    return t(`${DELETE_NAMESPACE}.notifications.not_empty_error`, {
+      organizationName: this.organizationName,
+    });
   }
 }

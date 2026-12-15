@@ -42,7 +42,7 @@ import type { SsoProvisioningTabProps } from '@/types/my-organization/idp-manage
  * @param props.isSyncingAttributes - Whether attribute sync is in progress.
  * @param props.permissions - What the current user is allowed to do.
  * @param props.readOnly - Whether the component is in read-only mode
- * @param props.onStartGuidedSetup - Shows "Guided Setup" once provisioning is on, and opens it.
+ * @param props.onStartGuidedSetup - Shows "Guided Setup" and opens it; the guided setup creates the configuration only when the admin generates a token or finishes it.
  * @param props.guidedSetupMessages - Custom messages for the guided setup texts shown on this tab.
  * @param props.focusGuidedSetupButton - Moves focus to the Guided Setup button once it shows, after returning from guided setup.
  * @param props.onCreateProvisioning - Turns provisioning on through the host's provisioning actions.
@@ -137,11 +137,13 @@ export function SsoProvisioningTab({
     isLoading || !provider?.id || !provider.is_enabled || !canToggleProvisioning;
 
   const strategy = provider?.strategy as IdpStrategy | undefined;
+  const canTurnProvisioningOn =
+    Boolean(provider?.id) && Boolean(provider?.is_enabled) && permissions.canCreateProvisioning;
   const canOfferGuidedSetup =
     Boolean(onStartGuidedSetup) &&
     !readOnly &&
     permissions.canReadConfiguration &&
-    isProvisioningEnabled;
+    (isProvisioningEnabled || canTurnProvisioningOn);
   const { instructions: provisioningInstructions } = useGuidedSetupInstructions(
     'provisioning',
     strategy,

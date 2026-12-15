@@ -98,6 +98,104 @@ describe('api-utils', () => {
     });
   });
 
+  describe('sending the user to a new login when a request needs one', () => {
+    const unmet = Object.assign(new Error('unmet'), {
+      error: 'unmet_authentication_requirements',
+    });
+
+    const stubLocation = (pathname: string, search = '', hash = '') =>
+      vi.stubGlobal('window', {
+        location: { pathname, search, hash },
+      });
+
+    const setup = (fetchWithAuth = vi.fn().mockRejectedValue(unmet)) => {
+      const loginWithRedirect = vi.fn().mockResolvedValue(undefined);
+      const contextInterface = {
+        ...createMockContextInterface(),
+        createFetcher: vi.fn(() => ({ fetchWithAuth })),
+        loginWithRedirect,
+      };
+      const fetcher = createSpaFetcher(
+        { mode: 'spa', domain: TEST_DOMAIN, contextInterface },
+        '__test_nonce__',
+        defaultTelemetry,
+        mockGetComponent,
+      );
+      return { fetcher, loginWithRedirect, fetchWithAuth };
+    };
+
+    beforeEach(() => stubLocation('/profile', '?tab=mfa', '#security'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('starts a login that brings the user back to this page', async () => {
+      const { fetcher, loginWithRedirect } = setup();
+
+      await expect(fetcher('https://example.com/api')).rejects.toBe(unmet);
+
+      expect(loginWithRedirect).toHaveBeenCalledWith({
+        appState: { returnTo: '/profile?tab=mfa#security' },
+        authorizationParams: { prompt: 'login' },
+      });
+    });
+
+    it('asks the new login for the audience and scopes of the failed request', async () => {
+      const { fetcher, loginWithRedirect } = setup();
+
+      await fetcher('https://example.com/api', undefined, {
+        audience: 'https://tenant.test/me/',
+        scope: ['read:me:factors', 'create:me:authentication_methods'],
+      }).catch(() => undefined);
+
+      expect(loginWithRedirect).toHaveBeenCalledWith({
+        appState: { returnTo: '/profile?tab=mfa#security' },
+        authorizationParams: {
+          prompt: 'login',
+          audience: 'https://tenant.test/me/',
+          scope: 'read:me:factors create:me:authentication_methods',
+        },
+      });
+    });
+
+    it('finds the error code in the data of an API error too', async () => {
+      const error = { data: { error: 'unmet_authentication_requirements' } };
+      const { fetcher, loginWithRedirect } = setup(vi.fn().mockRejectedValue(error));
+
+      await fetcher('https://example.com/api').catch(() => undefined);
+
+      expect(loginWithRedirect).toHaveBeenCalledTimes(1);
+    });
+
+    it('never returns to another site', async () => {
+      stubLocation('//evil.com/x');
+      const { fetcher, loginWithRedirect } = setup();
+
+      await fetcher('https://example.com/api').catch(() => undefined);
+
+      expect(loginWithRedirect).toHaveBeenCalledWith(
+        expect.objectContaining({ appState: { returnTo: '/' } }),
+      );
+    });
+
+    it('throws the original error when the login could not be started', async () => {
+      const { fetcher, loginWithRedirect } = setup();
+      loginWithRedirect.mockRejectedValueOnce(new Error('blocked'));
+
+      await expect(fetcher('https://example.com/api')).rejects.toBe(unmet);
+    });
+
+    it('passes responses and other errors through without a login', async () => {
+      const other = new Error('network');
+      const ok = setup(vi.fn().mockResolvedValue(new Response()));
+      const failing = setup(vi.fn().mockRejectedValue(other));
+
+      await expect(ok.fetcher('https://example.com/api')).resolves.toBeInstanceOf(Response);
+      await expect(failing.fetcher('https://example.com/api')).rejects.toBe(other);
+
+      expect(ok.loginWithRedirect).not.toHaveBeenCalled();
+      expect(failing.loginWithRedirect).not.toHaveBeenCalled();
+    });
+  });
+
   describe('createProxyFetcher', () => {
     afterEach(() => {
       vi.unstubAllGlobals();

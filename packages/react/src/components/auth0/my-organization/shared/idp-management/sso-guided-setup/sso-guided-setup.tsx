@@ -56,6 +56,8 @@ export function SsoGuidedSetup({
   onBeforeCreate,
   onCreateProvider,
   onComplete,
+  completeLabel,
+  onCancel,
   onLeavePage,
   customMessages = {},
   className,
@@ -88,7 +90,9 @@ export function SsoGuidedSetup({
     onBeforeCreate,
     onCreateProvider,
     onComplete,
+    completeLabel,
   });
+  const showCancel = Boolean(onCancel) && creation.primaryLabelKey === 'create_provisioning';
   const isBlockedByMappings =
     attributeMappingsError === 'unavailable' &&
     Boolean(
@@ -246,8 +250,14 @@ export function SsoGuidedSetup({
             <FormActions
               align="right"
               isLoading={isSubmitting}
-              showPrevious={false}
+              showPrevious={showCancel}
               showUnsavedChanges={false}
+              previousAction={{
+                label: t('cancel'),
+                variant: 'outline',
+                disabled: isSubmitting,
+                onClick: onCancel,
+              }}
               nextButtonRef={primaryButtonRef}
               nextAction={{
                 type: 'button',

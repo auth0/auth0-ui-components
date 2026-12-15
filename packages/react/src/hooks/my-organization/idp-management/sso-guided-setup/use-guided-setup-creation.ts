@@ -20,6 +20,7 @@ import type {
  * @param options.onBeforeCreate - Runs before the confirmation.
  * @param options.onCreateProvider - Creates the provider.
  * @param options.onComplete - Runs when the last page is finished.
+ * @param options.completeLabel - Label of the last page's button (default `done`).
  * @returns Primary action and confirmation modal state.
  */
 export function useGuidedSetupCreation({
@@ -29,6 +30,7 @@ export function useGuidedSetupCreation({
   onBeforeCreate,
   onCreateProvider,
   onComplete,
+  completeLabel = 'done',
 }: UseGuidedSetupCreationOptions): UseGuidedSetupCreationResult {
   const [isConfirmOpen, setConfirmOpen] = React.useState(false);
   const [isCreating, setCreating] = React.useState(false);
@@ -72,7 +74,7 @@ export function useGuidedSetupCreation({
 
   let primaryLabelKey: UseGuidedSetupCreationResult['primaryLabelKey'] = 'next';
   if (needsCreate) primaryLabelKey = 'create_provider';
-  else if (flow.isLastPage) primaryLabelKey = 'done';
+  else if (flow.isLastPage) primaryLabelKey = completeLabel;
 
   return {
     isConfirmOpen,

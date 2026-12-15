@@ -14,15 +14,22 @@ export function uniqueDomain(label: string): string {
 interface SeededDomains {
   pendingDomain: DiscoveryDomain;
   verifiedDomain: DiscoveryDomain;
+  verifiedDiscoveryDomain: DiscoveryDomain;
 }
 
 async function seed(
   label: string,
   status: DiscoveryDomain['status'],
   provide: (domain: DiscoveryDomain) => Promise<void>,
+  useForOrganizationDiscovery?: boolean,
 ): Promise<void> {
   const { orgId } = requireRunState();
-  const domain = await createDiscoveryDomain(orgId, uniqueDomain(label), status);
+  const domain = await createDiscoveryDomain(
+    orgId,
+    uniqueDomain(label),
+    status,
+    useForOrganizationDiscovery,
+  );
   try {
     await provide(domain);
   } finally {
@@ -35,6 +42,9 @@ export const test = authTest.extend<SeededDomains>({
   pendingDomain: ({}, use) => seed('pending', 'pending', use),
   // eslint-disable-next-line no-empty-pattern
   verifiedDomain: ({}, use) => seed('verified', 'verified', use),
+  // Discovery explicitly off, so a test can switch it on and see the change.
+  // eslint-disable-next-line no-empty-pattern
+  verifiedDiscoveryDomain: ({}, provide) => seed('discovery', 'verified', provide, false),
 });
 
 export { expect } from './auth.fixture';

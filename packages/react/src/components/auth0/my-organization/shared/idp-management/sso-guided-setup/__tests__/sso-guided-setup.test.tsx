@@ -202,6 +202,31 @@ describe('SsoGuidedSetup', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
+  it('shows Cancel only beside a create button on the last page', async () => {
+    const onCancel = vi.fn();
+    const { rerender } = renderSetup({
+      provider: PROVIDER,
+      initialPageKey: 'okta-test-connection',
+      onCancel,
+    });
+    await waitFor(() => expect(pageTitle()).toHaveTextContent('Test SSO'));
+    expect(screen.queryByRole('button', { name: /^cancel$/ })).not.toBeInTheDocument();
+
+    rerender(
+      <SsoGuidedSetup
+        strategy="okta"
+        provider={PROVIDER}
+        initialPageKey="okta-test-connection"
+        completeLabel="create_provisioning"
+        onCancel={onCancel}
+      />,
+    );
+    await userEvent.click(primary(/^cancel$/));
+
+    expect(primary(/^create_provisioning$/)).toBeInTheDocument();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
   describe('content renderers', () => {
     it('renders the strategy form on the configure page', async () => {
       const ref = React.createRef<never>();

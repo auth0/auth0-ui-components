@@ -21,6 +21,8 @@ export const reactSpaNpmApp: AppAdapter = {
   authMode: 'spa',
   routes: {
     organizationManagement: '/organization-management',
+    organizations: '/organizations',
+    organizationCreate: '/organizations/create',
     memberManagement: '/member-management',
     memberDetail: (userId: string) => `/member-management/${userId}`,
     domainManagement: '/domain-management',

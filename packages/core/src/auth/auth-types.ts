@@ -126,6 +126,10 @@ export interface BasicAuth0ContextInterface {
   createFetcher: CreateFetcherFunction;
   getAccessTokenSilently?: GetAccessTokenSilentlyFunction;
   getIdTokenClaims?: () => Promise<Record<string, unknown> | undefined>;
+  loginWithRedirect?: (options?: {
+    appState?: { returnTo?: string };
+    authorizationParams?: { prompt?: string; audience?: string; scope?: string };
+  }) => Promise<void>;
 }
 
 /**

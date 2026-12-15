@@ -14,7 +14,9 @@ import MemberDetailPage from './views/member-detail-page';
 import MemberManagementPage from './views/member-management-page';
 import MFAPage from './views/mfa-page';
 import PasskeyPage from './views/passkey-page';
+import OrganizationCreatePage from './views/organization-create-page';
 import OrganizationManagementPage from './views/organization-management-page';
+import OrganizationsPage from './views/organizations-page';
 import ProfilePage from './views/profile-page';
 import SsoProviderCreatePage from './views/sso-provider-create-page';
 import SsoProviderEditPage from './views/sso-provider-edit-page';
@@ -80,6 +82,22 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <OrganizationManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/organizations"
+            element={
+              <ProtectedRoute>
+                <OrganizationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/organizations/create"
+            element={
+              <ProtectedRoute>
+                <OrganizationCreatePage />
               </ProtectedRoute>
             }
           />

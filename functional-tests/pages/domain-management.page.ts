@@ -55,6 +55,19 @@ export class DomainManagementPage {
     return this.createDomainDialog.getByLabel(t(`${NAMESPACE}.domain_create.modal.field.label`));
   }
 
+  get createDiscoveryCheckbox(): Locator {
+    return this.createDomainDialog.getByRole('checkbox', {
+      name: t(`${NAMESPACE}.domain_create.modal.use_for_discovery.label`),
+    });
+  }
+
+  // The row opens Configure on click, so the switch itself must be the click target.
+  discoverySwitch(domainName: string): Locator {
+    return this.root.getByRole('switch', {
+      name: t(`${NAMESPACE}.domain_table.table.discovery.switch_label`, { domainName }),
+    });
+  }
+
   get createSubmitButton(): Locator {
     return this.createDomainDialog.getByRole('button', {
       name: t(`${NAMESPACE}.domain_create.modal.actions.create_button_text`),

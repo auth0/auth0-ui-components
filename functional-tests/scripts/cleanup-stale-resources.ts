@@ -33,7 +33,8 @@ const STEP_SUMMARY_FILE = process.env.GITHUB_STEP_SUMMARY;
 const ORG_NAME = /^ci-org-(\d{13})-[a-z0-9]{1,6}$/;
 const USER_EMAIL = /^ft-[a-z0-9-]+-(\d{13})@example\.com$/;
 const ROLE_NAME = /^ft-role-(\d{13})$/;
-const CONNECTION_ORG_ID = /^con-org-(org_[A-Za-z0-9]+)-/;
+// Connection names drop the org id's `org_` prefix: `con-org-<id>-<name>`.
+const CONNECTION_ORG_ID = /^con-org-([A-Za-z0-9]+)-/;
 
 const dryRun = process.argv.includes('--dry-run');
 const cutoff = Date.now() - MAX_AGE_MS;
@@ -129,7 +130,8 @@ async function main(): Promise<void> {
       // Checked per connection rather than against the org list, which is only the first page.
       const orphans: Candidate[] = [];
       for (const connection of await listConnections()) {
-        const orgId = CONNECTION_ORG_ID.exec(connection.name)?.[1];
+        const id = CONNECTION_ORG_ID.exec(connection.name)?.[1];
+        const orgId = id && `org_${id}`;
         if (orgId && (staleOrgIds.has(orgId) || !(await organizationExists(orgId)))) {
           orphans.push({ label: connection.name, remove: () => deleteSsoProvider(connection.id) });
         }

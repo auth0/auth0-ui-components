@@ -151,7 +151,7 @@ function Wizard({
       <Card>
         <CardContent className="relative">
           {isLoading && (
-            <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
+            <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
               <Spinner />
             </div>
           )}
