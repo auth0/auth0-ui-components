@@ -1,5 +1,19 @@
 # Changelog
 
+## [v3.8.0](https://github.com/auth0/auth0-ui-components/tree/v3.8.0) (2026-12-15)
+
+[Full Changelog](https://github.com/auth0/auth0-ui-components/compare/v3.7.0...v3.8.0)
+
+**Features**
+
+- feat(react): update shadcn registry for ea2 [\#693](https://github.com/auth0/auth0-ui-components/pull/693) ([chakrihacker](https://github.com/chakrihacker))
+- feat(core,react): add mfa step-up component [\#699](https://github.com/auth0/auth0-ui-components/pull/699) ([NaveenChand755](https://github.com/NaveenChand755))
+
+**Bug Fixes**
+
+- fix(react): use theme-aware background for wizard loading overlay [\#698](https://github.com/auth0/auth0-ui-components/pull/698) ([chakrihacker](https://github.com/chakrihacker))
+- fix(react): create provisioning config at the end of guided setup [\#700](https://github.com/auth0/auth0-ui-components/pull/700) ([grandmaester](https://github.com/grandmaester))
+
 ## [v3.7.0](https://github.com/auth0/auth0-ui-components/tree/v3.7.0) (2026-12-09)
 
 [Full Changelog](https://github.com/auth0/auth0-ui-components/compare/v3.6.0...v3.7.0)
