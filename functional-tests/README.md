@@ -1,6 +1,6 @@
 # Functional Tests
 
-End-to-end tests for `auth0-ui-components` using Playwright against a live Auth0 tenant. No mocks: real login, real API calls, real database.
+End-to-end tests for `auth0-ui-components` using Playwright against a live Auth0 tenant. Real login, real API calls, real database. A response is only ever controlled for a condition the real backend can't produce on demand (see [Adding a spec](#adding-a-spec)).
 
 ---
 
@@ -89,7 +89,7 @@ The test computes the code itself from the secret (`lib/totp.ts`), the same way 
 The create and delete tests in `specs/organization-management.spec.ts` drive the example's `/organizations` page (table and switcher), `/organizations/create`, and the delete section on `/organization-management`. Nothing is set up by hand: the template setup above covers them. What shapes them:
 
 - **Delete acts on the session's org.** Each delete test seeds a throwaway org B (`fixtures/organization.fixture.ts`, set up like the run org, template included), switches the session to it, deletes it, then signs back in to the run org. These tests use `freshSession` from `fixtures/auth.fixture.ts`: an empty context per test whose session is never written back. The other tests in that file run on the run org, so they must never click Delete.
-- **Every switch shows an "Authorize App" prompt.** With a localhost callback, Auth0 asks the user to confirm the app on each sign-in that reuses the session (its check against app impersonation). `completeOrganizationSignIn` in the same file accepts it.
+- **Every switch shows an "Authorize App" prompt.** With a localhost callback, Auth0 asks the user to confirm the app on each sign-in that reuses the session (its check against app impersonation). `completeOrganizationSignIn` in `fixtures/auth.fixture.ts` accepts it.
 - **The My Account org list and create each allow one call per user per minute** on the FT tenant. `OrganizationTablePage.waitForOrganizations` waits out the window and reloads the list once, and the create test waits a minute before a CI retry. Keep the example's switcher on the table's page size, so both share one list request.
 
 ---
@@ -235,21 +235,7 @@ One running server = one org value, so the org is pinned per run, not per worker
 
 ## Adding a spec
 
-**Before writing anything:** name the thing that is impossible to mock. If that's hard to write, it belongs in the unit suite. The bar is real: a save-button-disabled check was cut in favour of the existing unit test.
-
-1. **Page object** in `pages/`: all locators here, none in the spec. Selector priority: form-control ids + `getByLabel` → role + accessible name via `lib/i18n.ts`'s `t(key)` → existing testid as scope root → new testid only as last resort.
-2. **Spec** in `specs/`: use `test` from `fixtures/auth.fixture.ts`. Scope queries to `page.getByRole('main')`, not the document root. Dialogs and menus are portalled, so scope those to `page`.
-3. **Independent verification** via `lib/management-api.ts`: after the end user writes, the machine reads it back. A test that only checks the UI's own feedback can pass against a no-op.
-4. **Re-fetch, never cache:** anything a component can edit must be read live from the Management API at assertion time. Identity-only values (org id, connection name, role id) can be hoisted into `beforeAll`.
-
-`.run-state.json` holds `orgId` and `orgName` only, both immutable for the run. Mutable fields (`display_name`, `branding`, members) are deliberately absent from the type, so reaching for a stale value is a compile error, not a 3am flake.
-
-**Deliberately not built** (don't re-add without a real gap):
-
-- Pagination/sorting: forwarding logic is fully mockable; E2E version needs exact row counts against a shared org
-- Member role filter/search: non-functional, no backend API support, UI intentionally hidden
-- SSO provider create wizard-state checks: mockable. Guided setup is covered because it creates the provider mid-flow from live instructions
-- The domain verify action itself: needs a real TXT record + up to 48h propagation. Verified domains are seeded through the Management API instead
+Conventions for writing specs (what deserves a functional test, page objects, verification, seeding, cleanup, running) live in one place: [`.claude/skills/write-functional-test/SKILL.md`](../.claude/skills/write-functional-test/SKILL.md). It's the `write-functional-test` skill for Claude Code, and plain markdown for everyone else.
 
 ---
 
