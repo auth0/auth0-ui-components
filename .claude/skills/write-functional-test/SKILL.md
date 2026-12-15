@@ -203,7 +203,7 @@ If a needed Management API call is missing, add a small typed function to `lib/m
 1. `nvm use` in `functional-tests/` first (pinned Node 22.22.3).
 2. After any package source change run `pnpm build` at the repo root; the app runs `dist/`, not source.
 3. Kill stale servers: `lsof -ti tcp:5173 -sTCP:LISTEN | xargs kill`.
-4. Fast loop: `pnpm run org:setup`, then `pnpm exec playwright test specs/<file>.spec.ts --grep "<name>"`, then `pnpm run org:teardown`. Always teardown, even after failures.
+4. Fast loop: `pnpm run test specs/<file>.spec.ts --grep "<name>"`. It runs `org:setup`, forwards the args to `playwright test`, then always runs `org:teardown`, even after failures. Don't run the three steps by hand.
 5. Never run the full suite. Run the changed spec plus 3 to 4 related specs once (those exercising any shared code you touched). Say which were skipped.
 6. Before reporting done: `pnpm type-check` in `functional-tests/`, and `pnpm exec eslint functional-tests` from the repo root.
 7. A new test must pass at least twice in a row, and should fail when the behaviour is broken. If you cannot show it would catch a regression, say so.
