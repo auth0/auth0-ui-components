@@ -98,7 +98,7 @@ export function createApplyTracker(items) {
       const failed = all.filter((entry) => entry.status === "failed")
       const pending = all.filter((entry) => entry.status === "pending")
 
-      const lines = ["Applied so far:"]
+      const lines = ["Completed without error:"]
       lines.push(
         ...(applied.length
           ? applied.map((entry) => `  ✓ ${entry.label}`)
