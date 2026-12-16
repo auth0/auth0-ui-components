@@ -68,8 +68,8 @@ describe('SSO Provisioning Edit Schema', () => {
         });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('User ID attribute is required');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('User ID attribute is required');
         }
       });
     });
@@ -139,8 +139,8 @@ describe('SSO Provisioning Edit Schema', () => {
         });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Must be a valid URL');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Must be a valid URL');
         }
       });
     });
@@ -158,8 +158,8 @@ describe('SSO Provisioning Edit Schema', () => {
         });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
 
@@ -247,8 +247,8 @@ describe('SSO Provisioning Edit Schema', () => {
         });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
 
@@ -347,8 +347,8 @@ describe('SSO Provisioning Edit Schema', () => {
       const result = customSchema.safeParse({ userIdAttribute: '' });
 
       expect(result.success).toBe(false);
-      if (!result.success && result.error?.errors[0]) {
-        expect(result.error.errors[0].message).toBe('Custom error');
+      if (!result.success && result.error?.issues[0]) {
+        expect(result.error.issues[0].message).toBe('Custom error');
       }
     });
 

@@ -49,8 +49,8 @@ describe('Common Schemas', () => {
       it('should return default error message for empty string', () => {
         const result = schema.safeParse('');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Minimum 1 characters required');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Minimum 1 characters required');
         }
       });
     });
@@ -93,8 +93,8 @@ describe('Common Schemas', () => {
       it('should show minLength in error message', () => {
         const result = schema.safeParse('ab');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Minimum 3 characters required');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Minimum 3 characters required');
         }
       });
     });
@@ -117,8 +117,8 @@ describe('Common Schemas', () => {
       it('should show maxLength in error message', () => {
         const result = schema.safeParse('abcdef');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Maximum 5 characters allowed');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Maximum 5 characters allowed');
         }
       });
     });
@@ -145,8 +145,8 @@ describe('Common Schemas', () => {
       it('should return default regex error message', () => {
         const result = schema.safeParse('abc-123');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Invalid format');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Invalid format');
         }
       });
     });
@@ -158,8 +158,8 @@ describe('Common Schemas', () => {
       it('should use custom error message for empty string', () => {
         const result = schema.safeParse('');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
     });
@@ -174,8 +174,8 @@ describe('Common Schemas', () => {
       it('should use custom error message for regex failure', () => {
         const result = schema.safeParse('abc-123');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
     });
@@ -335,8 +335,8 @@ describe('Common Schemas', () => {
       it('should return default error message', () => {
         const result = schema.safeParse('');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Please enter a valid HTTP');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Please enter a valid HTTP');
         }
       });
     });
@@ -388,8 +388,8 @@ describe('Common Schemas', () => {
       it('should use custom error message', () => {
         const result = schema.safeParse('');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
     });
@@ -618,8 +618,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should list the allowed values in the default error message', () => {
         const result = schema.safeParse('nope');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(
             'Please select a valid option (rsa-sha1, rsa-sha256)',
           );
         }
@@ -648,8 +648,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should use the custom message on invalid input', () => {
         const result = schema.safeParse('invalid');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Pick a signature algorithm');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Pick a signature algorithm');
         }
       });
     });
@@ -688,8 +688,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should return default error message', () => {
         const result = schema.safeParse('');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(
             'Please enter a valid domain (e.g., example.com or https://example.com)',
           );
         }
@@ -772,8 +772,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should use custom error message', () => {
         const result = schema.safeParse('');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
     });
@@ -897,8 +897,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should fail with the provider-specific message', () => {
         const result = schema.safeParse(input);
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Please enter a valid Okta domain');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Please enter a valid Okta domain');
         }
       });
     });
@@ -909,8 +909,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       });
       const result = defaultSchema.safeParse('https://company.okta.com/admin');
       expect(result.success).toBe(false);
-      if (!result.success && result.error?.errors[0]) {
-        expect(result.error.errors[0].message).toBe(
+      if (!result.success && result.error?.issues[0]) {
+        expect(result.error.issues[0].message).toBe(
           'Please enter a valid domain (e.g., company.okta.com)',
         );
       }
@@ -962,8 +962,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should return default error message', () => {
         const result = schema.safeParse('not-boolean');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Invalid boolean value');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Invalid boolean value');
         }
       });
     });
@@ -999,8 +999,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should use custom error message', () => {
         const result = schema.safeParse('invalid');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
     });
@@ -1144,8 +1144,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       it('should use default error from config', () => {
         const result = schema.safeParse('invalid');
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Please enter a valid URL');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Please enter a valid URL');
         }
       });
     });
@@ -1193,8 +1193,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
         const result = schema.safeParse('');
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customError);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customError);
         }
       });
 
@@ -1231,8 +1231,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
         const result = schema.safeParse('');
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customError);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customError);
         }
       });
 
@@ -1247,8 +1247,8 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
         const result = schema.safeParse('');
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(optionsError);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(optionsError);
         }
       });
     });

@@ -61,8 +61,8 @@ describe('Domain Create Schema', () => {
       const result = domainCreateSchema.safeParse({ domain_url: '' });
 
       expect(result.success).toBe(false);
-      if (!result.success && result.error?.errors[0]) {
-        expect(result.error.errors[0].message).toBe(
+      if (!result.success && result.error?.issues[0]) {
+        expect(result.error.issues[0].message).toBe(
           'Please enter a valid domain (e.g., example.com or https://example.com)',
         );
       }
@@ -77,8 +77,8 @@ describe('Domain Create Schema', () => {
         const result = customSchema.safeParse({ domain_url: '' });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
 
@@ -92,8 +92,8 @@ describe('Domain Create Schema', () => {
         const result = customSchema.safeParse({ domain_url: '' });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(fieldErrorMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(fieldErrorMessage);
         }
       });
     });
@@ -139,8 +139,8 @@ describe('Domain Create Schema', () => {
         const result = customSchema.safeParse({ domain_url: 'example.com' });
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customErrorMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customErrorMessage);
         }
       });
     });

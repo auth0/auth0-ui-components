@@ -7,6 +7,23 @@
 import { z } from 'zod';
 
 /**
+ * Types a factory's result as `ZodOptional` so object keys stay optional in the inferred type.
+ * Factories return either the required or the optional schema depending on options; zod 4
+ * infers a required key for that union, where zod 3 inferred an optional one. This keeps the
+ * zod 3 inferred form types; runtime validation is unchanged.
+ *
+ * The cast is type-only: a required result is still the inner schema at runtime, so do not call
+ * `ZodOptional` members such as `.unwrap()` on it.
+ * @internal
+ * @param build - Schema factory to wrap.
+ * @returns The factory, typed to return an optional schema.
+ */
+const keyOptional =
+  <A extends unknown[], S extends z.ZodType>(build: (...args: A) => S) =>
+  (...args: A) =>
+    build(...args) as unknown as z.ZodOptional<S>;
+
+/**
  * Options for string field validation.
  * @internal
  */
@@ -75,7 +92,7 @@ export interface FieldOptions {
  * @param options - Validation options for the string schema
  * @returns Configured Zod string schema
  */
-export const createStringSchema = (options: StringValidationOptions = {}) => {
+export const createStringSchema = keyOptional((options: StringValidationOptions = {}) => {
   const { required = true, regex, minLength, maxLength, errorMessage } = options;
 
   // Start with base schema
@@ -115,12 +132,12 @@ export const createStringSchema = (options: StringValidationOptions = {}) => {
         return true;
       },
       {
-        message: errorMessage || 'Invalid format',
+        error: errorMessage || 'Invalid format',
       },
     );
-};
+});
 
-export const createLogoSchema = (options: LogoValidationOptions = {}) => {
+export const createLogoSchema = keyOptional((options: LogoValidationOptions = {}) => {
   const { required = false, regex, errorMessage } = options;
 
   const message = errorMessage || 'Please enter a valid HTTP';
@@ -131,23 +148,23 @@ export const createLogoSchema = (options: LogoValidationOptions = {}) => {
       : z
           .string()
           .optional()
-          .refine((val) => !val || regex.test(val), { message });
+          .refine((val) => !val || regex.test(val), { error: message });
   }
 
   // Default URL validation
   const urlValidator = (val: string) => {
-    const isValidUrl = z.string().url().safeParse(val).success;
+    const isValidUrl = z.url().safeParse(val).success;
     const isHttpProtocol = val.startsWith('http://') || val.startsWith('https://');
     return isValidUrl && isHttpProtocol;
   };
 
   return required
-    ? z.string().min(1, message).refine(urlValidator, { message })
+    ? z.string().min(1, message).refine(urlValidator, { error: message })
     : z
         .string()
         .optional()
-        .refine((val) => !val || urlValidator(val), { message });
-};
+        .refine((val) => !val || urlValidator(val), { error: message });
+});
 
 /**
  * Regex pattern for validating domain URLs in a flexible way
@@ -178,7 +195,7 @@ export const PEM_CERTIFICATE_REGEX =
 /** Matches inline XML content (leading `<`) or an http(s) URL. */
 export const XML_OR_URL_REGEX = /^\s*(?:<|https?:\/\/)/i;
 
-export const createDomainSchema = (options: DomainValidationOptions = {}) => {
+export const createDomainSchema = keyOptional((options: DomainValidationOptions = {}) => {
   const { required = true, regex, errorMessage } = options;
 
   const message =
@@ -190,27 +207,31 @@ export const createDomainSchema = (options: DomainValidationOptions = {}) => {
       : z
           .string()
           .optional()
-          .refine((val) => !val || regex.test(val), { message });
+          .refine((val) => !val || regex.test(val), { error: message });
   }
 
   const matchesDomain = (val: string) => BARE_DOMAIN_REGEX.test(val);
 
   return required
-    ? z.string().min(1, message).transform(stripDomainProtocol).refine(matchesDomain, { message })
+    ? z
+        .string()
+        .min(1, message)
+        .transform(stripDomainProtocol)
+        .refine(matchesDomain, { error: message })
     : z
         .string()
         .optional()
         .transform((val) => (val ? stripDomainProtocol(val) : val))
-        .refine((val) => !val || matchesDomain(val), { message });
-};
+        .refine((val) => !val || matchesDomain(val), { error: message });
+});
 
-export const createBooleanSchema = (options: BooleanFieldOptions = {}) => {
+export const createBooleanSchema = keyOptional((options: BooleanFieldOptions = {}) => {
   const schema = z.boolean({
-    errorMap: () => ({ message: options.errorMessage || 'Invalid boolean value' }),
+    error: () => options.errorMessage || 'Invalid boolean value',
   });
 
   return options.required === false ? schema.optional() : schema;
-};
+});
 
 /**
  * Creates a Zod enum schema restricted to a fixed set of allowed values.
@@ -221,16 +242,18 @@ export const createBooleanSchema = (options: BooleanFieldOptions = {}) => {
  * @param options - Validation options for the enum schema
  * @returns Configured Zod enum schema
  */
-export const createEnumSchema = <const T extends readonly [string, ...string[]]>(
-  values: T,
-  options: EnumValidationOptions = {},
-) => {
-  const { required = true, errorMessage } = options;
-  const message = errorMessage || `Please select a valid option (${values.join(', ')})`;
-  const schema = z.enum(values, { errorMap: () => ({ message }) });
+export const createEnumSchema = keyOptional(
+  <const T extends readonly [string, ...string[]]>(
+    values: T,
+    options: EnumValidationOptions = {},
+  ) => {
+    const { required = true, errorMessage } = options;
+    const message = errorMessage || `Please select a valid option (${values.join(', ')})`;
+    const schema = z.enum(values, { error: () => message });
 
-  return required ? schema : schema.optional();
-};
+    return required ? schema : schema.optional();
+  },
+);
 
 export const COMMON_FIELD_CONFIGS = {
   domain: {
@@ -301,27 +324,25 @@ export const createFieldSchema = (
  * @param customError - Fallback error message when options.errorMessage is absent
  * @returns Zod schema that normalizes then validates a bare domain
  */
-export const createDomainFieldSchema = (
-  fieldConfig: FieldConfig,
-  options: FieldOptions = {},
-  customError?: string,
-) => {
-  const required = options.required ?? false;
-  const regex = options.regex ?? fieldConfig.regex;
-  const message = options.errorMessage ?? customError ?? fieldConfig.defaultError;
-  const matchesDomain = (val: string) => !regex || regex.test(val);
+export const createDomainFieldSchema = keyOptional(
+  (fieldConfig: FieldConfig, options: FieldOptions = {}, customError?: string) => {
+    const required = options.required ?? false;
+    const regex = options.regex ?? fieldConfig.regex;
+    const message = options.errorMessage ?? customError ?? fieldConfig.defaultError;
+    const matchesDomain = (val: string) => !regex || regex.test(val);
 
-  if (required) {
+    if (required) {
+      return z
+        .string()
+        .min(1, message)
+        .transform(stripDomainProtocol)
+        .refine(matchesDomain, { error: message });
+    }
+
     return z
       .string()
-      .min(1, message)
-      .transform(stripDomainProtocol)
-      .refine(matchesDomain, { message });
-  }
-
-  return z
-    .string()
-    .optional()
-    .transform((val) => (val ? stripDomainProtocol(val) : val))
-    .refine((val) => !val || matchesDomain(val), { message });
-};
+      .optional()
+      .transform((val) => (val ? stripDomainProtocol(val) : val))
+      .refine((val) => !val || matchesDomain(val), { error: message });
+  },
+);

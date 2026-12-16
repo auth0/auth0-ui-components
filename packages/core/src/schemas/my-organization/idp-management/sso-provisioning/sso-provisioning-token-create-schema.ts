@@ -44,7 +44,7 @@ export const createProvisioningCreateTokenSchema = (
     })
     .superRefine((values, ctx) => {
       const addError = (message: string) =>
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['tokenLifetime'], message });
+        ctx.addIssue({ code: 'custom', path: ['tokenLifetime'], message });
 
       if (values.noExpiration) {
         if (rules.maxAllowedExpiry !== null) addError(messages.max);
