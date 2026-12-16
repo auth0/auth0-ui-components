@@ -31,6 +31,13 @@ describe('CopyableText', () => {
     expect(screen.getByText('test-value')).toBeInTheDocument();
   });
 
+  it('gives the code chip its own text colour so it stays readable on any host page', () => {
+    render(<CopyableText asCode value="org_123" />);
+    const chip = screen.getByText('org_123');
+    expect(chip.tagName).toBe('CODE');
+    expect(chip).toHaveClass('bg-background', 'text-foreground');
+  });
+
   it('renders a copy button with accessible label', () => {
     render(<CopyableText value="test-value" />);
     expect(screen.getByRole('button', { name: 'copy' })).toBeInTheDocument();
