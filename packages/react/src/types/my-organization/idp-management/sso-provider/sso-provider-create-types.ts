@@ -153,8 +153,6 @@ export interface ProviderConfigureFieldsProps
   isLoginSettingsReadOnly?: boolean;
   /** Show the SAML "Sign request" option; hiding it keeps the existing value. Defaults to `true`. */
   showSignRequest?: boolean;
-  /** Connection source selector for SAML and ADFS forms: radio group (default) or tabs. */
-  connectionSourceSelector?: 'radio' | 'tabs';
   showServiceProviderFields?: boolean;
   showThirdPartyAccess?: boolean;
   isThirdPartyAccessReadOnly?: boolean;

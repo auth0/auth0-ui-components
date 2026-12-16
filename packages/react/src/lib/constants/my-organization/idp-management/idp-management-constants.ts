@@ -60,11 +60,6 @@ export const SAML_BINDING_METHOD_FIELD = {
 
 export const SAML_CONNECTION_SOURCES = ['meta_data_url', 'meta_data_file'] as const;
 
-export const SAML_CONNECTION_SOURCE_TAB_LABEL_KEYS = {
-  meta_data_url: 'fields.common.connection_method.automatic',
-  meta_data_file: 'fields.common.connection_method.manual',
-} as const;
-
 export const PING_FEDERATE_HELP_LINKS = {
   sign_request: 'domain/pem?cert=connection',
 } as const;

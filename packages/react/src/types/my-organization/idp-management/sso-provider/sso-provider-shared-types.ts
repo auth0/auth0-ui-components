@@ -31,11 +31,8 @@ export type SamlRequestSettingsFormValues = Pick<
 
 export type SamlConnectionSource = 'meta_data_url' | 'meta_data_file';
 
-export type ConnectionSourceSelectorVariant = 'radio' | 'tabs';
-
 export interface SsoConnectionSourceSelectorProps {
   messageKey: string;
-  variant?: ConnectionSourceSelectorVariant;
   readOnly?: boolean;
   panels?: Partial<Record<SamlConnectionSource, React.ReactNode>>;
   customMessages?: Partial<Record<string, unknown>>;
@@ -43,7 +40,6 @@ export interface SsoConnectionSourceSelectorProps {
 
 export interface SsoSamlConnectionFieldsProps {
   readOnly?: boolean;
-  sourceSelector?: ConnectionSourceSelectorVariant;
   customMessages?: Partial<Record<string, unknown>>;
 }
 
@@ -116,7 +112,6 @@ export interface UseServiceProviderValuesOptions {
 
 export interface SsoAdfsConnectionFieldsProps {
   readOnly?: boolean;
-  sourceSelector?: ConnectionSourceSelectorVariant;
   customMessages?: Partial<Record<string, unknown>>;
 }
 

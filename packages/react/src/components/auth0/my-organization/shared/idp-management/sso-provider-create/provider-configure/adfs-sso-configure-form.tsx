@@ -37,7 +37,6 @@ export const AdfsProviderForm = React.forwardRef<AdfsConfigureFormHandle, AdfsCo
       className,
       onFormDirty,
       idpConfig,
-      connectionSourceSelector = 'radio',
       mode = 'create',
       showThirdPartyAccess = false,
       isThirdPartyAccessReadOnly = false,
@@ -77,11 +76,7 @@ export const AdfsProviderForm = React.forwardRef<AdfsConfigureFormHandle, AdfsCo
     return (
       <Form {...form}>
         <div className={cn('space-y-6', className)}>
-          <SsoAdfsConnectionFields
-            readOnly={readOnly}
-            sourceSelector={connectionSourceSelector}
-            customMessages={customMessages}
-          />
+          <SsoAdfsConnectionFields readOnly={readOnly} customMessages={customMessages} />
 
           <CommonConfigureFields
             idpConfig={idpConfig}

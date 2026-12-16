@@ -19,13 +19,11 @@ import type { SsoSamlConnectionFieldsProps } from '@/types/my-organization/idp-m
  * `signInEndpoint` and `signingCert` in the surrounding form.
  * @param props - Component props.
  * @param props.readOnly - Disable editing.
- * @param props.sourceSelector - `radio` (default) or `tabs` (Automatic / Manual).
  * @param props.customMessages - Custom translation messages.
  * @returns JSX element
  */
 export function SsoSamlConnectionFields({
   readOnly = false,
-  sourceSelector = 'radio',
   customMessages = {},
 }: SsoSamlConnectionFieldsProps) {
   const certificate = useFileContentField<SamlpConfigureFormValues>('signingCert');
@@ -33,7 +31,6 @@ export function SsoSamlConnectionFields({
   return (
     <SsoConnectionSourceSelector
       messageKey="fields.samlp.meta_data_source"
-      variant={sourceSelector}
       readOnly={readOnly}
       customMessages={customMessages}
       panels={{

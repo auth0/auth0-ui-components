@@ -108,16 +108,14 @@ describe('SsoAdfsConnectionFields', () => {
     expect(screen.queryByText('fields.adfs.meta_data_url.label')).not.toBeInTheDocument();
   });
 
-  it('switches source with Automatic / Manual tabs', async () => {
-    const { form } = renderIn(<SsoAdfsConnectionFields sourceSelector="tabs" />);
+  it('switches source with the ADFS radio options', async () => {
+    const { form } = renderIn(<SsoAdfsConnectionFields />);
 
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
-      'fields.common.connection_method.automatic',
-      'fields.common.connection_method.manual',
-    ]);
-
-    await userEvent.click(tabs[1]!);
+    await userEvent.click(
+      screen.getByRole('radio', {
+        name: 'fields.adfs.meta_data_source.options.meta_data_file.label',
+      }),
+    );
 
     expect(form.getValues('meta_data_source')).toBe('meta_data_file');
     expect(screen.getByText('fields.adfs.federation_metadata_file.label')).toBeInTheDocument();
@@ -133,16 +131,16 @@ describe('selected files across source switches', () => {
   };
 
   it('keeps the ADFS federation metadata file visible after switching sources and back', async () => {
-    const { container } = renderIn(<SsoAdfsConnectionFields sourceSelector="tabs" />, {
+    const { container } = renderIn(<SsoAdfsConnectionFields />, {
       meta_data_source: 'meta_data_file',
       fedMetadataXml: '',
     });
     await selectFile(container, 'federation.xml');
     expect(screen.getByText('federation.xml')).toBeInTheDocument();
 
-    const [automatic, manual] = screen.getAllByRole('tab');
-    await userEvent.click(automatic!);
-    await userEvent.click(manual!);
+    const [metadataUrl, metadataFile] = screen.getAllByRole('radio');
+    await userEvent.click(metadataUrl!);
+    await userEvent.click(metadataFile!);
 
     expect(screen.getByText('federation.xml')).toBeInTheDocument();
   });
@@ -186,23 +184,12 @@ describe('SsoSamlRequestSettings options', () => {
   });
 });
 
-describe('connectionSourceSelector on the forms', () => {
-  it('renders tabs on the SAML-P form when set to tabs', () => {
-    renderWithProviders(<SamlpProviderForm idpConfig={null} connectionSourceSelector="tabs" />);
-
-    expect(screen.getAllByRole('tab')).toHaveLength(2);
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-  });
-
-  it('renders tabs on the ADFS form when set to tabs', () => {
-    renderWithProviders(<AdfsProviderForm idpConfig={null} connectionSourceSelector="tabs" />);
-
-    expect(screen.getAllByRole('tab')).toHaveLength(2);
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-  });
-
-  it('keeps the radio selector by default', () => {
-    renderWithProviders(<AdfsProviderForm idpConfig={null} />);
+describe('connection source on the forms', () => {
+  it.each([
+    ['SAML-P', SamlpProviderForm],
+    ['ADFS', AdfsProviderForm],
+  ])('renders the radio selector on the %s form', (_name, Form) => {
+    renderWithProviders(<Form idpConfig={null} />);
 
     expect(screen.getAllByRole('radio')).toHaveLength(2);
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();

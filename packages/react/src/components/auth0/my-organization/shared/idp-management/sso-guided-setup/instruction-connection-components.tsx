@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import type { InstructionContentProps } from '@/types/my-organization/idp-management/sso-guided-setup/sso-guided-setup-types';
 
 /**
- * Renders the strategy's connection form (Automatic / Manual tabs for SAML and ADFS).
+ * Renders the strategy's connection form.
  * @param props - Component props.
  * @param props.setup - Guided setup state; carries the form and its ref.
  * @returns JSX element, or `null` without a configure form.
@@ -28,14 +28,7 @@ export function InstructionConfigureConnection({ setup }: InstructionContentProp
     return null;
   }
 
-  return (
-    <ProviderConfigureFields
-      ref={configure.ref}
-      strategy={strategy}
-      connectionSourceSelector="tabs"
-      {...configure.props}
-    />
-  );
+  return <ProviderConfigureFields ref={configure.ref} strategy={strategy} {...configure.props} />;
 }
 
 /**
