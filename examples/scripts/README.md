@@ -20,7 +20,16 @@ An interactive CLI script that configures your Auth0 tenant with everything need
 
 3. **An Auth0 tenant** — Sign up at [auth0.com/signup](https://auth0.com/signup) if you don't have one. You can use an existing tenant — the script will only add what's missing without modifying your existing configuration.
 
-4. **Early-access organization features** — Listing, creating and deleting organizations needs the early-access organization features of the My Account and My Organization APIs to be enabled on your tenant. The script can't enable them; it checks for the My Organization scopes and warns if they are missing.
+4. **My Organization and My Account APIs activated** — The bootstrap can't activate them and stops if a selected API is missing. See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis).
+
+5. **Early-access organization features** — Listing, creating and deleting organizations needs the early-access organization features of the My Account and My Organization APIs to be enabled on your tenant. The script can't enable them; it checks for the My Organization scopes and warns if they are missing.
+
+### Activate the My Organization and My Account APIs
+
+1. In the [Auth0 Dashboard](https://manage.auth0.com/dashboard/), go to **Applications > APIs**.
+2. On the **My Account API** card, click **Activate**.
+3. On the **My Organization API** card (Early Access), click **Activate**. Activating it means you agree to the applicable Free Trial terms in Okta's Master Subscription Agreement.
+4. Confirm that both APIs now appear in the API list.
 
 ## Usage
 
@@ -194,7 +203,7 @@ If you prefer to configure your tenant manually, or if you are on a private-clou
 ### 2. Enable the My Organization API
 
 1. Navigate to [**Auth0 Dashboard > Applications > APIs**](https://manage.auth0.com/#/applications).
-2. Select **My Organization API** and ensure it is enabled for your tenant.
+2. Select **My Organization API** and ensure it is enabled for your tenant. See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis). See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis). See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis).
 
 ### 3. Configure Application Access
 

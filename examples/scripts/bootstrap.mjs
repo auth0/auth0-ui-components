@@ -34,6 +34,7 @@ import {
 } from "./utils/roles.mjs"
 import { applyOrgsChanges, applyOrgClientAccessChanges } from "./utils/orgs.mjs"
 import { applyOrgMemberChanges} from "./utils/members.mjs"
+import { preflightCliScopes } from "./utils/scope-check.mjs"
 import {
   applyPromptSettingsChanges,
   applyTenantSettingsChanges,
@@ -122,6 +123,7 @@ async function main() {
   await checkAuth0CLI()
   await validateAuth0Session(tenantName, clientId, clientSecret)
   const domain = await validateTenant(tenantName, clientId, clientSecret)
+  await preflightCliScopes()
   console.log("")
 
   // Step 2: Feature Selection

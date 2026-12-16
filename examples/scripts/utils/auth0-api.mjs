@@ -132,8 +132,8 @@ export function throwIfApiError(response, fallbackMessage) {
  */
 export async function isSessionValid(timeout = 10000) {
   try {
-    // Try a lightweight API call to check if session is valid
-    const { stdout } = await $({ timeout })`auth0 api get users --no-input`
+    // Try a lightweight API call to check if session is valid (needs read:clients, in BOOTSTRAP_SCOPES)
+    await $({ timeout })`auth0 api get clients?per_page=1 --no-input`
     return true
   } catch (e) {
     return false
