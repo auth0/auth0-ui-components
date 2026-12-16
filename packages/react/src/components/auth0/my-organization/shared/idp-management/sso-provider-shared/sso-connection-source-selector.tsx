@@ -47,6 +47,7 @@ export function SsoConnectionSourceSelector({
             <FormLabel className="text-label font-medium">{t(`${messageKey}.label`)}</FormLabel>
             <FormControl>
               <RadioGroup
+                aria-label={t(`${messageKey}.label`)}
                 value={field.value}
                 onValueChange={field.onChange}
                 disabled={readOnly}

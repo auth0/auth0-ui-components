@@ -56,6 +56,14 @@ describe('SsoSamlConnectionFields', () => {
     expect(screen.getByText('fields.samlp.cert.label')).toBeInTheDocument();
   });
 
+  it('names the source radio group with its label', () => {
+    renderIn(<SsoSamlConnectionFields />);
+
+    expect(
+      screen.getByRole('radiogroup', { name: 'fields.samlp.meta_data_source.label' }),
+    ).toBeInTheDocument();
+  });
+
   it('marks the source change as dirty', async () => {
     const { form } = renderIn(<SsoSamlConnectionFields />);
 
