@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 
 import { createMfaStepUpError } from '../../services/mfa-step-up/mfa-step-up-api-error';
-import { isNetworkError, isNotifiableError, resolveErrorMessage } from '../error-utils';
+import {
+  isNetworkError,
+  isNotifiableError,
+  isUnmetRequirementsError,
+  isUnmetRequirementsResponse,
+  readJsonBody,
+  resolveErrorMessage,
+} from '../error-utils';
 
 describe('isNotifiableError', () => {
   describe('falsy errors', () => {
@@ -179,5 +186,68 @@ describe('isNetworkError', () => {
         expect(isNetworkError(value)).toBe(false);
       },
     );
+  });
+});
+
+describe('readJsonBody', () => {
+  it('reads the JSON body of a response and leaves the response readable', async () => {
+    const response = new Response(JSON.stringify({ error: 'x' }), { status: 401 });
+
+    await expect(readJsonBody(response)).resolves.toEqual({ error: 'x' });
+    await expect(response.json()).resolves.toEqual({ error: 'x' });
+  });
+
+  it('returns undefined for a body that is not JSON', async () => {
+    await expect(readJsonBody(new Response('plain text'))).resolves.toBeUndefined();
+  });
+
+  it('returns undefined for a body that was read already', async () => {
+    const response = new Response('{}');
+    await response.text();
+
+    await expect(readJsonBody(response)).resolves.toBeUndefined();
+  });
+
+  it.each([null, undefined, {}, 'text'])(
+    'returns undefined for %s, which is not a response',
+    async (value) => {
+      await expect(readJsonBody(value)).resolves.toBeUndefined();
+    },
+  );
+});
+
+describe('unmet authentication requirements', () => {
+  const unmet = { error: 'unmet_authentication_requirements' };
+
+  it.each([unmet, { data: unmet }, Object.assign(new Error('x'), unmet)])(
+    'recognizes the error wherever the code sits',
+    (error) => {
+      expect(isUnmetRequirementsError(error)).toBe(true);
+    },
+  );
+
+  it.each([null, undefined, 'text', { error: 'invalid_grant' }])(
+    'does not take %s for it',
+    (error) => {
+      expect(isUnmetRequirementsError(error)).toBe(false);
+    },
+  );
+
+  it('recognizes a failed response whose body carries the code', async () => {
+    const response = new Response(JSON.stringify(unmet), { status: 401 });
+
+    await expect(isUnmetRequirementsResponse(response)).resolves.toBe(true);
+  });
+
+  it.each([
+    ['a successful response', new Response(JSON.stringify(unmet), { status: 200 })],
+    ['another OAuth error', new Response('{"error":"invalid_grant"}', { status: 401 })],
+    ['a plain-text 401', new Response('expired', { status: 401 })],
+  ])('does not take %s for it', async (_name, response) => {
+    await expect(isUnmetRequirementsResponse(response)).resolves.toBe(false);
+  });
+
+  it('does not take something that is not a response for it', async () => {
+    await expect(isUnmetRequirementsResponse(unmet)).resolves.toBe(false);
   });
 });

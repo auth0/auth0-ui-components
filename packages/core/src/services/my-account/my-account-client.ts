@@ -39,6 +39,7 @@ export function createMyAccountClient(
         telemetry,
         getComponent,
         disableTokenRequestQueue: config.disableTokenRequestQueue,
+        proxyUrl: config.proxyUrl,
       }),
     });
   }

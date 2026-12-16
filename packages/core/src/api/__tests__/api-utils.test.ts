@@ -201,6 +201,101 @@ describe('api-utils', () => {
       vi.unstubAllGlobals();
     });
 
+    describe('sending the user to the login of the proxy when a request needs a new login', () => {
+      const unmetBody = {
+        error: 'unmet_authentication_requirements',
+        error_description: 'User does not meet the required authentication assurance level',
+      };
+      const jsonResponse = (body: unknown, status = 401) =>
+        new Response(JSON.stringify(body), { status });
+
+      const setup = (response: Response, proxyUrl = 'https://app.test/') => {
+        const assign = vi.fn();
+        vi.stubGlobal('window', {
+          location: { pathname: '/profile', search: '?tab=mfa', hash: '#security', assign },
+        });
+        const customFetcher = vi.fn().mockResolvedValue(response);
+        const fetcher = createProxyFetcher({
+          telemetry: defaultTelemetry,
+          getComponent: mockGetComponent,
+          customFetcher,
+          proxyUrl,
+        });
+        return { fetcher, assign };
+      };
+
+      it('goes to /auth/login, back to this page, for a new login, and still returns the response', async () => {
+        const response = jsonResponse(unmetBody);
+        const { fetcher, assign } = setup(response);
+
+        const result = await fetcher('https://app.test/me/x', undefined, undefined);
+
+        expect(result).toBe(response);
+        expect(assign).toHaveBeenCalledTimes(1);
+        expect(String(assign.mock.calls[0]?.[0])).toBe(
+          'https://app.test/auth/login?returnTo=%2Fprofile%3Ftab%3Dmfa%23security&prompt=login',
+        );
+      });
+
+      it('asks the new login for the audience and scopes of the failed request, besides the default ones', async () => {
+        const { fetcher, assign } = setup(jsonResponse(unmetBody));
+
+        await fetcher('https://app.test/me/x', undefined, {
+          audience: 'https://tenant.test/me/',
+          scope: ['read:me:factors', 'openid'],
+        });
+
+        const params = new URL(String(assign.mock.calls[0]?.[0])).searchParams;
+        expect(params.get('audience')).toBe('https://tenant.test/me/');
+        expect(params.get('scope')?.split(' ')).toEqual([
+          'openid',
+          'profile',
+          'email',
+          'offline_access',
+          'read:me:factors',
+        ]);
+      });
+
+      it('sends no audience or scope when the request has none', async () => {
+        const { fetcher, assign } = setup(jsonResponse(unmetBody));
+
+        await fetcher('https://app.test/me/x', undefined, undefined);
+
+        const params = new URL(String(assign.mock.calls[0]?.[0])).searchParams;
+        expect([...params.keys()]).toEqual(['returnTo', 'prompt']);
+      });
+
+      it('keeps the path of the proxy URL', async () => {
+        const { fetcher, assign } = setup(jsonResponse(unmetBody), 'https://app.test/api');
+
+        await fetcher('https://app.test/api/me/x', undefined, undefined);
+
+        expect(String(assign.mock.calls[0]?.[0])).toMatch(
+          /^https:\/\/app\.test\/api\/auth\/login\?/,
+        );
+      });
+
+      it('leaves the body of the response readable', async () => {
+        const { fetcher } = setup(jsonResponse(unmetBody));
+
+        const result = await fetcher('https://app.test/me/x', undefined, undefined);
+
+        await expect(result.json()).resolves.toEqual(unmetBody);
+      });
+
+      it.each([
+        ['a plain-text 401', new Response('The access token has expired', { status: 401 })],
+        ['another OAuth error', jsonResponse({ error: 'invalid_grant' })],
+        ['a successful response', new Response('{}', { status: 200 })],
+      ])('does not log in again for %s', async (_name, response) => {
+        const { fetcher, assign } = setup(response);
+
+        await fetcher('https://app.test/me/x', undefined, undefined);
+
+        expect(assign).not.toHaveBeenCalled();
+      });
+    });
+
     it('sets content-type header to application/json when body is present', async () => {
       const mockFetch = stubFetch();
       const fetcher = createProxyFetcher({
