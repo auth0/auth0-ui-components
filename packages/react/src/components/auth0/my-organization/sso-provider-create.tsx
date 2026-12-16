@@ -297,7 +297,6 @@ function SsoProviderCreateView(props: SsoProviderCreateViewProps) {
           idpConfig: idpConfig ?? null,
           connectionName: details?.name,
           connectionNamePrefix,
-          connectionSourceSelector: 'tabs',
           showServiceProviderFields: false,
           customMessages: { fields: customMessages?.provider_configure?.fields },
           showThirdPartyAccess: false,

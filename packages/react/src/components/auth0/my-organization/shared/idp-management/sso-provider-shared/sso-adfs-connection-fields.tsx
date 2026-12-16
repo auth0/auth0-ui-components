@@ -16,13 +16,11 @@ import type { SsoAdfsConnectionFieldsProps } from '@/types/my-organization/idp-m
  * Connects ADFS by metadata URL or by uploading the federation metadata file.
  * @param props - Component props.
  * @param props.readOnly - Disable editing.
- * @param props.sourceSelector - `radio` (default) or `tabs` (Automatic / Manual).
  * @param props.customMessages - Custom translation messages.
  * @returns JSX element
  */
 export function SsoAdfsConnectionFields({
   readOnly = false,
-  sourceSelector = 'radio',
   customMessages = {},
 }: SsoAdfsConnectionFieldsProps) {
   const federationMetadata = useFileContentField<AdfsConfigureFormValues>('fedMetadataXml');
@@ -30,7 +28,6 @@ export function SsoAdfsConnectionFields({
   return (
     <SsoConnectionSourceSelector
       messageKey="fields.adfs.meta_data_source"
-      variant={sourceSelector}
       readOnly={readOnly}
       customMessages={customMessages}
       panels={{

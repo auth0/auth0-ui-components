@@ -1196,7 +1196,7 @@ describe('SsoProviderCreate', () => {
       expect(domainInput()).toHaveAttribute('readonly');
     });
 
-    describe('SAML and ADFS connection tabs', () => {
+    describe('SAML and ADFS connection source', () => {
       const openGuidedConfigure = async (
         user: ReturnType<typeof userEvent.setup>,
         strategyName: string,
@@ -1208,10 +1208,12 @@ describe('SsoProviderCreate', () => {
           await user.click(screen.getByRole('button', { name: /^next$/ }));
         }
       };
-      const tab = (name: 'automatic' | 'manual') =>
-        screen.getByRole('tab', { name: `fields.common.connection_method.${name}` });
+      const source = (strategy: 'samlp' | 'adfs', name: 'meta_data_url' | 'meta_data_file') =>
+        screen.getByRole('radio', {
+          name: `fields.${strategy}.meta_data_source.options.${name}.label`,
+        });
 
-      it('keeps the Automatic and Manual SAML values apart', async () => {
+      it('keeps the SAML metadata URL and manual values apart', async () => {
         const user = userEvent.setup();
         renderCreate();
         await openGuidedConfigure(user, 'Custom SAML');
@@ -1221,15 +1223,15 @@ describe('SsoProviderCreate', () => {
           screen.getByRole('textbox', { name: /fields\.samlp\.single_sign_on_login_url\.label/i });
 
         await user.type(metadataUrl(), 'https://idp.example.com/metadata');
-        await user.click(tab('manual'));
+        await user.click(source('samlp', 'meta_data_file'));
         await user.type(signInUrl(), 'https://idp.example.com/sso');
-        await user.click(tab('automatic'));
+        await user.click(source('samlp', 'meta_data_url'));
         expect(metadataUrl()).toHaveValue('https://idp.example.com/metadata');
-        await user.click(tab('manual'));
+        await user.click(source('samlp', 'meta_data_file'));
         expect(signInUrl()).toHaveValue('https://idp.example.com/sso');
       });
 
-      it('creates a SAML provider from the Automatic tab only', async () => {
+      it('creates a SAML provider from the selected source only', async () => {
         const createApi = mockCoreClient.getMyOrganizationApiClient().organization.identityProviders
           .create as ReturnType<typeof vi.fn>;
         createApi.mockResolvedValueOnce({ ...CREATED_PROVIDER, strategy: 'samlp' });
@@ -1240,12 +1242,12 @@ describe('SsoProviderCreate', () => {
           screen.getByRole('textbox', { name: /fields\.samlp\.meta_data_url\.label/i }),
           'https://idp.example.com/metadata',
         );
-        await user.click(tab('manual'));
+        await user.click(source('samlp', 'meta_data_file'));
         await user.type(
           screen.getByRole('textbox', { name: /fields\.samlp\.single_sign_on_login_url\.label/i }),
           'https://idp.example.com/sso',
         );
-        await user.click(tab('automatic'));
+        await user.click(source('samlp', 'meta_data_url'));
 
         await user.click(screen.getByRole('button', { name: /^create_provider$/ }));
         await user.click(await screen.findByRole('button', { name: 'create_modal.proceed' }));
@@ -1256,7 +1258,7 @@ describe('SsoProviderCreate', () => {
         expect(body).not.toContain('https://idp.example.com/sso');
       });
 
-      it('shows the ADFS Automatic and Manual tabs and keeps the Automatic values', async () => {
+      it('shows the ADFS source as radios and keeps the ADFS URL values', async () => {
         const user = userEvent.setup();
         renderCreate();
         await openGuidedConfigure(user, 'ADFS');
@@ -1264,8 +1266,8 @@ describe('SsoProviderCreate', () => {
           screen.getByRole('textbox', { name: /fields\.adfs\.meta_data_url\.label/i });
 
         await user.type(server(), 'https://adfs.example.com');
-        await user.click(tab('manual'));
-        await user.click(tab('automatic'));
+        await user.click(source('adfs', 'meta_data_file'));
+        await user.click(source('adfs', 'meta_data_url'));
 
         expect(server()).toHaveValue('https://adfs.example.com');
       });

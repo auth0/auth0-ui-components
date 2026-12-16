@@ -46,7 +46,7 @@ describe('SsoSamlConnectionFields', () => {
     expect(screen.queryByText('fields.samlp.meta_data_url.label')).not.toBeInTheDocument();
   });
 
-  it('switches source with the radio selector by default', async () => {
+  it('switches source with the radio selector', async () => {
     const { form } = renderIn(<SsoSamlConnectionFields />);
 
     expect(screen.getAllByRole('radio')).toHaveLength(2);
@@ -56,50 +56,24 @@ describe('SsoSamlConnectionFields', () => {
     expect(screen.getByText('fields.samlp.cert.label')).toBeInTheDocument();
   });
 
-  it('switches source with tabs when sourceSelector is tabs', async () => {
-    const { form } = renderIn(<SsoSamlConnectionFields sourceSelector="tabs" />);
+  it('names the source radio group with its label', () => {
+    renderIn(<SsoSamlConnectionFields />);
 
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-    const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
-      'fields.common.connection_method.automatic',
-      'fields.common.connection_method.manual',
-    ]);
-
-    await userEvent.click(tabs[1]!);
-
-    expect(form.getValues('meta_data_source')).toBe('meta_data_file');
-    expect(screen.getByText('fields.samlp.single_sign_on_login_url.label')).toBeInTheDocument();
+    expect(
+      screen.getByRole('radiogroup', { name: 'fields.samlp.meta_data_source.label' }),
+    ).toBeInTheDocument();
   });
 
-  it('marks the source change as dirty in both selectors', async () => {
-    const { form } = renderIn(<SsoSamlConnectionFields sourceSelector="tabs" />);
+  it('marks the source change as dirty', async () => {
+    const { form } = renderIn(<SsoSamlConnectionFields />);
 
-    await userEvent.click(screen.getAllByRole('tab')[1]!);
+    await userEvent.click(screen.getAllByRole('radio')[1]!);
 
     expect(form.getFieldState('meta_data_source').isDirty).toBe(true);
   });
 
-  it("renders the tab panel each tab controls, holding that source's fields", async () => {
-    renderIn(<SsoSamlConnectionFields sourceSelector="tabs" />);
-
-    const [automatic, manual] = screen.getAllByRole('tab');
-    const panel = screen.getByRole('tabpanel');
-
-    expect(automatic).toHaveAttribute('aria-controls', panel.id);
-    expect(panel).toContainElement(screen.getByText('fields.samlp.meta_data_url.label'));
-
-    await userEvent.click(manual!);
-    const manualPanel = screen.getByRole('tabpanel');
-
-    expect(manual).toHaveAttribute('aria-controls', manualPanel.id);
-    expect(manualPanel).toContainElement(
-      screen.getByText('fields.samlp.single_sign_on_login_url.label'),
-    );
-  });
-
   it('keeps the signing certificate visible after switching sources and back', async () => {
-    const { container } = renderIn(<SsoSamlConnectionFields sourceSelector="tabs" />, {
+    const { container } = renderIn(<SsoSamlConnectionFields />, {
       meta_data_source: 'meta_data_file',
     });
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -108,17 +82,17 @@ describe('SsoSamlConnectionFields', () => {
     });
     expect(screen.getByText('signing.pem')).toBeInTheDocument();
 
-    const [automatic, manual] = screen.getAllByRole('tab');
-    await userEvent.click(automatic!);
+    const [metadataUrl, manual] = screen.getAllByRole('radio');
+    await userEvent.click(metadataUrl!);
     await userEvent.click(manual!);
 
     expect(screen.getByText('signing.pem')).toBeInTheDocument();
   });
 
   it('disables the selector when read only', () => {
-    renderIn(<SsoSamlConnectionFields sourceSelector="tabs" readOnly />);
+    renderIn(<SsoSamlConnectionFields readOnly />);
 
-    screen.getAllByRole('tab').forEach((tab) => expect(tab).toBeDisabled());
+    screen.getAllByRole('radio').forEach((radio) => expect(radio).toBeDisabled());
   });
 });
 
