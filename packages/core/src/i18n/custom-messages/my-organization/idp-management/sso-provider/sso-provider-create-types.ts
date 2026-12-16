@@ -63,6 +63,11 @@ export interface ProviderFieldsMessages {
       label?: string;
       helper_text?: string;
     };
+    /** @deprecated No longer used; the connection source is chosen with radio buttons. */
+    connection_method?: {
+      automatic?: string;
+      manual?: string;
+    };
   };
 
   okta?: {
