@@ -38,7 +38,14 @@ function isAuthError(e) {
  * @param {number} timeout - Optional timeout in ms (default 30s)
  * @param {object} query - Optional query parameters, sent as -q key=value
  */
-export async function auth0ApiCall(method, endpoint, data = null, timeout = DEFAULT_API_TIMEOUT, query = null) {
+export async function auth0ApiCall(
+  method,
+  endpoint,
+  data = null,
+  timeout = DEFAULT_API_TIMEOUT,
+  query = null,
+  { quiet = false } = {}
+) {
   const args = ["api", method, endpoint, "--no-input"]
 
   if (data) {
@@ -66,7 +73,8 @@ export async function auth0ApiCall(method, endpoint, data = null, timeout = DEFA
       console.warn(`⚠️  Warning: Missing required scope for ${endpoint}. Some features may not be available.`)
       return null
     }
-    console.warn(`⚠️  Warning: API Call failed: ${e.message}`)
+    // quiet: the caller expects this call to fail and handles the error itself
+    if (!quiet) console.warn(`⚠️  Warning: API Call failed: ${e.message}`)
     throw e
   }
 }

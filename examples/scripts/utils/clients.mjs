@@ -851,8 +851,7 @@ async function fetchAssignedOrganizationIds(templateId) {
   }
 }
 
-const isNotFound = (value) =>
-  value?.statusCode === 404 || /\b404\b|not found/i.test(`${value?.stderr ?? ""} ${value?.message ?? ""}`)
+const isNotFound = (value) => value?.statusCode === 404 || /\b404\b/.test(value?.stderr ?? "")
 
 /**
  * Find the template's admin role IDs that no longer exist on the tenant.
@@ -867,7 +866,7 @@ async function findDeletedRoleIds(assignedRoleIds, knownRoleIds) {
   const deleted = []
   for (const id of assignedRoleIds.filter((id) => !knownRoleIds.includes(id))) {
     try {
-      if (isNotFound(await auth0ApiCall("get", `roles/${id}`))) deleted.push(id)
+      if (isNotFound(await auth0ApiCall("get", `roles/${id}`, null, undefined, null, { quiet: true }))) deleted.push(id)
     } catch (e) {
       if (isNotFound(e)) deleted.push(id)
     }
@@ -1161,7 +1160,7 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
         "put",
         `organizations/${orgId}/organization-templates/${template.id}`
       )
-      if (assigned?.statusCode >= 400) {
+      if (assigned?.statusCode >= 400 && assigned.statusCode !== 409) {
         throw new Error(
           `Could not assign it to the demo organization: ${assigned.message || assigned.error}`
         )
