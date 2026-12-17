@@ -2,7 +2,7 @@
 
 We ship **auth0-ui-components**, a library of pre-built React components for Auth0's My Organization and My Account self-service UIs. In practice that means drop-in components for org self-service: display name, branding, members, SSO, and more, all wired to live Auth0 APIs with no backend code required from the consumer.
 
-Unit tests cover rendering, validation, and component logic well, but they stub the API layer, so they can never prove a real token was issued, a real API call went through, or that a write actually landed. This suite covers that gap, and nothing more: every test here exists because something in it can't be faked. If a mock would do, it doesn't belong here.
+Unit tests cover rendering, validation, and component logic well, but they stub the API layer, so they can never prove a real token was issued, a real API call went through, or that a write actually landed. This suite covers that gap, and nothing more: every test here protects behaviour that could break in production while the unit tests still pass. That means real workflows, real backend edge cases, real auth and real persistence. If the browser alone decides the outcome, it doesn't belong here.
 
 This doc explains the key design decisions: how the run is structured, how we handled token rotation, and what tradeoffs shaped the approach.
 
