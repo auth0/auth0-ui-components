@@ -46,6 +46,7 @@ export interface UserMfaEnrollmentMessages {
 }
 
 export interface UserMfaVerifyMessages {
+  otp_label?: string;
   verifying_text?: string;
   resend_prompt?: string;
   resend?: string;

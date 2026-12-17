@@ -107,12 +107,17 @@ export function useUserMFA({
       }
       const error = normalizeError(err, {
         resolver: (code) => {
-          const key = ERROR_CODE_TRANSLATION_KEYS[code];
+          const key = ERROR_CODE_TRANSLATION_KEYS[code.trim().toLowerCase().replace(/\s+/g, '_')];
           if (!key) return undefined;
-          return t(`errors.${factor}.${key}`, {}, undefined);
+          const path = `errors.${factor}.${key}`;
+          const message = t(path, {}, undefined);
+          return message === path ? undefined : message;
         },
       });
-      showToast({ type: 'error', message: error.message });
+      showToast({
+        type: 'error',
+        message: error.message || t('notifications.factor_enroll_error'),
+      });
     },
     [handleError, t],
   );

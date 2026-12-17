@@ -19,6 +19,14 @@ describe('OTPVerificationForm', () => {
       expect(inputs.length).toBeGreaterThan(0);
     });
 
+    it('should label the OTP input with a translation, not a missing key', () => {
+      renderWithProviders(<OTPVerificationForm {...createMockOTPVerificationFormProps()} />);
+
+      expect(document.querySelector('label[for="otp-input"]')).toHaveTextContent(
+        'enrollment.verify.otp_label',
+      );
+    });
+
     it('should display contact info', async () => {
       renderWithProviders(
         <OTPVerificationForm

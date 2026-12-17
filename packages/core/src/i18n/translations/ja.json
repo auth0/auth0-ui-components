@@ -1339,7 +1339,6 @@
         "invalid_request": "必須パラメーターがありません",
         "too_many_entities": "このユーザーのTOTPエンティティの数には上限があります。",
         "unsupported_challenge_type": "OTP Verifier がテナントで無効になっています。ダッシュボードの Guardian MFA セクションで「プッシュ通知」をオンにすると有効にできます（プッシュ通知にはOTPが含まれます）。",
-        "invalid_grant": "OTPコードが無効です",
         "invalid_code": "無効なコード"
       },
       "phone": {
@@ -1351,7 +1350,6 @@
       },
       "email": {
         "expired_token": "確認コードの有効期限が切れました",
-        "invalid_grant": "コードが無効です",
         "access_denied": "要求された認証機能が見つかりませんでした",
         "too_many_entities": "このユーザーのメールエンティティの数には上限があります。",
         "invalid_code": "無効なコード"
@@ -1448,14 +1446,16 @@
         "email": {
           "description": "今${name}に送信したワンタイムコードを入力してください。",
           "title": "メールアドレスを確認してください"
-        }
+        },
+        "otp_label": "ワンタイムパスコード"
       }
     },
     "notifications": {
       "factor_enroll_success": "認証方法が正常に登録されました。",
       "factor_remove_success": "認証方法が正常に削除されました。",
       "fetch_factors_error": "多要素認証の読み込みエラー！",
-      "factor_delete_error": "認証器の削除に失敗しました"
+      "factor_delete_error": "認証器の削除に失敗しました",
+      "factor_enroll_error": "この認証方法を追加できませんでした。もう一度お試しください。"
     }
   },
   "member_management": {

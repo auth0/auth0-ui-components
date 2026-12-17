@@ -15,7 +15,6 @@ interface UserMfaFactorErrorMessages {
   unsupported_challenge_type?: string;
   invalid_request?: string;
   invalid_code?: string;
-  invalid_grant?: string;
   bad_gateway?: string;
   authorization_pending?: string;
   invalid_phone_number?: string;
