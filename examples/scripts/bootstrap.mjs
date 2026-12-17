@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createApplyTracker } from "./utils/apply-tracker.mjs"
 import {
   applyDashboardClientChanges,
   applyMyOrgClientGrantChanges,
@@ -46,6 +47,9 @@ import {
 } from "./utils/validation.mjs"
 
 const KNOWN_FLAGS = ["--client-id", "--client-secret"]
+
+// Set once the apply phase starts, so the top-level handler can say what was applied.
+let applyTracker = null
 
 // ============================================================================
 // Main Bootstrap Flow
@@ -208,81 +212,113 @@ async function main() {
   // Step 8: Apply Changes
   console.log("⚙️  Step 7: Applying Changes\n")
 
+  const { enableMyOrg, enableMyAccount } = featureConfig
+  // Same order as the steps below.
+  const tracker = (applyTracker = createApplyTracker([
+    plan.tenantConfig.settings,
+    plan.tenantConfig.prompts,
+    plan.connectionProfile,
+    plan.userAttributeProfile,
+    enableMyOrg && plan.resourceServer,
+    enableMyAccount && plan.myAccountResourceServer,
+    plan.clients.dashboard,
+    enableMyOrg && plan.clientGrants.myOrg,
+    enableMyAccount && plan.clientGrants.myAccount,
+    plan.connection,
+    enableMyOrg && plan.roles.admin,
+    enableMyOrg && plan.orgs,
+    enableMyOrg && plan.orgClientAccess,
+    enableMyOrg && plan.orgMembers,
+    enableMyOrg && plan.organizationTemplate,
+  ]))
+
   // 8a. Tenant Configuration
   console.log("Configuring Tenant...")
-  await applyTenantSettingsChanges(plan.tenantConfig.settings)
-  await applyPromptSettingsChanges(plan.tenantConfig.prompts)
+  await tracker.run(plan.tenantConfig.settings, () =>
+    applyTenantSettingsChanges(plan.tenantConfig.settings)
+  )
+  await tracker.run(plan.tenantConfig.prompts, () =>
+    applyPromptSettingsChanges(plan.tenantConfig.prompts)
+  )
   console.log("")
 
   // 8b. Profiles (needed for Dashboard Client)
   console.log("Configuring Profiles...")
-  const connectionProfile = await applyConnectionProfileChanges(
-    plan.connectionProfile
+  const connectionProfile = await tracker.run(plan.connectionProfile, () =>
+    applyConnectionProfileChanges(plan.connectionProfile)
   )
-  const userAttributeProfile = await applyUserAttributeProfileChanges(
-    plan.userAttributeProfile
+  const userAttributeProfile = await tracker.run(
+    plan.userAttributeProfile,
+    () => applyUserAttributeProfileChanges(plan.userAttributeProfile)
   )
   console.log("")
 
   // 8c. Resource Servers (conditionally based on enabled features)
   if (featureConfig.enableMyOrg) {
     console.log("Configuring My Organization API...")
-    await applyMyOrgResourceServerChanges(
-      plan.resourceServer,
-      domain
+    await tracker.run(plan.resourceServer, () =>
+      applyMyOrgResourceServerChanges(plan.resourceServer, domain)
     )
     console.log("")
   }
 
   if (featureConfig.enableMyAccount) {
     console.log("Configuring My Account API...")
-    await applyMyAccountResourceServerChanges(
-      plan.myAccountResourceServer,
-      domain
+    await tracker.run(plan.myAccountResourceServer, () =>
+      applyMyAccountResourceServerChanges(plan.myAccountResourceServer, domain)
     )
     console.log("")
   }
 
   // 8d. Dashboard Client
   console.log("Configuring Dashboard Client...")
-  const dashboardClient = await applyDashboardClientChanges(
+  const dashboardClient = await tracker.run(
     plan.clients.dashboard,
-    connectionProfile.id,
-    userAttributeProfile.id,
-    exampleType,
-    domain,
-    featureConfig.enableMyOrg ? MYORG_API_SCOPES : [],
-    plan.myAccountApiScopes,
-    featureConfig
+    async () => {
+      const client = await applyDashboardClientChanges(
+        plan.clients.dashboard,
+        connectionProfile.id,
+        userAttributeProfile.id,
+        exampleType,
+        domain,
+        featureConfig.enableMyOrg ? MYORG_API_SCOPES : [],
+        plan.myAccountApiScopes,
+        featureConfig
+      )
+      if (exampleType === "next-rwa") {
+        requireClientSecret(client, getDashboardClientName(exampleType))
+      }
+      return client
+    }
   )
-  if (exampleType === "next-rwa") {
-    requireClientSecret(dashboardClient, getDashboardClientName(exampleType))
-  }
   console.log("")
 
   // 8e. Grant Dashboard Client access to APIs (conditionally based on enabled features)
   console.log("Configuring Client Grants...")
   if (featureConfig.enableMyOrg) {
-    await applyMyOrgClientGrantChanges(
-      plan.clientGrants.myOrg,
-      domain,
-      dashboardClient.client_id
+    await tracker.run(plan.clientGrants.myOrg, () =>
+      applyMyOrgClientGrantChanges(
+        plan.clientGrants.myOrg,
+        domain,
+        dashboardClient.client_id
+      )
     )
   }
   if (featureConfig.enableMyAccount) {
-    await applyMyAccountClientGrantChanges(
-      plan.clientGrants.myAccount,
-      domain,
-      dashboardClient.client_id
+    await tracker.run(plan.clientGrants.myAccount, () =>
+      applyMyAccountClientGrantChanges(
+        plan.clientGrants.myAccount,
+        domain,
+        dashboardClient.client_id
+      )
     )
   }
   console.log("")
 
   // 8f. Database Connection
   console.log("Configuring Database Connection...")
-  const connection = await applyDatabaseConnectionChanges(
-    plan.connection,
-    dashboardClient.client_id
+  const connection = await tracker.run(plan.connection, () =>
+    applyDatabaseConnectionChanges(plan.connection, dashboardClient.client_id)
   )
   console.log("")
 
@@ -293,30 +329,51 @@ async function main() {
   if (featureConfig.enableMyOrg) {
     // 8g. Roles
     console.log("Configuring Roles...")
-    adminRole = await applyAdminRoleChanges(plan.roles.admin)
+    adminRole = await tracker.run(plan.roles.admin, () =>
+      applyAdminRoleChanges(plan.roles.admin)
+    )
     console.log("")
 
     // 8h. Orgs
     console.log("Creating Organization...")
-    org = await applyOrgsChanges(plan.orgs, connection.id)
-    await applyOrgClientAccessChanges(org.id, dashboardClient.client_id)
+    org = await tracker.run(plan.orgs, () =>
+      applyOrgsChanges(plan.orgs, connection.id)
+    )
+    await tracker.run(plan.orgClientAccess, () =>
+      applyOrgClientAccessChanges(org.id, dashboardClient.client_id)
+    )
     console.log("")
 
     // 8i. Org Members
     console.log("Adding Organization Members...")
     // eslint-disable-next-line no-unused-vars
-    const orgMember = await applyOrgMemberChanges(plan.orgMembers, org.id, connection.id, adminRole.id)
+    const orgMember = await tracker.run(plan.orgMembers, () =>
+      applyOrgMemberChanges(
+        plan.orgMembers,
+        org.id,
+        connection.id,
+        adminRole.id
+      )
+    )
     console.log("")
 
     // 8j. Default Organization Template (required to create organizations from My Account)
     console.log("Configuring Organization Template...")
-    await applyOrganizationTemplateChanges(plan.organizationTemplate, {
-      connectionProfileId: connectionProfile.id,
-      userAttributeProfileId: userAttributeProfile.id,
-      adminRoleId: adminRole.id,
-      orgId: org.id,
-      dashboardClientId: dashboardClient.client_id,
-    })
+    const templateResult = await tracker.run(plan.organizationTemplate, () =>
+      applyOrganizationTemplateChanges(plan.organizationTemplate, {
+        connectionProfileId: connectionProfile.id,
+        userAttributeProfileId: userAttributeProfile.id,
+        adminRoleId: adminRole.id,
+        orgId: org.id,
+        dashboardClientId: dashboardClient.client_id,
+      })
+    )
+    if (templateResult.error) {
+      tracker.softFail(
+        plan.organizationTemplate,
+        `${templateResult.error}. Creating organizations from My Account won't work until it is applied; fix the cause and re-run the bootstrap.`
+      )
+    }
     console.log("")
   }
 
@@ -329,6 +386,13 @@ async function main() {
     exampleType,
     featureConfig
   )
+
+  if (tracker.hasFailures()) {
+    console.log("\n⚠️  Bootstrap finished, but some steps were not applied:")
+    tracker.summaryLines().forEach((line) => console.log(line))
+    console.log("")
+    process.exit(1)
+  }
 
   // Done!
   console.log("\n✅ Bootstrap complete!\n")
@@ -396,5 +460,13 @@ function checkForChanges(plan) {
 // Run the main function
 main().catch((error) => {
   console.error("\n❌ Bootstrap failed:", error.message)
+  const summary = applyTracker?.summaryLines() ?? []
+  if (summary.length > 0) {
+    console.error("")
+    summary.forEach((line) => console.error(line))
+    console.error(
+      "\nRe-run the bootstrap to continue. Steps already applied are detected and skipped."
+    )
+  }
   process.exit(1)
 })

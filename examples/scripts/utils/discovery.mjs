@@ -314,6 +314,7 @@ export async function buildChangePlan(resources, domain, exampleType, featureCon
           adminRoleId: plan.roles.admin.existing?.id,
           orgId: plan.orgs.existing?.id,
           dashboardClientId: plan.clients.dashboard.existing?.client_id,
+          roleIds: resources.roles.map((role) => role.id),
         })
       : createChangeItem(ChangeAction.SKIP, {
           resource: "Organization Template",

@@ -876,6 +876,58 @@ async function fetchAssignedOrganizationIds(templateId) {
   }
 }
 
+const isNotFound = (value) => value?.statusCode === 404 || /\b404\b/.test(value?.stderr ?? "")
+const isConflict = (value) => value?.statusCode === 409 || /\b409\b/.test(value?.stderr ?? "")
+
+/**
+ * Assign the template to the organization.
+ * A 409 means it is already assigned, which is success. Depending on the CLI version
+ * the 409 comes back as a response body or as a thrown error, so both are handled.
+ * A missing scope throws (strictScope), since the empty success response would look the same.
+ * @param {string} orgId - The organization to assign the template to
+ * @param {string} templateId - The template to assign
+ */
+async function assignTemplateToOrg(orgId, templateId) {
+  let result
+  try {
+    result = await auth0ApiCall(
+      "put",
+      `organizations/${orgId}/organization-templates/${templateId}`,
+      null,
+      undefined,
+      null,
+      { quiet: true, strictScope: true }
+    )
+  } catch (e) {
+    if (isConflict(e)) return
+    throw new Error(`Could not assign it to the demo organization: ${e.stderr?.trim() || e.message}`)
+  }
+  if (result?.statusCode >= 400 && !isConflict(result)) {
+    throw new Error(`Could not assign it to the demo organization: ${result.message || result.error}`)
+  }
+}
+
+/**
+ * Find the template's admin role IDs that no longer exist on the tenant.
+ * IDs missing from the discovered roles are looked up, since the role list may be a single page.
+ * @param {string[]|undefined} assignedRoleIds - The template's admin_roles_assignment
+ * @param {string[]|undefined} knownRoleIds - IDs of the roles discovered on the tenant
+ * @returns {Promise<string[]>} The IDs to drop from the template
+ */
+async function findDeletedRoleIds(assignedRoleIds, knownRoleIds) {
+  if (!assignedRoleIds?.length || !knownRoleIds) return []
+
+  const deleted = []
+  for (const id of assignedRoleIds.filter((id) => !knownRoleIds.includes(id))) {
+    try {
+      if (isNotFound(await auth0ApiCall("get", `roles/${id}`, null, undefined, null, { quiet: true }))) deleted.push(id)
+    } catch (e) {
+      if (isNotFound(e)) deleted.push(id)
+    }
+  }
+  return deleted
+}
+
 const assignmentRestrictionsDrift = (template) =>
   Object.entries(DEMO_ASSIGNMENT_RESTRICTIONS)
     .filter(([key, value]) => template[key] !== value)
@@ -885,10 +937,17 @@ const assignmentRestrictionsDrift = (template) =>
  * Describe how another default template on the tenant differs from what the demo needs.
  * It is never changed, so these are only reported.
  */
-function describeForeignDefaultIssues(template, dashboardClientId) {
+async function describeForeignDefaultIssues(template, dashboardClientId, roleIds) {
   const issues = []
   if (!template.admin_roles_assignment?.length) {
     issues.push("it assigns no admin role (creating an organization needs one)")
+  } else {
+    const deletedRoleIds = await findDeletedRoleIds(template.admin_roles_assignment, roleIds)
+    if (deletedRoleIds.length > 0) {
+      issues.push(
+        `its admin roles include ${deletedRoleIds.length} deleted role(s) (${deletedRoleIds.join(", ")}), so creating an organization will fail`
+      )
+    }
   }
   if (template.organization_deletion_behavior !== DEMO_ORGANIZATION_DELETION_BEHAVIOR) {
     issues.push(
@@ -929,7 +988,8 @@ function describeForeignDefaultIssues(template, dashboardClientId) {
  * @param {object} refs - IDs that should be linked: connectionProfileId, userAttributeProfileId, adminRoleId, orgId, dashboardClientId
  */
 export async function checkOrganizationTemplateChanges(existingTemplates, refs) {
-  const { connectionProfileId, userAttributeProfileId, adminRoleId, orgId, dashboardClientId } = refs
+  const { connectionProfileId, userAttributeProfileId, adminRoleId, orgId, dashboardClientId, roleIds } =
+    refs
 
   if (existingTemplates === null) {
     return createChangeItem(ChangeAction.SKIP, {
@@ -948,7 +1008,7 @@ export async function checkOrganizationTemplateChanges(existingTemplates, refs) 
     (t) => t.is_default && t.name !== DEMO_ORGANIZATION_TEMPLATE_NAME
   )
   if (otherDefault && !existing?.is_default) {
-    const issues = describeForeignDefaultIssues(otherDefault, dashboardClientId)
+    const issues = await describeForeignDefaultIssues(otherDefault, dashboardClientId, roleIds)
     return createChangeItem(ChangeAction.SKIP, {
       resource: "Organization Template",
       name: DEMO_ORGANIZATION_TEMPLATE_NAME,
@@ -980,9 +1040,15 @@ export async function checkOrganizationTemplateChanges(existingTemplates, refs) 
     )
   }
   // Creating an organization needs a template that assigns an admin role.
-  if (!adminRoleId || !existing.admin_roles_assignment?.includes(adminRoleId)) {
+  const deletedRoleIds = await findDeletedRoleIds(existing.admin_roles_assignment, roleIds)
+  const adminRoleMissing = !adminRoleId || !existing.admin_roles_assignment?.includes(adminRoleId)
+  if (adminRoleMissing || deletedRoleIds.length > 0) {
     updates.adminRole = true
-    changes.push("Assign the admin role")
+    updates.deletedRoleIds = deletedRoleIds
+    if (deletedRoleIds.length > 0) {
+      changes.push(`Remove ${deletedRoleIds.length} deleted role(s) from the admin roles`)
+    }
+    if (adminRoleMissing) changes.push("Assign the admin role")
   }
   if (!connectionProfileId || existing.connection_profile_id !== connectionProfileId) {
     updates.connectionProfile = true
@@ -1040,7 +1106,9 @@ function buildTemplatePatch(updates, existing, refs) {
   }
   if (updates.adminRole && refs.adminRoleId) {
     // Keep any roles that were added to the template by hand.
-    patch.admin_roles_assignment = [...(existing.admin_roles_assignment ?? []), refs.adminRoleId]
+    const deleted = new Set(updates.deletedRoleIds ?? [])
+    const kept = (existing.admin_roles_assignment ?? []).filter((id) => !deleted.has(id))
+    patch.admin_roles_assignment = [...new Set([...kept, refs.adminRoleId])]
   }
   if (updates.connectionProfile && refs.connectionProfileId) {
     patch.connection_profile_id = refs.connectionProfileId
@@ -1081,10 +1149,10 @@ async function applyDiscoveryPolicy(templateId) {
 
 /**
  * Apply organization template changes and assign the template to the demo org.
- * Failures are reported as warnings so the rest of the bootstrap still completes.
+ * Failures are warned about and returned, so the rest of the bootstrap still runs.
  * @param {object} changePlan - Change item from checkOrganizationTemplateChanges
  * @param {object} refs - IDs to link: connectionProfileId, userAttributeProfileId, adminRoleId, orgId, dashboardClientId
- * @returns {Promise<object|null>} The organization template, or null when unavailable
+ * @returns {Promise<{template: object|null, error: string|null}>} The template, and the error when it failed
  */
 export async function applyOrganizationTemplateChanges(changePlan, refs) {
   const { connectionProfileId, userAttributeProfileId, adminRoleId, orgId, dashboardClientId } = refs
@@ -1092,13 +1160,13 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
   if (changePlan.action === ChangeAction.SKIP && !changePlan.existing) {
     const spinner = ora({ text: `Organization Template` }).start()
     spinner.warn(`Skipped Organization Template: ${changePlan.reason}`)
-    return null
+    return { template: null, error: null }
   }
 
   if (changePlan.action === ChangeAction.SKIP) {
     const spinner = ora({ text: `Organization Template is up to date` }).start()
     spinner.succeed()
-    return changePlan.existing
+    return { template: changePlan.existing, error: null }
   }
 
   const spinner = ora({ text: `Configuring default Organization Template` }).start()
@@ -1141,14 +1209,12 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
       spinner.start()
     }
 
-    if (orgId && assignOrg) {
-      await auth0ApiCall("put", `organizations/${orgId}/organization-templates/${template.id}`)
-    }
+    if (orgId && assignOrg) await assignTemplateToOrg(orgId, template.id)
 
     spinner.succeed(`Configured default Organization Template`)
-    return template
+    return { template, error: null }
   } catch (e) {
     spinner.warn(`Could not configure Organization Template: ${e.message}`)
-    return null
+    return { template: null, error: e.message }
   }
 }
