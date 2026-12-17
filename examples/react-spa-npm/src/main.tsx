@@ -25,7 +25,7 @@ function Auth0ProviderWithNavigate({ children }: { children: ReactNode }) {
       useMrrt={true}
       cacheLocation="localstorage"
       useRefreshTokens={true}
-      // interactiveErrorHandler="popup"
+      interactiveErrorHandler="popup"
       onRedirectCallback={(appState?: AppState) =>
         void navigate(appState?.returnTo ?? window.location.pathname, { replace: true })
       }
