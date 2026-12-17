@@ -126,6 +126,7 @@ delete:client_grants
 read:connections
 create:connections
 update:connections
+read:organization_connections
 create:organization_connections
 create:organization_members
 create:organization_member_roles
@@ -143,6 +144,7 @@ update:tenant_settings
 read:organization_templates
 create:organization_templates
 update:organization_templates
+read:organizations
 update:organizations
 read:organization_clients
 create:organization_clients
@@ -152,7 +154,7 @@ update:organization_clients
 If you need to manually authenticate the Auth0 CLI with these scopes:
 
 ```bash
-auth0 login --scopes "read:connection_profiles,create:connection_profiles,update:connection_profiles,read:user_attribute_profiles,create:user_attribute_profiles,update:user_attribute_profiles,read:client_grants,create:client_grants,update:client_grants,delete:client_grants,read:connections,create:connections,update:connections,create:organization_connections,create:organization_members,create:organization_member_roles,read:clients,create:clients,update:clients,read:client_keys,read:roles,create:roles,update:roles,read:resource_servers,create:resource_servers,update:resource_servers,update:tenant_settings,read:organization_templates,create:organization_templates,update:organization_templates,update:organizations,read:organization_clients,create:organization_clients,update:organization_clients"
+auth0 login --scopes "read:connection_profiles,create:connection_profiles,update:connection_profiles,read:user_attribute_profiles,create:user_attribute_profiles,update:user_attribute_profiles,read:client_grants,create:client_grants,update:client_grants,delete:client_grants,read:connections,create:connections,update:connections,read:organization_connections,create:organization_connections,create:organization_members,create:organization_member_roles,read:clients,create:clients,update:clients,read:client_keys,read:roles,create:roles,update:roles,read:resource_servers,create:resource_servers,update:resource_servers,update:tenant_settings,read:organization_templates,create:organization_templates,update:organization_templates,read:organizations,update:organizations,read:organization_clients,create:organization_clients,update:organization_clients"
 ```
 
 ## Generated Environment Variables
@@ -203,7 +205,7 @@ If you prefer to configure your tenant manually, or if you are on a private-clou
 ### 2. Enable the My Organization API
 
 1. Navigate to [**Auth0 Dashboard > Applications > APIs**](https://manage.auth0.com/#/applications).
-2. Select **My Organization API** and ensure it is enabled for your tenant. See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis). See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis). See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis).
+2. Select **My Organization API** and ensure it is enabled for your tenant. See [Activate the My Organization and My Account APIs](#activate-the-my-organization-and-my-account-apis).
 
 ### 3. Configure Application Access
 
