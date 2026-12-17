@@ -1,5 +1,7 @@
 import { $ } from "execa"
 
+import { isInsufficientScope } from "./scope-check.mjs"
+
 // Default timeout for API calls (30 seconds)
 const DEFAULT_API_TIMEOUT = 30000
 
@@ -126,16 +128,17 @@ export function throwIfApiError(response, fallbackMessage) {
 }
 
 /**
- * Check if the Auth0 CLI session is valid by making a simple API call
+ * Check if the Auth0 CLI session is valid by making a simple API call.
+ * A session whose token lacks a scope is still valid: the scope preflight reports the missing scope.
  * @param {number} timeout - Timeout in ms (default 10s for quick check)
  * @returns {Promise<boolean>} True if session is valid
  */
 export async function isSessionValid(timeout = 10000) {
   try {
-    // Try a lightweight API call to check if session is valid
-    const { stdout } = await $({ timeout })`auth0 api get users --no-input`
+    // Try a lightweight API call to check if session is valid (needs read:clients, in BOOTSTRAP_SCOPES)
+    await $({ timeout })`auth0 api get clients?per_page=1 --no-input`
     return true
   } catch (e) {
-    return false
+    return isInsufficientScope(e)
   }
 }
