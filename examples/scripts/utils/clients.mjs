@@ -852,6 +852,35 @@ async function fetchAssignedOrganizationIds(templateId) {
 }
 
 const isNotFound = (value) => value?.statusCode === 404 || /\b404\b/.test(value?.stderr ?? "")
+const isConflict = (value) => value?.statusCode === 409 || /\b409\b/.test(value?.stderr ?? "")
+
+/**
+ * Assign the template to the organization.
+ * A 409 means it is already assigned, which is success. Depending on the CLI version
+ * the 409 comes back as a response body or as a thrown error, so both are handled.
+ * A missing scope throws (strictScope), since the empty success response would look the same.
+ * @param {string} orgId - The organization to assign the template to
+ * @param {string} templateId - The template to assign
+ */
+async function assignTemplateToOrg(orgId, templateId) {
+  let result
+  try {
+    result = await auth0ApiCall(
+      "put",
+      `organizations/${orgId}/organization-templates/${templateId}`,
+      null,
+      undefined,
+      null,
+      { quiet: true, strictScope: true }
+    )
+  } catch (e) {
+    if (isConflict(e)) return
+    throw new Error(`Could not assign it to the demo organization: ${e.stderr?.trim() || e.message}`)
+  }
+  if (result?.statusCode >= 400 && !isConflict(result)) {
+    throw new Error(`Could not assign it to the demo organization: ${result.message || result.error}`)
+  }
+}
 
 /**
  * Find the template's admin role IDs that no longer exist on the tenant.
@@ -1155,17 +1184,7 @@ export async function applyOrganizationTemplateChanges(changePlan, refs) {
       spinner.start()
     }
 
-    if (orgId && assignOrg) {
-      const assigned = await auth0ApiCall(
-        "put",
-        `organizations/${orgId}/organization-templates/${template.id}`
-      )
-      if (assigned?.statusCode >= 400 && assigned.statusCode !== 409) {
-        throw new Error(
-          `Could not assign it to the demo organization: ${assigned.message || assigned.error}`
-        )
-      }
-    }
+    if (orgId && assignOrg) await assignTemplateToOrg(orgId, template.id)
 
     spinner.succeed(`Configured default Organization Template`)
     return { template, error: null }

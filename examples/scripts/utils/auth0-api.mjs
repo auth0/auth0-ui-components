@@ -37,6 +37,10 @@ function isAuthError(e) {
  * @param {object} data - Optional data payload
  * @param {number} timeout - Optional timeout in ms (default 30s)
  * @param {object} query - Optional query parameters, sent as -q key=value
+ * @param {object} options - Optional behavior flags
+ * @param {boolean} options.quiet - Skip the warning when the call fails (the caller handles it)
+ * @param {boolean} options.strictScope - Throw on a missing scope instead of returning null,
+ *   for calls whose empty success response would otherwise look the same as a denied one
  */
 export async function auth0ApiCall(
   method,
@@ -44,7 +48,7 @@ export async function auth0ApiCall(
   data = null,
   timeout = DEFAULT_API_TIMEOUT,
   query = null,
-  { quiet = false } = {}
+  { quiet = false, strictScope = false } = {}
 ) {
   const args = ["api", method, endpoint, "--no-input"]
 
@@ -70,6 +74,7 @@ export async function auth0ApiCall(
     }
     // For scope errors, return null gracefully (the feature may not be available)
     if (e.stderr?.includes("lacks scope") || e.stderr?.includes("insufficient_scope")) {
+      if (strictScope) throw e
       console.warn(`⚠️  Warning: Missing required scope for ${endpoint}. Some features may not be available.`)
       return null
     }
