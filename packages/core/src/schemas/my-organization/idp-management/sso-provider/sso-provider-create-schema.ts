@@ -470,6 +470,9 @@ export const createProviderSelectionSchema = (options: ProviderSelectionSchema =
   });
 };
 
+/** Upper bound on selectable domains */
+const MAX_DOMAINS = 100;
+
 /**
  * Creates a schema for Step 2: Provider Details
  * @param options - Configuration options
@@ -478,9 +481,11 @@ export const createProviderSelectionSchema = (options: ProviderSelectionSchema =
 export const createProviderDetailsSchema = (options: ProviderDetailsSchema = {}) => {
   const { name = {}, displayName = {}, domains = {} } = options;
   const domainsMessage = domains.errorMessage || 'Select at least one verified domain';
-  const domainsSchema = z.array(z.string(), {
-    error: (issue) => (issue.input === undefined ? domainsMessage : undefined),
-  });
+  const domainsSchema = z
+    .array(z.string(), {
+      error: (issue) => (issue.input === undefined ? domainsMessage : undefined),
+    })
+    .max(MAX_DOMAINS, `Select at most ${MAX_DOMAINS} domains`);
 
   return z.object({
     name: z

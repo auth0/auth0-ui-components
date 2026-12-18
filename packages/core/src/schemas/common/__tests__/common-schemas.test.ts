@@ -1298,4 +1298,13 @@ Kj6NrC+D6KoZ8g0kBz1x3rI8vMhGQ9z4oZ9x4Qw==
       });
     });
   });
+
+  describe('factory return types', () => {
+    it('should not expose ZodOptional-only members such as unwrap()', () => {
+      const schema = createBooleanSchema();
+
+      // @ts-expect-error unwrap() throws on the bare schema returned when required is not false
+      expect(() => schema.unwrap()).toThrow(TypeError);
+    });
+  });
 });

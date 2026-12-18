@@ -205,6 +205,13 @@ describe('SSO Provider Create Schema', () => {
       it('should accept at least one domain', () => {
         expect(schema.safeParse({ ...details, domains: ['acme.com'] }).success).toBe(true);
       });
+
+      it('should accept up to 100 domains and reject more', () => {
+        const domains = (n: number) => Array.from({ length: n }, (_, i) => `d${i}.com`);
+
+        expect(schema.safeParse({ ...details, domains: domains(100) }).success).toBe(true);
+        expect(schema.safeParse({ ...details, domains: domains(101) }).success).toBe(false);
+      });
     });
 
     describe('when domains are not required', () => {

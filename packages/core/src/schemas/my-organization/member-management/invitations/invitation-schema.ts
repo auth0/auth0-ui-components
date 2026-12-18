@@ -39,12 +39,14 @@ export const invitationListResponseSchema = z.object({
  * @internal
  */
 export const createInvitationSchema = z.object({
-  invitees: z.array(
-    z.object({
-      email: z.email(),
-      roles: z.array(z.string()).optional(),
-    }),
-  ),
+  invitees: z
+    .array(
+      z.object({
+        email: z.email(),
+        roles: z.array(z.string()).optional(),
+      }),
+    )
+    .max(10),
 });
 
 /**
