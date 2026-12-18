@@ -7,7 +7,6 @@
 
 import {
   ERROR_CODES,
-  getStatusCode,
   hasApiErrorBody,
   userOrganizationQueryKeys,
   UserOrganizationMappers,
@@ -82,11 +81,6 @@ export function useOrganizationCreateService({
           type: 'error',
           message: t('notifications.conflict_error', { organizationName: values.name }),
         });
-        return;
-      }
-
-      if ((getStatusCode(error) ?? 0) >= 500) {
-        showToast({ type: 'error', message: t('notifications.general_error') });
         return;
       }
 

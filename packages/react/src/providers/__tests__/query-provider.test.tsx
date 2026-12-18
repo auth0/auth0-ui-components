@@ -2,8 +2,9 @@ import { createMfaStepUpError as coreFailure } from '@auth0/universal-components
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 
+import { CoreClientContext } from '@/hooks/shared/use-core-client';
 import { useGateKeeperContext } from '@/providers/gate-keeper-context';
 import {
   QueryProvider,
@@ -12,6 +13,10 @@ import {
   DEFAULT_CACHE_CONFIG,
   DEFAULT_RETRY_CONFIG,
 } from '@/providers/query-provider';
+import { createMockCoreClient } from '@/tests/utils/__mocks__/core/core-client.mocks';
+import { mockToast } from '@/tests/utils/test-setup';
+
+const { mockedShowToast } = mockToast();
 
 describe('resolveCacheConfig', () => {
   it('should return default config when no user config provided', () => {
@@ -513,5 +518,80 @@ describe('QueryProvider GateKeeper integration', () => {
     const success = await act(() => result.current.gkCtx.onRetry?.());
 
     expect(success).toBe(false);
+  });
+});
+
+describe('QueryProvider mutation server errors', () => {
+  const coreClient = createMockCoreClient();
+  const wrapper = ({ children }: React.PropsWithChildren) => (
+    <CoreClientContext.Provider value={{ coreClient }}>
+      <QueryProvider>{children}</QueryProvider>
+    </CoreClientContext.Provider>
+  );
+  const apiError = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
+
+  beforeEach(() => {
+    mockedShowToast.mockClear();
+  });
+
+  const renderFailingMutation = (error: unknown) =>
+    renderHook(
+      () => {
+        const gkCtx = useGateKeeperContext();
+        const mutation = useMutation({ mutationFn: () => Promise.reject(error), retry: false });
+        return { gkCtx, mutation };
+      },
+      { wrapper },
+    );
+
+  it.each([500, 503])(
+    'shows the generic error toast when a mutation fails with %s',
+    async (status) => {
+      const { result } = renderFailingMutation(apiError(status));
+
+      act(() => result.current.mutation.mutate());
+
+      await waitFor(() => expect(result.current.mutation.isError).toBe(true));
+      expect(mockedShowToast).toHaveBeenCalledTimes(1);
+      expect(mockedShowToast).toHaveBeenCalledWith({ type: 'error', message: 'error.generic' });
+      expect(result.current.gkCtx.error).toBeNull();
+    },
+  );
+
+  it('leaves 4xx mutation errors to the component', async () => {
+    const { result } = renderFailingMutation(apiError(403));
+
+    act(() => result.current.mutation.mutate());
+
+    await waitFor(() => expect(result.current.mutation.isError).toBe(true));
+    expect(mockedShowToast).not.toHaveBeenCalled();
+  });
+
+  it('sends a failed step-up to GateKeeper without a toast', async () => {
+    const stepUpFailure = coreFailure('unavailable');
+    const { result } = renderFailingMutation(stepUpFailure);
+
+    act(() => result.current.mutation.mutate());
+
+    await waitFor(() => expect(result.current.gkCtx.error).toBe(stepUpFailure));
+    expect(mockedShowToast).not.toHaveBeenCalled();
+  });
+
+  it('does not toast for a 5xx query error, which GateKeeper shows', async () => {
+    const { result } = renderHook(
+      () => {
+        const gkCtx = useGateKeeperContext();
+        useQuery({
+          queryKey: ['server-error-query'],
+          queryFn: () => Promise.reject(apiError(500)),
+          retry: false,
+        });
+        return { gkCtx };
+      },
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.gkCtx.error).not.toBeNull());
+    expect(mockedShowToast).not.toHaveBeenCalled();
   });
 });

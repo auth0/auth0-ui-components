@@ -6,7 +6,11 @@
  * @internal
  */
 
-import { isMfaStepUpError, isNotifiableError } from '@auth0/universal-components-core';
+import {
+  getStatusCode,
+  isMfaStepUpError,
+  isNotifiableError,
+} from '@auth0/universal-components-core';
 import {
   MutationCache,
   type Query,
@@ -16,6 +20,7 @@ import {
 } from '@tanstack/react-query';
 import {
   useMemo,
+  useRef,
   useState,
   type Dispatch,
   type ReactElement,
@@ -23,6 +28,8 @@ import {
   type SetStateAction,
 } from 'react';
 
+import { showToast } from '@/components/auth0/shared/toast';
+import { useCoreClient } from '@/hooks/shared/use-core-client';
 import { GateKeeperContext } from '@/providers/gate-keeper-context';
 import type { QueryCacheConfig } from '@/types/cache-types';
 import type { QueryRetryConfig } from '@/types/retry-types';
@@ -117,6 +124,15 @@ function isGateKeeperError(query: Query): boolean {
   return !!query.state.error && !isNotifiableError(query.state.error);
 }
 
+/**
+ * Returns true if an error is a server error (5xx).
+ * @param error - The error from the failed request.
+ * @returns Whether the server failed the request.
+ */
+function isServerError(error: unknown): boolean {
+  return (getStatusCode(error) ?? 0) >= 500;
+}
+
 interface GateKeeperState {
   error: Error;
   onRetry: () => Promise<boolean>;
@@ -128,6 +144,7 @@ interface GateKeeperState {
  * @param cacheConfig - Cache configuration.
  * @param retryConfig - Retry configuration.
  * @param setGateKeeperState - Setter for GateKeeper context state.
+ * @param onMutationServerError - Called when a mutation fails with a server error (5xx).
  * @returns The configured QueryClient instance
  * @internal
  */
@@ -135,6 +152,7 @@ function createQueryClient(
   cacheConfig: Required<QueryCacheConfig>,
   retryConfig: ResolvedRetryConfig,
   setGateKeeperState: Dispatch<SetStateAction<GateKeeperState | null>>,
+  onMutationServerError: () => void,
 ): QueryClient {
   const queryClient = new QueryClient({
     queryCache: new QueryCache({
@@ -161,7 +179,12 @@ function createQueryClient(
     }),
     mutationCache: new MutationCache({
       onError: (error, variables, _context, mutation) => {
-        if (!isMfaStepUpError(error)) return;
+        if (!isMfaStepUpError(error)) {
+          // GateKeeper only replaces content for failed loads, and `handleError` skips 5xx because
+          // they are not notifiable, so a failed save would otherwise show nothing.
+          if (isServerError(error)) onMutationServerError();
+          return;
+        }
         const onRetry = async () => {
           try {
             await mutation.execute(variables);
@@ -228,11 +251,21 @@ export function QueryProvider({
   retryConfig,
 }: QueryProviderProps): ReactElement {
   const [gateKeeperState, setGateKeeperState] = useState<GateKeeperState | null>(null);
+  const { coreClient } = useCoreClient();
+  // The client is created once, so read the latest core client (and its language) when the error happens.
+  const coreClientRef = useRef(coreClient);
+  coreClientRef.current = coreClient;
+
   const [queryClient] = useState(() =>
     createQueryClient(
       resolveCacheConfig(cacheConfig),
       resolveRetryConfig(retryConfig),
       setGateKeeperState,
+      () => {
+        const translator = coreClientRef.current?.i18nService.translator('common');
+        if (!translator) return;
+        showToast({ type: 'error', message: translator('error.generic') });
+      },
     ),
   );
 

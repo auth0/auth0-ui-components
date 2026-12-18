@@ -167,23 +167,6 @@ describe('useOrganizationCreateService', () => {
       );
     });
 
-    it.each([500, 503])('shows the general error message for a %s server error', async (status) => {
-      createOrganization.mockRejectedValue(createApiError(status));
-      const { result } = render();
-
-      let success: boolean | undefined;
-      await act(async () => {
-        success = await result.current.createOrganization(values);
-      });
-
-      expect(success).toBe(false);
-      expect(mockedShowToast).toHaveBeenCalledTimes(1);
-      expect(mockedShowToast).toHaveBeenCalledWith({
-        type: 'error',
-        message: 'notifications.general_error',
-      });
-    });
-
     it('uses the shared error handler for other errors', async () => {
       createOrganization.mockRejectedValue(createApiError(403));
       const { result } = render();
