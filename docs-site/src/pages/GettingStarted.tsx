@@ -349,6 +349,11 @@ resolve: {
                 </li>
                 <li className="flex items-center">
                   <code className="text-sm bg-white px-3 py-1 rounded border">
+                    @tanstack/react-query ^4.0.0 || ^5.0.0
+                  </code>
+                </li>
+                <li className="flex items-center">
+                  <code className="text-sm bg-white px-3 py-1 rounded border">
                     tailwindcss ^3.0.0 || ^4.0.0
                   </code>
                 </li>
@@ -364,11 +369,11 @@ resolve: {
               tabs={[
                 {
                   label: 'npm',
-                  code: 'npm install react react-dom react-hook-form tailwindcss @auth0/auth0-react',
+                  code: 'npm install react react-dom react-hook-form @tanstack/react-query tailwindcss @auth0/auth0-react',
                 },
                 {
                   label: 'pnpm',
-                  code: 'pnpm add react react-dom react-hook-form tailwindcss @auth0/auth0-react',
+                  code: 'pnpm add react react-dom react-hook-form @tanstack/react-query tailwindcss @auth0/auth0-react',
                 },
               ]}
               language="bash"
@@ -398,6 +403,11 @@ resolve: {
                 </li>
                 <li className="flex items-center">
                   <code className="text-sm bg-white px-3 py-1 rounded border">
+                    @tanstack/react-query ^4.0.0 || ^5.0.0
+                  </code>
+                </li>
+                <li className="flex items-center">
+                  <code className="text-sm bg-white px-3 py-1 rounded border">
                     tailwindcss ^3.0.0 || ^4.0.0
                   </code>
                 </li>
@@ -413,11 +423,11 @@ resolve: {
               tabs={[
                 {
                   label: 'npm',
-                  code: 'npm install react react-dom react-hook-form tailwindcss @auth0/nextjs-auth0',
+                  code: 'npm install react react-dom react-hook-form @tanstack/react-query tailwindcss @auth0/nextjs-auth0',
                 },
                 {
                   label: 'pnpm',
-                  code: 'pnpm add react react-dom react-hook-form tailwindcss @auth0/nextjs-auth0',
+                  code: 'pnpm add react react-dom react-hook-form @tanstack/react-query tailwindcss @auth0/nextjs-auth0',
                 },
               ]}
               language="bash"
@@ -796,6 +806,89 @@ export default function OrganizationManagementPage() {
               </tr>
               <tr>
                 <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  mfaStepUpSettings
+                </td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  <code className="text-xs">MfaStepUpSettings</code>
+                </td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  Customizes the MFA step-up dialog: hide steps, add your own screens, and style it.
+                  See{' '}
+                  <a href="/with-mfa-step-up" className="text-blue-600 hover:underline">
+                    withMfaStepUp
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  retryConfig
+                </td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  <code className="text-xs">QueryRetryConfig</code>
+                </td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  Controls TanStack Query retries (3 for reads, 1 for writes by default). Set{' '}
+                  <code className="text-xs">{'{ enabled: false }'}</code> to turn retries off. See
+                  below.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  disableTokenRequestQueue
+                </td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  <code className="text-xs">boolean</code>
+                </td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  Turns off the components' token request queue. Set it if your app queues its own
+                  token requests.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  disablePermissionEnforcement
+                </td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  <code className="text-xs">boolean</code>
+                </td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  All permission-gated features are enabled, and the permissions API is not called.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  telemetry
+                </td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  <code className="text-xs">boolean</code>
+                </td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  Defaults to <code className="text-xs">true</code>. Adds an{' '}
+                  <code className="text-xs">Auth0-Client</code> header to requests, with the
+                  component, the library version and the framework. Set{' '}
+                  <code className="text-xs">false</code> to turn it off.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                  previewMode
+                </td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  <code className="text-xs">boolean</code>
+                </td>
+                <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                <td className="px-4 py-2 text-sm text-gray-500">
+                  Skips creating the API clients, so components can be shown with mock data, as the
+                  docs do. Do not use it in an app that talks to Auth0.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
                   loader
                 </td>
                 <td className="px-4 py-2 text-sm text-gray-500">
@@ -843,6 +936,22 @@ export default function OrganizationManagementPage() {
                   <td className="px-4 py-2 text-sm text-gray-500">
                     URL to your authentication proxy server for server-side authentication (e.g.,
                     "/api/auth"). Required for RWA/Next.js mode.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    fetcher
+                  </td>
+                  <td className="px-4 py-2 text-sm text-gray-500">
+                    <code className="text-xs">
+                      {'(url, init?, authParams?) => Promise<Response>'}
+                    </code>
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">
+                    Sends the requests instead of <code className="text-xs">fetch</code>, for
+                    example to add your own headers. It receives the audience and scope of the
+                    request as <code className="text-xs">authParams</code>.
                   </td>
                 </tr>
               </tbody>
@@ -1493,6 +1602,395 @@ export default function OrganizationManagementPage() {
   cacheConfig={{ enabled: false }}
 >
   <SensitiveFlow />
+</Auth0ComponentProvider>`,
+              },
+            ]}
+          />
+        </div>
+        {/* Retry Config */}
+        <div className="mt-6">
+          <h3 className="text-lg font-medium text-gray-900 mb-3">retryConfig</h3>
+          <p className="text-gray-600 mb-4">
+            Controls how many times a failed request is tried again. Reads are tried again up to 3
+            times with growing delays, and writes once. A failed MFA step-up is not tried again.
+          </p>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border border-gray-200 rounded-lg">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">
+                    Property
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
+                    Type
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/12">
+                    Default
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Description
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {[
+                  [
+                    'enabled',
+                    'boolean',
+                    'true',
+                    'Set to false to turn off all retries. Then no queries or mutations settings may be given.',
+                  ],
+                  [
+                    'queries.maxRetries',
+                    'number',
+                    '3',
+                    'How many times a read is tried again. 0 turns it off.',
+                  ],
+                  [
+                    'queries.maxRetryDelay',
+                    'number',
+                    '30000',
+                    'The longest wait between tries, in milliseconds.',
+                  ],
+                  [
+                    'queries.backoffMultiplier',
+                    'number',
+                    '2',
+                    'How much longer each wait is than the one before.',
+                  ],
+                  [
+                    'mutations.maxRetries',
+                    'number',
+                    '1',
+                    'How many times a write is tried again. 0 turns it off.',
+                  ],
+                ].map(([name, type, fallback, description]) => (
+                  <tr key={name}>
+                    <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                      {name}
+                    </td>
+                    <td className="px-4 py-2 text-sm text-gray-500">
+                      <code className="text-xs">{type}</code>
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
+                      {fallback}
+                    </td>
+                    <td className="px-4 py-2 text-sm text-gray-500">{description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <TabbedCodeBlock
+            title="retryConfig examples"
+            language="tsx"
+            tabs={[
+              {
+                label: 'Tune retries',
+                code: `<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  retryConfig={{
+    queries: { maxRetries: 1, maxRetryDelay: 5000 },
+    mutations: { maxRetries: 0 },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+              {
+                label: 'Turn off retries',
+                code: `<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  retryConfig={{ enabled: false }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+            ]}
+          />
+        </div>
+        {/* MFA Step-Up Settings */}
+        <div className="mt-6">
+          <h3 className="text-lg font-medium text-gray-900 mb-3">mfaStepUpSettings</h3>
+          <p className="text-gray-600 mb-4">
+            When the server asks for MFA, one dialog opens for the whole app, whether the request
+            came from a component or from your own call wrapped in{' '}
+            <code className="text-xs">withMfaStepUp</code>. Use{' '}
+            <code className="text-xs">mfaStepUpSettings</code> to hide steps, add your own screens
+            and style the dialog. Every property is optional. For your own API calls, the supported
+            factors, and Universal Login in place of the dialog, see{' '}
+            <a href="/with-mfa-step-up" className="text-blue-600 hover:underline">
+              withMfaStepUp
+            </a>
+            .
+          </p>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border border-gray-200 rounded-lg">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">
+                    Property
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">
+                    Type
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Description
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {[
+                  {
+                    name: 'flow.add',
+                    type: 'MfaCustomStep[]',
+                    description:
+                      'Your own steps. Each has an id, and optionally before or after (a step path to place it next to) and when (a condition that narrows when it shows).',
+                  },
+                  {
+                    name: 'flow.hide',
+                    type: 'Record<step, boolean | condition>',
+                    description:
+                      'Skip a built-in step: enroll.install, enroll.recovery or challenge.confirm. Pass true, or a condition that receives the flow facts. challenge.confirm is hidden by default for a user with one method. Pass false to keep it.',
+                  },
+                  {
+                    name: 'flow.skipListForSingleOption',
+                    type: 'boolean',
+                    description:
+                      'Skip the method list when the user has only one option. On by default. Pass false to keep the list.',
+                  },
+                  {
+                    name: 'screens',
+                    type: 'Record<step, Component>',
+                    description:
+                      'The screen of each added step, by its id, or a replacement for a built-in step, by its path. MFA_STATE.verified and MFA_STATE.unavailable replace the "Verification complete" screen and the screen shown when the flow cannot continue. A screen receives snapshot, machine and classes.',
+                  },
+                  {
+                    name: 'actionsAlign',
+                    type: "'left' | 'center' | 'right'",
+                    description:
+                      "Where the buttons at the bottom of the built-in screens sit. Defaults to 'right'.",
+                  },
+                  {
+                    name: 'classes',
+                    type: 'MfaStepUpClasses',
+                    description:
+                      'Class names added to the parts of the dialog. All 19 keys are listed below.',
+                  },
+                ].map(({ name, type, description }) => (
+                  <tr key={name}>
+                    <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                      {name}
+                    </td>
+                    <td className="px-4 py-2 text-sm text-gray-500">
+                      <code className="text-xs">{type}</code>
+                    </td>
+                    <td className="px-4 py-2 text-sm text-gray-500">{description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-6 space-y-3">
+            <h3 className="text-lg font-medium text-gray-900">classes</h3>
+            <p className="text-gray-600">
+              Each key adds your class names to one part of the dialog. They are added to the
+              defaults, not instead of them.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full border border-gray-200 rounded-lg">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/3">
+                      Key
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Styles
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {[
+                    ['MfaStepUp-dialogContent', 'The dialog box itself.'],
+                    [
+                      'MfaStepUp-header',
+                      'The header of each screen, holding its title and description.',
+                    ],
+                    ['MfaStepUp-title', 'The title of each screen.'],
+                    ['MfaStepUp-description', 'The description under the title.'],
+                    ['MfaStepUp-actions', 'The row of buttons at the bottom of a screen.'],
+                    [
+                      'MfaStepUp-primaryButton',
+                      'The main button of a screen, such as Continue or Verify.',
+                    ],
+                    ['MfaStepUp-secondaryButton', 'The other buttons, such as Back and Cancel.'],
+                    ['MfaStepUp-link', 'Actions that look like links, such as Resend.'],
+                    [
+                      'MfaStepUp-field',
+                      'Inputs: the code, the phone number or email, and the copyable fields.',
+                    ],
+                    [
+                      'MfaStepUp-methodGroup',
+                      'A group of methods in the list, such as all authenticator apps.',
+                    ],
+                    ['MfaStepUp-methodGroupTitle', 'The heading of a group of methods.'],
+                    ['MfaStepUp-card', 'The card of one method the user can pick.'],
+                    ['MfaStepUp-qrCode', 'The box around the QR code.'],
+                    ['MfaStepUp-storeCard', 'The app store cards on the Guardian install screen.'],
+                    ['MfaStepUp-recoveryCode', 'Each recovery code field.'],
+                    [
+                      'MfaStepUp-statusIcon',
+                      'The round icon on the "Verification complete" screen and on the push approved, denied and expired screens.',
+                    ],
+                    ['MfaStepUp-pushStatus', 'The "waiting for approval" line on the push screen.'],
+                    ['MfaStepUp-message', 'The message when the step-up cannot continue.'],
+                    ['MfaStepUp-loading', 'The loading state while the flow starts.'],
+                  ].map(([key, styles]) => (
+                    <tr key={key}>
+                      <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <code className="text-xs">{key}</code>
+                      </td>
+                      <td className="px-4 py-2 text-sm text-gray-500">{styles}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="my-4 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900 space-y-2">
+            <p>
+              <strong>Step paths:</strong> <code className="text-xs">list</code>,{' '}
+              <code className="text-xs">enroll.install</code>,{' '}
+              <code className="text-xs">enroll.contact</code>,{' '}
+              <code className="text-xs">enroll.qr</code>,{' '}
+              <code className="text-xs">enroll.verify</code>,{' '}
+              <code className="text-xs">enroll.recovery</code>,{' '}
+              <code className="text-xs">challenge.confirm</code>,{' '}
+              <code className="text-xs">challenge</code> and{' '}
+              <code className="text-xs">challenge.newRecoveryCode</code>. Use{' '}
+              <code className="text-xs">MFA_STEP</code> instead of typing them.
+            </p>
+            <p>
+              <strong>Placing a step:</strong> A step you add shows only where the step it is placed
+              next to applies. Use <code className="text-xs">before</code> or{' '}
+              <code className="text-xs">after</code>, not both. A step without either goes last.
+            </p>
+          </div>
+
+          <TabbedCodeBlock
+            title="mfaStepUpSettings examples"
+            language="tsx"
+            tabs={[
+              {
+                label: 'Add a screen',
+                code: `import { MFA_STEP, type MfaStepScreenProps } from '@auth0/universal-components-react';
+
+function TermsScreen({ machine }: MfaStepScreenProps) {
+  return (
+    <div>
+      <p>Accept the terms to continue.</p>
+      <button onClick={() => machine.back()}>Back</button>
+      <button onClick={() => machine.next()}>Accept</button>
+    </div>
+  );
+}
+
+<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
+    flow: { add: [{ id: 'terms', after: MFA_STEP.list }] },
+    screens: { terms: TermsScreen },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+              {
+                label: 'Replace a state screen',
+                code: `import { MFA_STATE, type MfaStepScreenProps } from '@auth0/universal-components-react';
+
+function VerifiedScreen() {
+  return <p>You are verified. Continuing…</p>;
+}
+
+function UnavailableScreen({ snapshot, machine }: MfaStepScreenProps) {
+  return (
+    <div>
+      <p>We cannot continue: {snapshot.reason}</p>
+      <button onClick={() => machine.cancel()}>Close</button>
+    </div>
+  );
+}
+
+<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
+    screens: {
+      [MFA_STATE.verified]: VerifiedScreen,
+      [MFA_STATE.unavailable]: UnavailableScreen,
+    },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+              {
+                label: 'Hide steps',
+                code: `<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
+    flow: { hide: { [MFA_STEP.recovery]: true } },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+              {
+                label: 'Keep every step',
+                code: `<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
+    flow: {
+      skipListForSingleOption: false,
+      hide: { [MFA_STEP.confirm]: false },
+    },
+  }}
+>
+  <App />
+</Auth0ComponentProvider>`,
+              },
+              {
+                label: 'Style the dialog',
+                code: `<Auth0ComponentProvider
+  mode="proxy"
+  domain="your-tenant.auth0.com"
+  proxyConfig={{ baseUrl: '/api/auth' }}
+  mfaStepUpSettings={{
+    actionsAlign: 'center',
+    classes: {
+      'MfaStepUp-title': 'text-xl',
+      'MfaStepUp-primaryButton': 'rounded-full',
+    },
+  }}
+>
+  <App />
 </Auth0ComponentProvider>`,
               },
             ]}

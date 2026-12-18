@@ -43,9 +43,22 @@ export interface MfaCustomStep {
   after?: MfaStepPath;
 }
 
+/** `true` hides the step. A function hides it whenever it returns `true`. */
+type MfaHideRule = boolean | MfaFlowCondition;
+
+/** The steps an integrator can hide, by path. The others are needed for the flow to work. */
+export interface MfaHideConfig {
+  /** The screen that asks the user to install the Guardian app. */
+  'enroll.install'?: MfaHideRule;
+  /** The screen that shows the recovery codes after enrolling. */
+  'enroll.recovery'?: MfaHideRule;
+  /** The screen that asks the user to confirm the authenticator they picked. */
+  'challenge.confirm'?: MfaHideRule;
+}
+
 export interface MfaFlowConfig {
   add?: MfaCustomStep[];
-  hide?: { [P in MfaOptionalStepPath]?: boolean | MfaFlowCondition };
+  hide?: MfaHideConfig;
   skipListForSingleOption?: boolean;
 }
 
