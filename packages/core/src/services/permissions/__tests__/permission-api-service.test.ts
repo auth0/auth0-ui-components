@@ -60,6 +60,21 @@ describe('permission-api-service', () => {
       expect(permissions).toEqual(mockPermissions);
     });
 
+    it('fetches with the fetcher of the host, and never with the global fetch', async () => {
+      const globalFetch = vi.fn();
+      global.fetch = globalFetch;
+      const fetcher = vi
+        .fn()
+        .mockResolvedValue(jsonResponse({ [PERMISSION_CLAIM]: ['read:my_org:members'] }));
+
+      const client = initializePermissionClient({ mode: 'proxy', proxyUrl, fetcher });
+      const permissions = await client.getPermissions();
+
+      expect(fetcher).toHaveBeenCalledWith(`${proxyUrl}/auth/profile`);
+      expect(permissions).toEqual(['read:my_org:members']);
+      expect(globalFetch).not.toHaveBeenCalled();
+    });
+
     it('resolves /auth/profile against a proxy URL with a trailing slash or a path', async () => {
       const mockFetch = vi.fn().mockResolvedValue(jsonResponse({ [PERMISSION_CLAIM]: [] }));
       global.fetch = mockFetch;

@@ -6,7 +6,7 @@
 import { z } from 'zod';
 
 import { tokenQueue } from '../../api/token-queue';
-import type { ClientAuthConfig, SpaAuthConfig } from '../../auth/auth-types';
+import type { ClientAuthConfig, ProxyAuthConfig, SpaAuthConfig } from '../../auth/auth-types';
 import { ensureTrailingSlash } from '../../auth/auth-utils';
 
 import type { PermissionApiClient } from './permission-api-types';
@@ -22,7 +22,7 @@ const permissionsSchema = z.array(z.string());
  */
 export function initializePermissionClient(auth: ClientAuthConfig): PermissionApiClient {
   return auth.mode === 'proxy'
-    ? createProxyPermissionClient(auth.proxyUrl)
+    ? createProxyPermissionClient(auth.proxyUrl, auth.fetcher)
     : createSpaPermissionClient(auth);
 }
 
@@ -30,13 +30,17 @@ export function initializePermissionClient(auth: ClientAuthConfig): PermissionAp
  * Creates a proxy-based permission client.
  * Fetches permissions from /auth/profile endpoint.
  * @param authProxyUrl - Base URL for the auth proxy.
+ * @param customFetch - The host's fetcher to send the request with. Defaults to the global `fetch`.
  * @returns Proxy-based Permission client.
  */
-function createProxyPermissionClient(authProxyUrl: string): PermissionApiClient {
+function createProxyPermissionClient(
+  authProxyUrl: string,
+  customFetch: ProxyAuthConfig['fetcher'] = (...args) => fetch(...args),
+): PermissionApiClient {
   return {
     getPermissions: async () => {
       try {
-        const res = await fetch(
+        const res = await customFetch(
           new URL('auth/profile', ensureTrailingSlash(authProxyUrl)).toString(),
         );
 
