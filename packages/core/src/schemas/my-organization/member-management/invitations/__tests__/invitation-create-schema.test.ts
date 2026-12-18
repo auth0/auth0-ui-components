@@ -48,8 +48,8 @@ describe('Invitation Create Schema', () => {
     it('should return the default error message on validation failure', () => {
       const result = invitationCreateSchemaDefaults.emailSchema.safeParse('');
       expect(result.success).toBe(false);
-      if (!result.success && result.error?.errors[0]) {
-        expect(result.error.errors[0].message).toBe('Please enter a valid email address');
+      if (!result.success && result.error?.issues[0]) {
+        expect(result.error.issues[0].message).toBe('Please enter a valid email address');
       }
     });
 
@@ -71,8 +71,8 @@ describe('Invitation Create Schema', () => {
         const result = schema.emailSchema.safeParse('');
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
 
@@ -86,8 +86,8 @@ describe('Invitation Create Schema', () => {
         const result = schema.emailSchema.safeParse('invalid');
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(fieldError);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(fieldError);
         }
       });
     });
@@ -131,8 +131,8 @@ describe('Invitation Create Schema', () => {
         const result = schema.emailSchema.safeParse('user@example.com');
 
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customErrorMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customErrorMessage);
         }
       });
     });

@@ -94,7 +94,9 @@ export interface StrategyConfigureFormHandle<TValues> {
   reset: (data?: TValues) => void;
 }
 
-export interface UseStrategyConfigureFormOptions<TSchema extends z.ZodTypeAny> {
+export interface UseStrategyConfigureFormOptions<
+  TSchema extends z.ZodType<FieldValues, FieldValues>,
+> {
   schema: TSchema;
   defaultValues: DefaultValues<z.infer<TSchema>>;
   readOnly?: boolean;

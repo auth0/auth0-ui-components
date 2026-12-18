@@ -24,10 +24,13 @@ export const createDeleteProviderSchema = (
   return z.object({
     providerName: z
       .string({
-        required_error: providerName.errorMessage || 'Provider name is required',
+        error: (issue) =>
+          issue.input === undefined
+            ? providerName.errorMessage || 'Provider name is required'
+            : undefined,
       })
       .refine((value) => value === (providerName.exactMatch || expectedProviderName), {
-        message: `Please enter "${providerName.exactMatch || expectedProviderName}" to confirm deletion`,
+        error: `Please enter "${providerName.exactMatch || expectedProviderName}" to confirm deletion`,
       }),
   });
 };

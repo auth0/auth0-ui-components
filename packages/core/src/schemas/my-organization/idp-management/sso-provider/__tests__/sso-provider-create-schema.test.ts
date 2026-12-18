@@ -66,13 +66,14 @@ describe('SSO Provider Create Schema', () => {
     it('should return error message for invalid strategy', () => {
       const result = providerSelectionSchema.safeParse({ strategy: 'invalid' });
       expect(result.success).toBe(false);
-      expect(result.error?.errors[0]?.message).toContain('Invalid enum value');
+      // Unknown strings keep the library's default text, which differs between zod majors.
+      expect(result.error?.issues[0]?.code).toBe('invalid_value');
     });
 
     it('should return custom error message for missing strategy', () => {
       const result = providerSelectionSchema.safeParse({});
       expect(result.success).toBe(false);
-      expect(result.error?.errors[0]?.message).toContain('provider strategy');
+      expect(result.error?.issues[0]?.message).toContain('provider strategy');
     });
   });
 
@@ -85,7 +86,7 @@ describe('SSO Provider Create Schema', () => {
       const result = customSchema.safeParse({});
 
       expect(result.success).toBe(false);
-      expect(result.error?.errors[0]?.message).toBe(customMessage);
+      expect(result.error?.issues[0]?.message).toBe(customMessage);
     });
   });
 
@@ -203,6 +204,13 @@ describe('SSO Provider Create Schema', () => {
 
       it('should accept at least one domain', () => {
         expect(schema.safeParse({ ...details, domains: ['acme.com'] }).success).toBe(true);
+      });
+
+      it('should accept up to 100 domains and reject more', () => {
+        const domains = (n: number) => Array.from({ length: n }, (_, i) => `d${i}.com`);
+
+        expect(schema.safeParse({ ...details, domains: domains(100) }).success).toBe(true);
+        expect(schema.safeParse({ ...details, domains: domains(101) }).success).toBe(false);
       });
     });
 
@@ -410,8 +418,8 @@ describe('SSO Provider Create Schema', () => {
           domain: 'https://trial-123.okta.com/admin',
         });
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Please enter a valid Okta domain');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Please enter a valid Okta domain');
         }
       });
     });
@@ -537,8 +545,8 @@ describe('SSO Provider Create Schema', () => {
           domain: 'https://mycompany.com/path',
         });
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(
             'Please enter a valid Google Workspace domain',
           );
         }
@@ -866,7 +874,7 @@ describe('SSO Provider Create Schema', () => {
             discovery_url: 'not-a-valid-url',
           });
           expect(result.success).toBe(false);
-          expect(result.error?.errors[0]?.message).toContain('discovery URL');
+          expect(result.error?.issues[0]?.message).toContain('discovery URL');
         });
 
         it('should reject discovery URL without http/https protocol', () => {
@@ -951,8 +959,8 @@ describe('SSO Provider Create Schema', () => {
           tenant_domain: 'https://mycompany.onmicrosoft.com/path',
         });
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(
             'Please enter a valid Azure AD tenant domain',
           );
         }

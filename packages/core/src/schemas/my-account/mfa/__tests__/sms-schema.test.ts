@@ -27,8 +27,8 @@ describe('SMS Schema', () => {
       const result = customSchema.safeParse({ contact: 'invalid' });
 
       expect(result.success).toBe(false);
-      if (!result.success && result.error && result.error.errors[0]) {
-        expect(result.error.errors[0].message).toBe(customMessage);
+      if (!result.success && result.error && result.error.issues[0]) {
+        expect(result.error.issues[0].message).toBe(customMessage);
       }
     });
   });

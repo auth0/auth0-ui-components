@@ -19,8 +19,15 @@ export const createEmailContactSchema = (errorMessage?: string, customRegex?: Re
     contact: customRegex
       ? z
           .string()
-          .regex(customRegex, { message: errorMessage || 'Please enter a valid email address' })
-      : z.string().email({ message: errorMessage || 'Please enter a valid email address' }),
+          .regex(customRegex, { error: errorMessage || 'Please enter a valid email address' })
+      : z.email({
+          // Only the format check gets the custom text; a missing or non-string value keeps
+          // the library type message, as `z.string().email({ message })` did.
+          error: (issue) =>
+            issue.code === 'invalid_format'
+              ? errorMessage || 'Please enter a valid email address'
+              : undefined,
+        }),
   });
 
 /**
