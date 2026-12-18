@@ -180,8 +180,6 @@ function createQueryClient(
     mutationCache: new MutationCache({
       onError: (error, variables, _context, mutation) => {
         if (!isMfaStepUpError(error)) {
-          // GateKeeper only replaces content for failed loads, and `handleError` skips 5xx because
-          // they are not notifiable, so a failed save would otherwise show nothing.
           if (isServerError(error)) onMutationServerError();
           return;
         }
@@ -252,7 +250,7 @@ export function QueryProvider({
 }: QueryProviderProps): ReactElement {
   const [gateKeeperState, setGateKeeperState] = useState<GateKeeperState | null>(null);
   const { coreClient } = useCoreClient();
-  // The client is created once, so read the latest core client (and its language) when the error happens.
+  // The query client is created once, so read the current core client when an error happens.
   const coreClientRef = useRef(coreClient);
   coreClientRef.current = coreClient;
 
