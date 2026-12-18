@@ -1443,7 +1443,8 @@
       "factor_enroll_success": "Factor enrolled successfully.",
       "factor_remove_success": "Factor removed successfully.",
       "fetch_factors_error": "Error loading MFA factors!",
-      "factor_delete_error": "Delete authenticator failed"
+      "factor_delete_error": "Delete authenticator failed",
+      "factor_enroll_error": "We couldn't add this authentication method. Please try again."
     },
     "remove_factor_dialog": {
       "title": "Remove existing Authenticator",
@@ -1478,7 +1479,6 @@
         "invalid_request": "Missing required parameter",
         "too_many_entities": "You reached the limit of entities of the totp type for this user.",
         "unsupported_challenge_type": "OTP Verifier is disabled for your tenant. You can turn it on from dashboard turning on \"Push notifications\" on Guardian MFA section (Push notications include OTP).",
-        "invalid_grant": "Invalid Otp Code",
         "invalid_code": "Invalid Otp Code"
       },
       "phone": {
@@ -1490,7 +1490,6 @@
       },
       "email": {
         "expired_token": "Verification code is expired",
-        "invalid_grant": "Invalid Code",
         "access_denied": "Could not find the requested authenticator",
         "too_many_entities": "You reached the limit of entities of the email type for this user.",
         "invalid_code": "Invalid Otp Code"
@@ -1588,7 +1587,8 @@
         "email": {
           "description": "Please enter the one-time code we just sent to ${name}.",
           "title": "Verify your email"
-        }
+        },
+        "otp_label": "One-time passcode"
       }
     }
   },

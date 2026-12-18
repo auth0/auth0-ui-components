@@ -1228,7 +1228,6 @@
         "invalid_request": "Paramètre requis manquant",
         "too_many_entities": "Vous avez atteint la limite d'entités du type totp pour cet utilisateur.",
         "unsupported_challenge_type": "OTP Verifier est désactivé pour votre tenant. Vous pouvez l'activer depuis le tableau de bord en activant \"Notifications push\" dans la section Guardian MFA (les notifications push incluent OTP).",
-        "invalid_grant": "Code OTP invalide",
         "invalid_code": "Code invalide"
       },
       "phone": {
@@ -1240,7 +1239,6 @@
       },
       "email": {
         "expired_token": "Le code de vérification est expiré",
-        "invalid_grant": "Code invalide",
         "access_denied": "Impossible de trouver l'authentificateur demandé",
         "too_many_entities": "Vous avez atteint la limite d'entités du type e-mail pour cet utilisateur.",
         "invalid_code": "Code invalide"
@@ -1337,14 +1335,16 @@
         "email": {
           "description": "Veuillez entrer le code à usage unique que nous venons d'envoyer à ${name}.",
           "title": "Vérifiez votre e-mail"
-        }
+        },
+        "otp_label": "Code à usage unique"
       }
     },
     "notifications": {
       "factor_enroll_success": "Le facteur a été inscrit avec succès.",
       "factor_remove_success": "Le facteur a été retiré avec succès.",
       "fetch_factors_error": "Erreur lors du chargement des facteurs MFA !",
-      "factor_delete_error": "Échec de la suppression de l'authentificateur"
+      "factor_delete_error": "Échec de la suppression de l'authentificateur",
+      "factor_enroll_error": "Nous n'avons pas pu ajouter cette méthode d'authentification. Veuillez réessayer."
     }
   },
   "member_management": {

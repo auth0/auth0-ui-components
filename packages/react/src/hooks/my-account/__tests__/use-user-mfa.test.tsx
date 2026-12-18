@@ -334,6 +334,57 @@ describe('useUserMFA', () => {
     expect(result.current.otpData).toEqual({ barcodeUri: 'push-uri', manualInputCode: 'mc' });
   });
 
+  describe('a code that could not be verified', () => {
+    // What the API sends for a wrong one-time code
+    const wrongCode = Object.assign(new Error('Forbidden'), {
+      body: {
+        title: 'Forbidden',
+        type: 'https://auth0.com/api-errors/A0E-403-0001',
+        detail: 'invalid code',
+        status: 403,
+      },
+    });
+
+    const confirmWith = async (error: unknown, t: (key: string) => string = (key) => key) => {
+      vi.spyOn(useTranslatorModule, 'useTranslator').mockReturnValue({
+        t,
+      } as unknown as ReturnType<typeof useTranslatorModule.useTranslator>);
+      const { mockedShowToast } = mockToast();
+      vi.mocked(mockService.verifyMutation.mutateAsync).mockRejectedValue(error);
+      const { result } = render();
+      await act(() => result.current.handleEnroll(FACTOR_TYPE_EMAIL));
+      await act(() => result.current.handleConfirmOtp('000000'));
+      return { mockedShowToast, result };
+    };
+
+    it('shows the translated message of the factor for a wrong code', async () => {
+      const { mockedShowToast, result } = await confirmWith(wrongCode, (key) =>
+        key === 'errors.email.invalid_code' ? 'Invalid code, translated' : key,
+      );
+
+      expect(mockedShowToast).toHaveBeenCalledWith({
+        type: 'error',
+        message: 'Invalid code, translated',
+      });
+      expect(result.current.isEnrollDialogOpen).toBe(true);
+    });
+
+    it('shows what the API says when the factor has no message for the code', async () => {
+      const { mockedShowToast } = await confirmWith(wrongCode);
+
+      expect(mockedShowToast).toHaveBeenCalledWith({ type: 'error', message: 'Invalid code' });
+    });
+
+    it('shows a message when the error carries none', async () => {
+      const { mockedShowToast } = await confirmWith({ body: { status: 400 } });
+
+      expect(mockedShowToast).toHaveBeenCalledWith({
+        type: 'error',
+        message: 'notifications.factor_enroll_error',
+      });
+    });
+  });
+
   it('closes dialog and clears enrollFactor when enroll fetch fails', async () => {
     vi.mocked(mockService.enrollMutation.mutateAsync).mockRejectedValue(new Error('enroll failed'));
     const { result } = render();

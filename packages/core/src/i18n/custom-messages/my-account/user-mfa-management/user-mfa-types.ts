@@ -53,6 +53,7 @@ export interface UserMfaManagementMessages {
     factor_remove_success?: string;
     fetch_factors_error?: string;
     factor_delete_error?: string;
+    factor_enroll_error?: string;
   };
 
   errors?: UserMfaErrorMessages;

@@ -15,6 +15,7 @@ interface UserMfaFactorErrorMessages {
   unsupported_challenge_type?: string;
   invalid_request?: string;
   invalid_code?: string;
+  /** @deprecated The My Account API does not return this code. This key has no effect and will be removed in the next major version. */
   invalid_grant?: string;
   bad_gateway?: string;
   authorization_pending?: string;

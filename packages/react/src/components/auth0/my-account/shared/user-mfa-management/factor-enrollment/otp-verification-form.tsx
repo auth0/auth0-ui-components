@@ -118,7 +118,7 @@ export function OTPVerificationForm({
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="sr-only" htmlFor="otp-input">
-                  {t('enrollment_form.show_otp.one_time_passcode')}
+                  {t('enrollment.verify.otp_label')}
                 </FormLabel>
                 <FormControl>
                   <OTPField
