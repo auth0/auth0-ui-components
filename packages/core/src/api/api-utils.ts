@@ -5,11 +5,10 @@
  */
 
 import type { FetcherAuthParams, FetcherSupplier, SpaAuthConfig } from '../auth/auth-types';
-import { toReturnTo } from '../auth/auth-utils';
-import { UNMET_REQUIREMENTS_ERROR } from '../services/mfa-step-up/mfa-step-up-api-constants';
-import { getApiErrorCode } from '../services/mfa-step-up/mfa-step-up-api-error';
+import { ensureTrailingSlash, toReturnTo } from '../auth/auth-utils';
 import { withMfaStepUp } from '../services/mfa-step-up/mfa-step-up-interceptor';
 
+import { isUnmetRequirementsError, isUnmetRequirementsResponse } from './error-utils';
 import { ContentType, HeaderName } from './http-constants';
 import {
   buildTelemetryHeader,
@@ -28,16 +27,23 @@ export const AUTH0_SCOPE_HEADER = HeaderName.Auth0Scope;
  */
 function fetcherWithStepUp(
   fetcher: FetcherSupplier,
-  startLogin?: (returnTo: string, authParams?: FetcherAuthParams) => Promise<void>,
+  startLogin?: (returnTo: string, authParams?: FetcherAuthParams) => void | Promise<void>,
 ): FetcherSupplier {
+  const login = async (authParams?: FetcherAuthParams) => {
+    try {
+      await startLogin?.(toReturnTo(window.location), authParams);
+    } catch (failure) {
+      console.warn('Could not start a new login:', failure);
+    }
+  };
+
   return async (url, init, authParams) => {
     try {
-      return await withMfaStepUp(() => fetcher(url, init, authParams));
+      const result = await withMfaStepUp(() => fetcher(url, init, authParams));
+      if (startLogin && (await isUnmetRequirementsResponse(result))) await login(authParams);
+      return result;
     } catch (error) {
-      if (!startLogin || getApiErrorCode(error) !== UNMET_REQUIREMENTS_ERROR) throw error;
-      await startLogin(toReturnTo(window.location), authParams).catch((failure) =>
-        console.warn('Could not start a new login:', failure),
-      );
+      if (startLogin && isUnmetRequirementsError(error)) await login(authParams);
       throw error;
     }
   };
@@ -55,7 +61,29 @@ export interface ProxyFetcherConfig {
   telemetry: TelemetryConfig;
   getComponent: TelemetryComponentGetter;
   disableTokenRequestQueue?: boolean;
+  proxyUrl?: string;
 }
+
+/**
+ * @param proxyUrl - The auth proxy.
+ * @returns A function that sends the user to the login of the proxy, for the audience and scopes
+ * of the request that needs it. The login replaces the app's scopes with `scope`, so the default
+ * ones are added to it.
+ */
+const startLoginAtProxy =
+  (proxyUrl: string) =>
+  (returnTo: string, { audience, scope }: FetcherAuthParams = {}) => {
+    const loginUrl = new URL('auth/login', ensureTrailingSlash(proxyUrl));
+    loginUrl.search = new URLSearchParams({
+      returnTo,
+      prompt: 'login',
+      ...(audience && { audience }),
+      ...(scope?.length && {
+        scope: [...new Set(['openid', 'profile', 'email', 'offline_access', ...scope])].join(' '),
+      }),
+    }).toString();
+    window.location.assign(loginUrl);
+  };
 
 /**
  * Creates a fetcher function for proxy mode that injects scopes via auth0-scope header.
@@ -67,7 +95,7 @@ export interface ProxyFetcherConfig {
  */
 export function createProxyFetcher(config: ProxyFetcherConfig): FetcherSupplier {
   const fetchFn = config.customFetcher;
-  return fetcherWithStepUp(async (url, init, authParams) => {
+  const fetcher: FetcherSupplier = async (url, init, authParams) => {
     const headers = new Headers(init?.headers);
     if (init?.body) {
       headers.set(HeaderName.ContentType, ContentType.JSON);
@@ -97,7 +125,11 @@ export function createProxyFetcher(config: ProxyFetcherConfig): FetcherSupplier 
     return config.disableTokenRequestQueue
       ? send(authParams?.scope)
       : coordinateProxyRequest(authParams, init, send);
-  });
+  };
+  return fetcherWithStepUp(
+    fetcher,
+    config.proxyUrl ? startLoginAtProxy(config.proxyUrl) : undefined,
+  );
 }
 
 /**

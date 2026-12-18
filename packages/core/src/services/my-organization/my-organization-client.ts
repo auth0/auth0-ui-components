@@ -39,6 +39,7 @@ export function createMyOrganizationClient(
         telemetry,
         getComponent,
         disableTokenRequestQueue: config.disableTokenRequestQueue,
+        proxyUrl: config.proxyUrl,
       }),
     });
   }

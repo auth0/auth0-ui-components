@@ -1,3 +1,5 @@
+import { readJsonBody } from '../../api/error-utils';
+
 import { mfaStepUpStore } from './flow/mfa-step-up-store';
 import { isMfaStepUpError } from './mfa-step-up-api-error';
 import type { MfaRequiredError } from './mfa-step-up-api-types';
@@ -34,13 +36,8 @@ export async function withMfaStepUp<T>(call: () => Promise<T>): Promise<T> {
  * @throws {Error & MfaRequiredError} When `result` is a 403 response whose body is `mfa_required`.
  */
 async function throwIfMfaRequired<T>(result: T): Promise<T> {
-  const response: unknown = result;
-  const isReadable = response instanceof Response && !response.bodyUsed && !response.body?.locked;
-  if (isReadable && response.status === 403) {
-    const body = await response
-      .clone()
-      .json()
-      .catch(() => undefined);
+  if (result instanceof Response && result.status === 403) {
+    const body = await readJsonBody(result);
     if (isMfaRequiredError(body)) {
       const error: Error & MfaRequiredError = Object.assign(new Error('mfa_required'), body);
       throw error;

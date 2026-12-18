@@ -185,8 +185,8 @@ importers:
   examples/next-rwa:
     dependencies:
       '@auth0/nextjs-auth0':
-        specifier: ^4.33.0
-        version: 4.33.0(next@16.4.6(@babel/core@7.28.5)(@playwright/test@1.65.1)(@types/node@22.19.1)(react-dom@19.2.1(react@19.2.1))(react@19.2.1))(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
+        specifier: ^4.35.0
+        version: 4.35.0(next@16.4.6(@babel/core@7.28.5)(@playwright/test@1.65.1)(@types/node@22.19.1)(react-dom@19.2.1(react@19.2.1))(react@19.2.1))(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       '@auth0/universal-components-react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -758,8 +758,8 @@ packages:
     resolution: {integrity: sha512-Psu4NqL+fWBvAiWs5zoNRDI9yOX5vCJJUZnJpGXlhZb6rmalvPF1SrkkhhyscSLM6iy/0aTqcvSOiv3Wyov5Nw==}
     engines: {node: '>=20.0.0'}
 
-  '@auth0/nextjs-auth0@4.33.0':
-    resolution: {integrity: sha512-GU0hWDgBuDQrLZCj7P/0JgDy9m1/nbwFeHOOcCA/cg/kmUakuEe/p4uGFnrdNADzgXZA6bJKFCyczMMEkojAQA==}
+  '@auth0/nextjs-auth0@4.35.0':
+    resolution: {integrity: sha512-MCtLlPB+rbZLOw34h9xk2sGxCCh+UEX9vX8gBOCw20WF9tx5itY2egREs/ibypIZOYBii96F8W56/2UjEYXSPA==}
     peerDependencies:
       next: 16.4.6
       react: 19.2.1
@@ -7612,7 +7612,7 @@ snapshots:
     dependencies:
       '@auth0/auth0-auth-js': 1.5.0
 
-  '@auth0/nextjs-auth0@4.33.0(next@16.4.6(@babel/core@7.28.5)(@playwright/test@1.65.1)(@types/node@22.19.1)(react-dom@19.2.1(react@19.2.1))(react@19.2.1))(react-dom@19.2.1(react@19.2.1))(react@19.2.1)':
+  '@auth0/nextjs-auth0@4.35.0(next@16.4.6(@babel/core@7.28.5)(@playwright/test@1.65.1)(@types/node@22.19.1)(react-dom@19.2.1(react@19.2.1))(react@19.2.1))(react-dom@19.2.1(react@19.2.1))(react@19.2.1)':
     dependencies:
       '@edge-runtime/cookies': 5.0.2
       '@panva/hkdf': 1.2.1
