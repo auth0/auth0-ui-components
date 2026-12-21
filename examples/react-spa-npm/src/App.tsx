@@ -1,7 +1,6 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { Auth0ComponentProvider } from '@auth0/universal-components-react/spa';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { Navbar } from './components/nav-bar';
@@ -156,12 +155,10 @@ function AppContent() {
 }
 
 function App() {
-  const { i18n } = useTranslation();
   const isDarkMode = useDarkMode();
 
   return (
     <Auth0ComponentProvider
-      i18n={{ currentLanguage: i18n.language }}
       themeSettings={{
         theme: 'default',
         mode: isDarkMode ? 'dark' : 'light',

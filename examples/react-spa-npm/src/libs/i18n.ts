@@ -2,9 +2,9 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import enTranslations from '../locales/en.json';
-import jaTranslations from '../locales/ja.json';
 
 i18n.use(initReactI18next).init({
+  lng: 'en-US',
   fallbackLng: 'en-US',
   interpolation: {
     escapeValue: false,
@@ -13,13 +13,6 @@ i18n.use(initReactI18next).init({
     'en-US': {
       translation: enTranslations,
     },
-    ja: {
-      translation: jaTranslations,
-    },
-  },
-  detection: {
-    order: ['localStorage', 'navigator'],
-    caches: ['localStorage'],
   },
 });
 

@@ -2,7 +2,6 @@ import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-// import { useTranslation } from 'react-i18next';
 
 import Header from './components/Header';
 import { Routes, Route, BrowserRouter, Navigate } from './components/RouterCompat';
@@ -57,7 +56,6 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
 };
 
 const App = () => {
-  // const { i18n } = useTranslation();
   // const isDarkMode = useDarkMode();
 
   return (
@@ -76,7 +74,6 @@ const App = () => {
             useMrrt={true}
           >
             {/* <Auth0ComponentProvider
-              i18n={{ currentLanguage: i18n.language }}
               themeSettings={{mode: isDarkMode ? 'dark' : 'light'}}
             > */}
             <AppLayout>
