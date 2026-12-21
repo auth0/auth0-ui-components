@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import { createI18nService, I18nUtils, resetDeprecationWarnings } from '../i18n-service';
+import { createI18nService, I18nUtils } from '../i18n-service';
 import enUS from '../translations/en-US.json';
 import fr from '../translations/fr.json';
 
@@ -190,15 +190,6 @@ describe('bundled non-en-US backfill', () => {
     return walk(enUS, '')!;
   };
 
-  beforeEach(() => {
-    resetDeprecationWarnings();
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('returns the en-US string for a key missing from the bundled fr translations', async () => {
     const missing = findMissingKey();
     const [namespace = '', ...rest] = missing.split('.');
@@ -235,75 +226,6 @@ describe('bundled non-en-US backfill', () => {
   it('gives a non-bundled language (fr-CA) the en-US strings', async () => {
     const service = await createI18nService({ currentLanguage: 'fr-CA' });
     expect(service.getCurrentTranslations()).toEqual(enUS);
-  });
-});
-
-describe('bundled fr/ja deprecation warning', () => {
-  let warn: ReturnType<typeof vi.spyOn>;
-  const message = () => String(warn.mock.calls[0]?.[0]);
-
-  beforeEach(() => {
-    resetDeprecationWarnings();
-    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('warns once when fr is used without user translations', async () => {
-    await createI18nService({ currentLanguage: 'fr' });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(message()).toContain('[Auth0 Universal Components]');
-    expect(message()).toContain('"fr"');
-    expect(message()).toContain('i18n.translations');
-    expect(message()).toContain(
-      'https://auth0.com/docs/get-started/universal-components/web/auth0-component-provider',
-    );
-  });
-
-  it('warns once when ja is used without user translations', async () => {
-    await createI18nService({ currentLanguage: 'ja' });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(message()).toContain('"ja"');
-  });
-
-  it('does not warn again for the same language on re-initialization', async () => {
-    await createI18nService({ currentLanguage: 'fr' });
-    await createI18nService({ currentLanguage: 'fr' });
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
-
-  it('warns separately per language', async () => {
-    await createI18nService({ currentLanguage: 'fr' });
-    await createI18nService({ currentLanguage: 'ja' });
-    expect(warn).toHaveBeenCalledTimes(2);
-  });
-
-  it('does not warn when translations.fr is provided', async () => {
-    await createI18nService({
-      currentLanguage: 'fr',
-      translations: { fr: { common: { copy: 'Copier' } } },
-    });
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('does not warn for en-US', async () => {
-    await createI18nService({ currentLanguage: 'en-US' });
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('does not warn for fr-CA', async () => {
-    await createI18nService({ currentLanguage: 'fr-CA' });
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('warns when changeLanguage switches to ja', async () => {
-    const service = await createI18nService({ currentLanguage: 'en-US' });
-    expect(warn).not.toHaveBeenCalled();
-    await service.changeLanguage('ja');
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(message()).toContain('"ja"');
   });
 });
 

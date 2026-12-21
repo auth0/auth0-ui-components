@@ -328,46 +328,6 @@ export const I18nUtils = {
   },
 };
 
-const DEPRECATED_BUNDLED_LANGUAGES: ReadonlySet<string> = new Set(['fr', 'ja']);
-const DEPRECATION_DOCS_URL =
-  'https://auth0.com/docs/get-started/universal-components/web/auth0-component-provider';
-
-// Module-level so a language warns once per page load, even when the service is re-created
-// (the React hook re-creates the core client whenever the memoized `i18n` option changes).
-const warnedDeprecatedLanguages = new Set<string>();
-
-/**
- * Clears the warn-once state for bundled-language deprecation warnings. Test-only.
- * @internal
- */
-export function resetDeprecationWarnings(): void {
-  warnedDeprecatedLanguages.clear();
-}
-
-/**
- * Logs a one-time deprecation warning when the bundled `fr` or `ja` translations are in use
- * without user-provided translations for that language.
- *
- * @param language - The resolved current language
- * @param userTranslations - User-provided translations, if any
- */
-function warnIfBundledLanguageDeprecated(
-  language: string,
-  userTranslations: Record<string, LangTranslations> | undefined,
-): void {
-  if (
-    !DEPRECATED_BUNDLED_LANGUAGES.has(language) ||
-    userTranslations?.[language] ||
-    warnedDeprecatedLanguages.has(language)
-  ) {
-    return;
-  }
-  warnedDeprecatedLanguages.add(language);
-  console.warn(
-    `[Auth0 Universal Components] The bundled "${language}" translations are deprecated and will be removed in the next major version. Pass your own strings in i18n.translations. See ${DEPRECATION_DOCS_URL}`,
-  );
-}
-
 /**
  * Resolves the final translations for a language: bundled translations (backfilled with en-US
  * for any missing keys), then user-provided translations on top. Shared by service creation and
@@ -439,7 +399,6 @@ export async function createI18nService(
   const cache = new Map<string, LangTranslations | null>();
   const userTranslations = options.translations;
 
-  warnIfBundledLanguageDeprecated(currentLanguage, userTranslations);
   const translations = await resolveTranslations(
     currentLanguage,
     fallbackLanguage,
@@ -488,7 +447,6 @@ export async function createI18nService(
         _currentLanguage = language;
         _fallbackLanguage = newFallbackLanguage ?? _fallbackLanguage;
 
-        warnIfBundledLanguageDeprecated(_currentLanguage, userTranslations);
         _translations = await resolveTranslations(
           _currentLanguage,
           _fallbackLanguage,
