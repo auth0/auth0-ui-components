@@ -4,8 +4,6 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import { LanguageDropDown } from './language-dropdown';
-
 export function ProfileDropdown() {
   const { user, logout } = useAuth0();
   const { t } = useTranslation();
@@ -36,7 +34,6 @@ export function ProfileDropdown() {
 
   return (
     <div className="flex items-center gap-2">
-      <LanguageDropDown />
       <div className="relative" ref={dropdownRef}>
         <button
           onClick={() => setIsOpen(!isOpen)}
