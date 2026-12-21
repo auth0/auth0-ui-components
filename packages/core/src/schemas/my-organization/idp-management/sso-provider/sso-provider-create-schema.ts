@@ -13,6 +13,7 @@ import {
   type FieldOptions,
   type BooleanFieldOptions,
 } from '@core/schemas/common/common-schemas';
+import { asKeyOptional } from '@core/schemas/common/key-optional';
 import { AVAILABLE_STRATEGY_LIST } from '@core/services/my-organization/idp-management/sso-provider/sso-provider-constants';
 import type { IdpStrategy } from '@core/services/my-organization/idp-management/sso-provider/sso-provider-types';
 import { z } from 'zod';
@@ -512,11 +513,11 @@ export const createProviderDetailsSchema = (options: ProviderDetailsSchema = {})
         displayName.regex || /.*/,
         displayName.errorMessage || 'Please enter a valid display name',
       ),
-    // Cast keeps `domains` an optional key in the inferred form type (as it was under zod 3);
+    // Keeps `domains` an optional key in the inferred form type (as it was under zod 3);
     // runtime still rejects a missing value when `required` is set.
-    domains: (domains.required
-      ? domainsSchema.min(1, domainsMessage)
-      : domainsSchema.optional()) as z.ZodOptional<typeof domainsSchema>,
+    domains: asKeyOptional(
+      domains.required ? domainsSchema.min(1, domainsMessage) : domainsSchema.optional(),
+    ),
   });
 };
 

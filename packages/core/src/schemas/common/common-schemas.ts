@@ -6,29 +6,7 @@
 
 import { z } from 'zod';
 
-/**
- * A schema typed as optional for object-key inference, without `ZodOptional`'s `unwrap()`.
- * `unwrap()` is omitted because a required result is the bare inner schema at runtime.
- * @internal
- */
-type KeyOptional<S extends z.ZodType> = Omit<z.ZodOptional<S>, 'unwrap'>;
-
-/**
- * Types a factory's result as optional so object keys stay optional in the inferred type.
- * Factories return either the required or the optional schema depending on options; zod 4
- * infers a required key for that union, where zod 3 inferred an optional one. This keeps the
- * zod 3 inferred form types; runtime validation is unchanged.
- *
- * The cast is type-only. The result omits `ZodOptional.unwrap()`, which would throw on the bare
- * schema returned when the field is required.
- * @internal
- * @param build - Schema factory to wrap.
- * @returns The factory, typed to return a key-optional schema.
- */
-const keyOptional =
-  <A extends unknown[], S extends z.ZodType>(build: (...args: A) => S) =>
-  (...args: A) =>
-    build(...args) as unknown as KeyOptional<S>;
+import { keyOptional } from './key-optional';
 
 /**
  * Options for string field validation.
