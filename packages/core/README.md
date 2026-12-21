@@ -8,7 +8,7 @@ Core utilities and services for Auth0 Universal Components. Framework-agnostic f
 **What it provides:**
 
 - **API Services**: Pre-built services for Auth0's My Organization and My Account APIs
-- **Internationalization (i18n)**: Translation system with built-in support for English (en-US) and Japanese (ja)
+- **Internationalization (i18n)**: Translation system with English (en-US) bundled. The bundled French (fr) and Japanese (ja) translations are deprecated; provide other languages through `i18n.translations` ([docs](https://auth0.com/docs/get-started/universal-components/web/auth0-component-provider))
 - **Schema Validation**: Zod schemas for API request/response validation
 - **Theme Utilities**: Theme configuration and CSS variable management
 

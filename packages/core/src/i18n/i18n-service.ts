@@ -328,6 +328,76 @@ export const I18nUtils = {
   },
 };
 
+const DEPRECATED_BUNDLED_LANGUAGES: ReadonlySet<string> = new Set(['fr', 'ja']);
+const DEPRECATION_DOCS_URL =
+  'https://auth0.com/docs/get-started/universal-components/web/auth0-component-provider';
+
+// Module-level so a language warns once per page load, even when the service is re-created
+// (the React hook re-creates the core client whenever the memoized `i18n` option changes).
+const warnedDeprecatedLanguages = new Set<string>();
+
+/**
+ * Clears the warn-once state for bundled-language deprecation warnings. Test-only.
+ * @internal
+ */
+export function resetDeprecationWarnings(): void {
+  warnedDeprecatedLanguages.clear();
+}
+
+/**
+ * Logs a one-time deprecation warning when the bundled `fr` or `ja` translations are in use
+ * without user-provided translations for that language.
+ *
+ * @param language - The resolved current language
+ * @param userTranslations - User-provided translations, if any
+ */
+function warnIfBundledLanguageDeprecated(
+  language: string,
+  userTranslations: Record<string, LangTranslations> | undefined,
+): void {
+  if (
+    !DEPRECATED_BUNDLED_LANGUAGES.has(language) ||
+    userTranslations?.[language] ||
+    warnedDeprecatedLanguages.has(language)
+  ) {
+    return;
+  }
+  warnedDeprecatedLanguages.add(language);
+  console.warn(
+    `[Auth0 Universal Components] The bundled "${language}" translations are deprecated and will be removed in the next major version. Pass your own strings in i18n.translations. See ${DEPRECATION_DOCS_URL}`,
+  );
+}
+
+/**
+ * Resolves the final translations for a language: bundled translations (backfilled with en-US
+ * for any missing keys), then user-provided translations on top. Shared by service creation and
+ * `changeLanguage` so the two paths cannot drift.
+ *
+ * @param currentLanguage - The current language code
+ * @param fallbackLanguage - The fallback language code
+ * @param userTranslations - User-provided translations keyed by language
+ * @param cache - Per-service cache of loaded bundled translations
+ * @returns The merged translations, or null if nothing could be loaded
+ */
+async function resolveTranslations(
+  currentLanguage: string,
+  fallbackLanguage: string,
+  userTranslations: Record<string, LangTranslations> | undefined,
+  cache: Map<string, LangTranslations | null>,
+): Promise<LangTranslations | null> {
+  let bundled = await I18nUtils.loadTranslationsWithFallback(
+    currentLanguage,
+    fallbackLanguage,
+    cache,
+  );
+  const enUS = await I18nUtils.loadTranslations('en-US', cache);
+  if (bundled !== enUS) {
+    bundled = I18nUtils.deepMerge(enUS, bundled);
+  }
+  const user = userTranslations?.[currentLanguage] ?? userTranslations?.[fallbackLanguage];
+  return I18nUtils.deepMerge(bundled, user);
+}
+
 /**
  * Creates an internationalization (i18n) service with translation loading and management capabilities.
  *
@@ -369,13 +439,13 @@ export async function createI18nService(
   const cache = new Map<string, LangTranslations | null>();
   const userTranslations = options.translations;
 
-  const bundled = await I18nUtils.loadTranslationsWithFallback(
+  warnIfBundledLanguageDeprecated(currentLanguage, userTranslations);
+  const translations = await resolveTranslations(
     currentLanguage,
     fallbackLanguage,
+    userTranslations,
     cache,
   );
-  const user = userTranslations?.[currentLanguage] ?? userTranslations?.[fallbackLanguage];
-  const translations = I18nUtils.deepMerge(bundled, user);
 
   // State management through closure
   let _currentLanguage = currentLanguage;
@@ -418,13 +488,13 @@ export async function createI18nService(
         _currentLanguage = language;
         _fallbackLanguage = newFallbackLanguage ?? _fallbackLanguage;
 
-        const bundled = await I18nUtils.loadTranslationsWithFallback(
+        warnIfBundledLanguageDeprecated(_currentLanguage, userTranslations);
+        _translations = await resolveTranslations(
           _currentLanguage,
           _fallbackLanguage,
+          userTranslations,
           cache,
         );
-        const user = userTranslations?.[_currentLanguage] ?? userTranslations?.[_fallbackLanguage];
-        _translations = I18nUtils.deepMerge(bundled, user);
       } catch (error) {
         throw new Error(
           `Failed to change language to '${language}': ${error instanceof Error ? error.message : 'Unknown error'}`,
