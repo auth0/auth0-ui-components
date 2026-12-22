@@ -155,7 +155,10 @@ export function useSsoProviderCreate({
     const form = guidedConfigureRef.current;
     if (!form) return;
     guidedConfigureDataRef.current = form.getData();
-    setFormData((prev) => ({ ...prev, configure: form.getValues() }));
+    setFormData((prev) => ({
+      ...prev,
+      configure: { ...form.getValues(), ...advancedConnectionAccessRef.current },
+    }));
   }, []);
 
   const guidedSetup = useMemo<SsoProviderCreateGuidedSetupState>(
