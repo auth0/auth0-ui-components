@@ -5,7 +5,13 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as React from 'react';
-import { useForm, type FieldValues, type Path, type UseFormReturn } from 'react-hook-form';
+import {
+  useForm,
+  type FieldValues,
+  type Path,
+  type Resolver,
+  type UseFormReturn,
+} from 'react-hook-form';
 import type { z } from 'zod';
 
 import { FORM_REVALIDATE_MODE, FORM_VALIDATION_MODE } from '@/lib/constants/form-constants';
@@ -37,7 +43,7 @@ function isLoginSettingField<TValues extends FieldValues>(name: string): name is
  * @param options.reset - Custom `reset`.
  * @returns The form.
  */
-export function useStrategyConfigureForm<TSchema extends z.ZodTypeAny>(
+export function useStrategyConfigureForm<TSchema extends z.ZodType<FieldValues, FieldValues>>(
   ref: React.ForwardedRef<StrategyConfigureFormHandle<z.infer<TSchema>>>,
   {
     schema,
@@ -50,7 +56,8 @@ export function useStrategyConfigureForm<TSchema extends z.ZodTypeAny>(
   }: UseStrategyConfigureFormOptions<TSchema>,
 ): UseFormReturn<z.infer<TSchema>> {
   const form = useForm<z.infer<TSchema>>({
-    resolver: zodResolver(schema),
+    // zodResolver cannot infer a generic schema's output type; the cast restores it.
+    resolver: zodResolver(schema) as unknown as Resolver<z.infer<TSchema>>,
     mode: readOnly ? 'onSubmit' : FORM_VALIDATION_MODE,
     reValidateMode: FORM_REVALIDATE_MODE,
     defaultValues,
@@ -92,7 +99,7 @@ export function useStrategyConfigureForm<TSchema extends z.ZodTypeAny>(
  * @param values - Values to parse.
  * @returns The parsed or original values.
  */
-export function parseStrategyConfigureValues<TSchema extends z.ZodTypeAny>(
+export function parseStrategyConfigureValues<TSchema extends z.ZodType<FieldValues, FieldValues>>(
   schema: TSchema,
   values: z.infer<TSchema>,
 ): z.infer<TSchema> {

@@ -26,9 +26,19 @@ describe('Email Schema', () => {
       const result = customSchema.safeParse({ contact: 'invalid-email' });
 
       expect(result.success).toBe(false);
-      if (!result.success && result.error && result.error.errors[0]) {
-        expect(result.error.errors[0].message).toBe(customMessage);
+      if (!result.success && result.error && result.error.issues[0]) {
+        expect(result.error.issues[0].message).toBe(customMessage);
       }
+    });
+  });
+
+  describe('when the contact is missing or not a string', () => {
+    it.each([undefined, null, 5])('should not use the format message for %s', (contact) => {
+      const result = createEmailContactSchema('Custom error').safeParse({ contact });
+
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.code).toBe('invalid_type');
+      expect(result.error?.issues[0]?.message).not.toBe('Custom error');
     });
   });
 

@@ -13,7 +13,7 @@ import { z } from 'zod';
 export const invitationSchema = z.object({
   id: z.string(),
   invitee: z.object({
-    email: z.string().email(),
+    email: z.email(),
   }),
   inviter: z.object({
     name: z.string().optional(),
@@ -39,12 +39,14 @@ export const invitationListResponseSchema = z.object({
  * @internal
  */
 export const createInvitationSchema = z.object({
-  invitees: z.array(
-    z.object({
-      email: z.string().email(),
-      roles: z.array(z.string()).optional(),
-    }),
-  ),
+  invitees: z
+    .array(
+      z.object({
+        email: z.email(),
+        roles: z.array(z.string()).optional(),
+      }),
+    )
+    .max(10),
 });
 
 /**

@@ -13,6 +13,7 @@ import {
   type FieldOptions,
   type BooleanFieldOptions,
 } from '@core/schemas/common/common-schemas';
+import { asKeyOptional } from '@core/schemas/common/key-optional';
 import { AVAILABLE_STRATEGY_LIST } from '@core/services/my-organization/idp-management/sso-provider/sso-provider-constants';
 import type { IdpStrategy } from '@core/services/my-organization/idp-management/sso-provider/sso-provider-types';
 import { z } from 'zod';
@@ -457,11 +458,21 @@ export const createProviderSelectionSchema = (options: ProviderSelectionSchema =
   const { strategy = {} } = options;
   return z.object({
     strategy: z.enum(AVAILABLE_STRATEGY_LIST as [IdpStrategy, ...IdpStrategy[]], {
-      required_error: strategy.errorMessage || 'Please select a provider strategy',
-      invalid_type_error: strategy.errorMessage || 'Please select a valid provider strategy',
+      // Custom text for a missing or non-string value; unknown strings keep the library message.
+      error: (issue) => {
+        if (issue.input === undefined) {
+          return strategy.errorMessage || 'Please select a provider strategy';
+        }
+        return typeof issue.input === 'string'
+          ? undefined
+          : strategy.errorMessage || 'Please select a valid provider strategy';
+      },
     }),
   });
 };
+
+/** Upper bound on selectable domains */
+const MAX_DOMAINS = 100;
 
 /**
  * Creates a schema for Step 2: Provider Details
@@ -471,12 +482,19 @@ export const createProviderSelectionSchema = (options: ProviderSelectionSchema =
 export const createProviderDetailsSchema = (options: ProviderDetailsSchema = {}) => {
   const { name = {}, displayName = {}, domains = {} } = options;
   const domainsMessage = domains.errorMessage || 'Select at least one verified domain';
-  const domainsSchema = z.array(z.string(), { required_error: domainsMessage });
+  const domainsSchema = z
+    .array(z.string(), {
+      error: (issue) => (issue.input === undefined ? domainsMessage : undefined),
+    })
+    .max(MAX_DOMAINS, `Select at most ${MAX_DOMAINS} domains`);
 
   return z.object({
     name: z
       .string({
-        required_error: name.errorMessage || 'Please enter a valid provider name',
+        error: (issue) =>
+          issue.input === undefined
+            ? name.errorMessage || 'Please enter a valid provider name'
+            : undefined,
       })
       .min(1, 'Provider name is required')
       .regex(
@@ -485,14 +503,21 @@ export const createProviderDetailsSchema = (options: ProviderDetailsSchema = {})
       ),
     display_name: z
       .string({
-        required_error: displayName.errorMessage || 'Please enter a valid display name',
+        error: (issue) =>
+          issue.input === undefined
+            ? displayName.errorMessage || 'Please enter a valid display name'
+            : undefined,
       })
       .min(1, 'Display name is required')
       .regex(
         displayName.regex || /.*/,
         displayName.errorMessage || 'Please enter a valid display name',
       ),
-    domains: domains.required ? domainsSchema.min(1, domainsMessage) : domainsSchema.optional(),
+    // Keeps `domains` an optional key in the inferred form type (as it was under zod 3);
+    // runtime still rejects a missing value when `required` is set.
+    domains: asKeyOptional(
+      domains.required ? domainsSchema.min(1, domainsMessage) : domainsSchema.optional(),
+    ),
   });
 };
 
@@ -534,7 +559,7 @@ export function createProviderConfigureSchema<T extends IdpStrategy>(
 export const createSsoProviderSchema = (options: SsoProviderSchema = {}) => {
   const selectionSchema = createProviderSelectionSchema(options);
   const detailsSchema = createProviderDetailsSchema(options);
-  return selectionSchema.merge(detailsSchema);
+  return selectionSchema.extend(detailsSchema.shape);
 };
 
 export const providerSelectionSchema = createProviderSelectionSchema();

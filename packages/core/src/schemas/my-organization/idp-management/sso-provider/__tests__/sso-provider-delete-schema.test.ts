@@ -81,8 +81,8 @@ describe('SSO Provider Delete Schema', () => {
         const schema = deleteProviderSchema(expectedProviderName);
         const result = schema.safeParse({});
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Provider name is required');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Provider name is required');
         }
       });
 
@@ -90,8 +90,8 @@ describe('SSO Provider Delete Schema', () => {
         const schema = deleteProviderSchema(expectedProviderName);
         const result = schema.safeParse({ providerName: 'wrong-name' });
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(
             `Please enter "${expectedProviderName}" to confirm deletion`,
           );
         }
@@ -130,8 +130,8 @@ describe('SSO Provider Delete Schema', () => {
         const schema = createDeleteProviderSchema(expectedProviderName);
         const result = schema.safeParse({});
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Provider name is required');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Provider name is required');
         }
       });
 
@@ -150,8 +150,8 @@ describe('SSO Provider Delete Schema', () => {
         });
         const result = schema.safeParse({});
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(customMessage);
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(customMessage);
         }
       });
 
@@ -189,8 +189,8 @@ describe('SSO Provider Delete Schema', () => {
         });
         const result = schema.safeParse({ providerName: 'wrong-input' });
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe(
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe(
             `Please enter "${customExactMatch}" to confirm deletion`,
           );
         }
@@ -234,8 +234,8 @@ describe('SSO Provider Delete Schema', () => {
         // Test custom required error
         const missingResult = schema.safeParse({});
         expect(missingResult.success).toBe(false);
-        if (!missingResult.success && missingResult.error?.errors[0]) {
-          expect(missingResult.error.errors[0].message).toBe(customMessage);
+        if (!missingResult.success && missingResult.error?.issues[0]) {
+          expect(missingResult.error.issues[0].message).toBe(customMessage);
         }
 
         // Test exactMatch validation
@@ -245,8 +245,8 @@ describe('SSO Provider Delete Schema', () => {
         // Test exactMatch error message
         const wrongResult = schema.safeParse({ providerName: 'wrong' });
         expect(wrongResult.success).toBe(false);
-        if (!wrongResult.success && wrongResult.error?.errors[0]) {
-          expect(wrongResult.error.errors[0].message).toBe(
+        if (!wrongResult.success && wrongResult.error?.issues[0]) {
+          expect(wrongResult.error.issues[0].message).toBe(
             `Please enter "${customExactMatch}" to confirm deletion`,
           );
         }
@@ -268,8 +268,8 @@ describe('SSO Provider Delete Schema', () => {
         const schema = createDeleteProviderSchema(expectedProviderName, { providerName: {} });
         const result = schema.safeParse({});
         expect(result.success).toBe(false);
-        if (!result.success && result.error?.errors[0]) {
-          expect(result.error.errors[0].message).toBe('Provider name is required');
+        if (!result.success && result.error?.issues[0]) {
+          expect(result.error.issues[0].message).toBe('Provider name is required');
         }
       });
     });

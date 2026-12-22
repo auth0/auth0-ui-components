@@ -25,7 +25,7 @@ const phoneRegex = /^\+?[0-9\s\-()]{8,25}$/;
 export const createSmsContactSchema = (errorMessage?: string, customRegex?: RegExp) =>
   z.object({
     contact: z.string().regex(customRegex || phoneRegex, {
-      message: errorMessage || 'Please enter a valid phone number',
+      error: errorMessage || 'Please enter a valid phone number',
     }),
   });
 
