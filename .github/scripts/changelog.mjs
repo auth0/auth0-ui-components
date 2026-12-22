@@ -17,7 +17,8 @@ const SECTION_BY_TYPE = {
   docs: 'Documentation',
 };
 const HIDE_LABEL = 'self-bump';
-const SECTION_ORDER = [...Object.values(SECTION_BY_TYPE), 'Other'];
+const DEPRECATED_LABEL = 'deprecation';
+const SECTION_ORDER = [...Object.values(SECTION_BY_TYPE), 'Deprecated', 'Other'];
 const VERSION_PATTERN = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
 const REF_PATTERN = /^[\w./@^~][\w./@^~-]*$/;
 const NPM_TAG_PATTERN = /^[a-zA-Z0-9._-]+$/;
@@ -155,7 +156,8 @@ function isHidden(pr) {
   return pr.labels.includes(HIDE_LABEL) || (pr.isBot && pr.labels.includes('dependencies'));
 }
 
-function sectionFor(title) {
+function sectionFor({ title, labels }) {
+  if (labels.includes(DEPRECATED_LABEL)) return 'Deprecated';
   const type = /^(\w+)(?:\([^)]*\))?!?:/.exec(title)?.[1].toLowerCase();
   return SECTION_BY_TYPE[type] ?? 'Other';
 }
@@ -215,7 +217,7 @@ function generate(args) {
       console.log(`Skipping #${number}: touches neither package: ${pr.title}`);
       continue;
     }
-    const section = sectionFor(pr.title);
+    const section = sectionFor(pr);
     for (const name of touched) {
       (grouped[name][section] ??= []).push(formatEntry(slug, pr));
     }

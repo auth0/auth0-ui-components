@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { createI18nService, I18nUtils } from '../i18n-service';
+import enUS from '../translations/en-US.json';
+import fr from '../translations/fr.json';
 
 describe('createI18nService', () => {
   beforeEach(() => {
@@ -164,6 +166,66 @@ describe('createI18nService', () => {
       await service.changeLanguage('fr-FR', 'es-ES');
       expect(service.translator('common')('copy')).toBe('Copy');
     });
+  });
+});
+
+describe('bundled non-en-US backfill', () => {
+  const getPath = (obj: unknown, path: string) =>
+    path.split('.').reduce<unknown>((acc, k) => (acc as Record<string, unknown>)?.[k], obj);
+
+  // Find a key present in en-US but missing from fr, so the test tracks bundled data.
+  const findMissingKey = (): string => {
+    const walk = (node: unknown, prefix: string): string | undefined => {
+      for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+        const path = prefix ? `${prefix}.${k}` : k;
+        if (v && typeof v === 'object') {
+          const found = walk(v, path);
+          if (found) return found;
+        } else if (getPath(fr, path) === undefined) {
+          return path;
+        }
+      }
+      return undefined;
+    };
+    return walk(enUS, '')!;
+  };
+
+  it('returns the en-US string for a key missing from the bundled fr translations', async () => {
+    const missing = findMissingKey();
+    const [namespace = '', ...rest] = missing.split('.');
+    const service = await createI18nService({ currentLanguage: 'fr' });
+    expect(service.translator(namespace)(rest.join('.'))).toBe(getPath(enUS, missing));
+  });
+
+  it('keeps bundled fr strings where they exist', async () => {
+    const service = await createI18nService({ currentLanguage: 'fr' });
+    expect(service.translator('common')('copy')).toBe(getPath(fr, 'common.copy'));
+  });
+
+  it('lets user overrides win over bundled and en-US', async () => {
+    const service = await createI18nService({
+      currentLanguage: 'fr',
+      translations: { fr: { common: { copy: 'Mon override' } } },
+    });
+    expect(service.translator('common')('copy')).toBe('Mon override');
+  });
+
+  it('backfills en-US after changeLanguage to fr', async () => {
+    const missing = findMissingKey();
+    const [namespace = '', ...rest] = missing.split('.');
+    const service = await createI18nService({ currentLanguage: 'en-US' });
+    await service.changeLanguage('fr');
+    expect(service.translator(namespace)(rest.join('.'))).toBe(getPath(enUS, missing));
+  });
+
+  it('leaves the en-US path unchanged', async () => {
+    const service = await createI18nService({ currentLanguage: 'en-US' });
+    expect(service.getCurrentTranslations()).toEqual(enUS);
+  });
+
+  it('gives a non-bundled language (fr-CA) the en-US strings', async () => {
+    const service = await createI18nService({ currentLanguage: 'fr-CA' });
+    expect(service.getCurrentTranslations()).toEqual(enUS);
   });
 });
 

@@ -329,6 +329,36 @@ export const I18nUtils = {
 };
 
 /**
+ * Resolves the final translations for a language: bundled translations (backfilled with en-US
+ * for any missing keys), then user-provided translations on top. Shared by service creation and
+ * `changeLanguage` so the two paths cannot drift.
+ *
+ * @param currentLanguage - The current language code
+ * @param fallbackLanguage - The fallback language code
+ * @param userTranslations - User-provided translations keyed by language
+ * @param cache - Per-service cache of loaded bundled translations
+ * @returns The merged translations, or null if nothing could be loaded
+ */
+async function resolveTranslations(
+  currentLanguage: string,
+  fallbackLanguage: string,
+  userTranslations: Record<string, LangTranslations> | undefined,
+  cache: Map<string, LangTranslations | null>,
+): Promise<LangTranslations | null> {
+  let bundled = await I18nUtils.loadTranslationsWithFallback(
+    currentLanguage,
+    fallbackLanguage,
+    cache,
+  );
+  const enUS = await I18nUtils.loadTranslations('en-US', cache);
+  if (bundled !== enUS) {
+    bundled = I18nUtils.deepMerge(enUS, bundled);
+  }
+  const user = userTranslations?.[currentLanguage] ?? userTranslations?.[fallbackLanguage];
+  return I18nUtils.deepMerge(bundled, user);
+}
+
+/**
  * Creates an internationalization (i18n) service with translation loading and management capabilities.
  *
  * This factory function initializes the i18n service with language support, translation loading,
@@ -369,13 +399,12 @@ export async function createI18nService(
   const cache = new Map<string, LangTranslations | null>();
   const userTranslations = options.translations;
 
-  const bundled = await I18nUtils.loadTranslationsWithFallback(
+  const translations = await resolveTranslations(
     currentLanguage,
     fallbackLanguage,
+    userTranslations,
     cache,
   );
-  const user = userTranslations?.[currentLanguage] ?? userTranslations?.[fallbackLanguage];
-  const translations = I18nUtils.deepMerge(bundled, user);
 
   // State management through closure
   let _currentLanguage = currentLanguage;
@@ -418,13 +447,12 @@ export async function createI18nService(
         _currentLanguage = language;
         _fallbackLanguage = newFallbackLanguage ?? _fallbackLanguage;
 
-        const bundled = await I18nUtils.loadTranslationsWithFallback(
+        _translations = await resolveTranslations(
           _currentLanguage,
           _fallbackLanguage,
+          userTranslations,
           cache,
         );
-        const user = userTranslations?.[_currentLanguage] ?? userTranslations?.[_fallbackLanguage];
-        _translations = I18nUtils.deepMerge(bundled, user);
       } catch (error) {
         throw new Error(
           `Failed to change language to '${language}': ${error instanceof Error ? error.message : 'Unknown error'}`,
