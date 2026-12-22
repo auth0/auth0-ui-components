@@ -752,7 +752,8 @@ export default function OrganizationManagementPage() {
                 </td>
                 <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">No</td>
                 <td className="px-4 py-2 text-sm text-gray-500">
-                  Internationalization settings including currentLanguage and fallbackLanguage
+                  Internationalization settings including currentLanguage, fallbackLanguage, and
+                  translations
                 </td>
               </tr>
               <tr>
@@ -879,9 +880,11 @@ export default function OrganizationManagementPage() {
                   <td className="px-4 py-2 text-sm text-gray-500">
                     <code className="text-xs">string</code>
                   </td>
-                  <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">"en"</td>
+                  <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">"en-US"</td>
                   <td className="px-4 py-2 text-sm text-gray-500">
-                    Current language code (e.g., "en", "es", "fr")
+                    Language code, for example "en-US". English strings are included; supply other
+                    languages through <code className="text-xs">translations</code>. The bundled fr
+                    and ja strings are deprecated and will be removed in the next major version.
                   </td>
                 </tr>
                 <tr>
@@ -891,9 +894,22 @@ export default function OrganizationManagementPage() {
                   <td className="px-4 py-2 text-sm text-gray-500">
                     <code className="text-xs">string</code>
                   </td>
-                  <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">"en"</td>
+                  <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">"en-US"</td>
                   <td className="px-4 py-2 text-sm text-gray-500">
                     Fallback language code when translations are missing
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2 whitespace-nowrap text-sm font-medium text-gray-900">
+                    translations
+                  </td>
+                  <td className="px-4 py-2 text-sm text-gray-500">
+                    <code className="text-xs">Record&lt;string, LangTranslations&gt;</code>
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">-</td>
+                  <td className="px-4 py-2 text-sm text-gray-500">
+                    Custom strings keyed by language code, deep-merged over the bundled English
+                    strings.
                   </td>
                 </tr>
               </tbody>

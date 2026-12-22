@@ -356,7 +356,8 @@ t('header.title', { organizationName: org.name });
 - Base translations: `packages/core/src/i18n/translations/`
 - Custom messages override via `customMessages` prop
 - Custom message types: `packages/core/src/i18n/custom-messages/`
-- Supports: `en-US`, `ja`
+- Bundled language: `en-US`. Bundled `fr` and `ja` are deprecated and will be removed in the next major version
+- Other languages: supplied by consumers through `i18n.translations` on `Auth0ComponentProvider`
 
 ### Schema Validation
 
