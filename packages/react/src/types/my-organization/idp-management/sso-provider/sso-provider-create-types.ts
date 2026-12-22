@@ -70,6 +70,7 @@ export interface SsoProviderCreateClasses {
   'SsoProviderCreate-wizard'?: string;
   'SsoProviderCreate-guidedSetup'?: string;
   'SsoProviderCreate-guidedSetupButton'?: string;
+  'SsoProviderCreate-changeProviderButton'?: string;
   'ProviderSelect-root'?: string;
   'ProviderDetails-root'?: string;
   'ProviderConfigure-root'?: string;
@@ -261,6 +262,7 @@ export interface SsoProviderCreateGuidedSetupState {
   hideLifecycleWarnings?: boolean;
   configureRef: React.RefObject<ProviderConfigureFormHandle | null>;
   start: () => void;
+  exit: () => void;
   saveConfigure: () => void;
   validate: () => Promise<boolean>;
   create: () => Promise<boolean>;

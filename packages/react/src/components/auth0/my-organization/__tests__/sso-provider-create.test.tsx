@@ -1100,6 +1100,79 @@ describe('SsoProviderCreate', () => {
       expect(createAction.onAfter).not.toHaveBeenCalled();
     });
 
+    describe('Change Provider', () => {
+      const changeProviderButton = () =>
+        screen.queryByRole('button', { name: /change_provider_button_text/ });
+      const nameInput = () => screen.getByRole('textbox', { name: /fields\.name\.label/i });
+
+      const openGuidedSetup = async (user: ReturnType<typeof userEvent.setup>) => {
+        await goToConfigureStep(user);
+        await user.click(await screen.findByRole('button', { name: 'guided_setup_button_text' }));
+        await waitFor(() => expect(pageTitle()).toHaveTextContent('Create Application'));
+      };
+
+      const pickStrategy = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+        const strategyButtons = await waitForStrategyButtons();
+        const button = Array.from(strategyButtons).find((b) => b.textContent?.includes(name));
+        await user.click(button!);
+      };
+
+      it('is shown only during guided setup', async () => {
+        const user = userEvent.setup();
+        renderCreate();
+        await goToConfigureStep(user);
+        expect(changeProviderButton()).not.toBeInTheDocument();
+
+        await user.click(await screen.findByRole('button', { name: 'guided_setup_button_text' }));
+
+        expect(
+          await screen.findByRole('button', { name: /change_provider_button_text/ }),
+        ).toBeVisible();
+      });
+
+      it('returns to provider selection and keeps the details for the same provider', async () => {
+        const user = userEvent.setup();
+        renderCreate();
+        await openGuidedSetup(user);
+
+        await user.click(changeProviderButton()!);
+
+        expect(pageTitle()).not.toBeInTheDocument();
+        expect(changeProviderButton()).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'header.title' })).toHaveFocus();
+        await pickStrategy(user, 'Okta');
+        expect(nameInput()).toHaveValue('my-okta');
+      });
+
+      it('clears the details when a different provider is picked', async () => {
+        const user = userEvent.setup();
+        renderCreate();
+        await openGuidedSetup(user);
+
+        await user.click(changeProviderButton()!);
+        await pickStrategy(user, 'Custom SAML');
+
+        expect(nameInput()).toHaveValue('');
+      });
+
+      it('is hidden once the provider is created', async () => {
+        const user = userEvent.setup();
+        const createApi = mockCoreClient.getMyOrganizationApiClient().organization.identityProviders
+          .create as ReturnType<typeof vi.fn>;
+        createApi.mockResolvedValueOnce(CREATED_PROVIDER);
+        renderCreate();
+        await openGuidedSetup(user);
+        await user.click(screen.getByRole('button', { name: /^next$/ }));
+        await fillOktaConnection(user);
+
+        await user.click(screen.getByRole('button', { name: /^create_provider$/ }));
+        await user.click(await screen.findByRole('button', { name: 'create_modal.proceed' }));
+
+        await waitFor(() => expect(pageTitle()).toHaveTextContent('Claims Mapping'));
+        expect(changeProviderButton()).not.toBeInTheDocument();
+      });
+    });
+
     it('offers the provider test on the last page once the provider exists', async () => {
       const user = userEvent.setup();
       const createApi = mockCoreClient.getMyOrganizationApiClient().organization.identityProviders

@@ -518,7 +518,8 @@
       },
       "header": {
         "title": "Add a Provider",
-        "back_button_text": "Back to Single Sign-On"
+        "back_button_text": "Back to Single Sign-On",
+        "change_provider_button_text": "Change Provider"
       },
       "nextButtonLabel": "Next",
       "previousButtonLabel": "Back",

@@ -175,6 +175,15 @@ export function useSsoProviderCreate({
         isGuidedSetupRef.current = true;
         setGuidedSetup(true);
       },
+      exit: () => {
+        saveGuidedConfigure();
+        isGuidedSetupRef.current = false;
+        pendingCompletionRef.current = null;
+        guidedConfigureDataRef.current = null;
+        advancedConnectionAccessRef.current = {};
+        setGuidedProvider(null);
+        setGuidedSetup(false);
+      },
       saveConfigure: saveGuidedConfigure,
       validate: async () => {
         const isValid = (await guidedConfigureRef.current?.validate()) ?? false;
