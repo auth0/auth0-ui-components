@@ -433,6 +433,20 @@ describe('useSsoProviderCreate - logic behavior', () => {
         expect(mockNotifyCreated).toHaveBeenCalledWith(created.name);
       });
 
+      it('ignores exit once the provider is created, so Done still runs', async () => {
+        const done = vi.fn();
+        const { result } = renderGuided({ completeGuidedSetupAction: { onAfter: done } });
+        act(() => result.current.guidedSetup!.start());
+        await completeCreation(result);
+
+        act(() => result.current.guidedSetup!.exit());
+
+        expect(result.current.guidedSetup!.isActive).toBe(true);
+        expect(result.current.guidedSetup!.provider).toEqual(created);
+        act(() => result.current.guidedSetup!.complete());
+        expect(done).toHaveBeenCalledTimes(1);
+      });
+
       it('only announces the provider on Done when no completeGuidedSetupAction is given', async () => {
         const advanced = vi.fn();
         const { result } = renderGuided({ createAction: { onAfter: advanced } });

@@ -179,6 +179,7 @@ export function useSsoProviderCreate({
         setGuidedSetup(true);
       },
       exit: () => {
+        if (pendingCompletionRef.current) return;
         saveGuidedConfigure();
         isGuidedSetupRef.current = false;
         pendingCompletionRef.current = null;
