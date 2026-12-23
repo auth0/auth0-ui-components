@@ -389,7 +389,7 @@ function SsoProviderCreateView(props: SsoProviderCreateViewProps) {
             }
           }
           actions={
-            guidedSetup?.isActive && !guidedSetup.provider
+            guidedSetup?.isActive && !guidedSetup.provider && !isCreating
               ? [
                   {
                     type: 'button',
