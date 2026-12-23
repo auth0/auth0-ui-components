@@ -433,6 +433,49 @@ describe('useSsoProviderCreate - logic behavior', () => {
         expect(mockNotifyCreated).toHaveBeenCalledWith(created.name);
       });
 
+      it('ignores exit once the provider is created, so Done still runs', async () => {
+        const done = vi.fn();
+        const { result } = renderGuided({ completeGuidedSetupAction: { onAfter: done } });
+        act(() => result.current.guidedSetup!.start());
+        await completeCreation(result);
+
+        act(() => result.current.guidedSetup!.exit());
+
+        expect(result.current.guidedSetup!.isActive).toBe(true);
+        expect(result.current.guidedSetup!.provider).toEqual(created);
+        act(() => result.current.guidedSetup!.complete());
+        expect(done).toHaveBeenCalledTimes(1);
+      });
+
+      it('ignores exit while the provider is being created', async () => {
+        const guided = vi.fn();
+        const { result } = renderGuided({ createGuidedSetupAction: { onAfter: guided } });
+        act(() => result.current.guidedSetup!.start());
+        result.current.guidedSetup!.configureRef.current = handle(requestData);
+        let resolveCreate: (value: typeof created) => void = () => {};
+        mockCreateProvider.mockReturnValue(
+          new Promise((resolve) => {
+            resolveCreate = resolve;
+          }),
+        );
+
+        let creation: Promise<boolean> | undefined;
+        act(() => {
+          creation = result.current.guidedSetup!.create();
+        });
+        act(() => result.current.guidedSetup!.exit());
+        expect(result.current.guidedSetup!.isActive).toBe(true);
+
+        await act(async () => {
+          resolveCreate(created);
+          await creation;
+        });
+        serviceOptions?.createAction?.onAfter?.(data, created);
+
+        expect(result.current.guidedSetup!.provider).toEqual(created);
+        expect(guided).toHaveBeenCalledWith(data, created);
+      });
+
       it('only announces the provider on Done when no completeGuidedSetupAction is given', async () => {
         const advanced = vi.fn();
         const { result } = renderGuided({ createAction: { onAfter: advanced } });

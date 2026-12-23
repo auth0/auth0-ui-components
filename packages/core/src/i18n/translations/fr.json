@@ -355,7 +355,8 @@
       },
       "header": {
         "title": "Ajouter un fournisseur",
-        "back_button_text": "Retour à la connexion unique"
+        "back_button_text": "Retour à la connexion unique",
+        "change_provider_button_text": "Changer de fournisseur"
       },
       "nextButtonLabel": "Suivant",
       "previousButtonLabel": "Retour",

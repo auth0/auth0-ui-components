@@ -49,6 +49,7 @@ export function useSsoProviderCreate({
   const [isGuidedSetup, setGuidedSetup] = useState(false);
   const [guidedProvider, setGuidedProvider] = useState<IdpKnownResponse | null>(null);
   const isGuidedSetupRef = useRef(false);
+  const isGuidedCreatingRef = useRef(false);
   const pendingCompletionRef = useRef<{
     data: CreateIdentityProviderRequestContentPrivate;
     result: IdpKnownResponse;
@@ -155,7 +156,8 @@ export function useSsoProviderCreate({
     const form = guidedConfigureRef.current;
     if (!form) return;
     guidedConfigureDataRef.current = form.getData();
-    setFormData((prev) => ({ ...prev, configure: form.getValues() }));
+    const configure = { ...form.getValues(), ...advancedConnectionAccessRef.current };
+    setFormData((prev) => ({ ...prev, configure }));
   }, []);
 
   const guidedSetup = useMemo<SsoProviderCreateGuidedSetupState>(
@@ -175,6 +177,15 @@ export function useSsoProviderCreate({
         isGuidedSetupRef.current = true;
         setGuidedSetup(true);
       },
+      exit: () => {
+        if (isGuidedCreatingRef.current || pendingCompletionRef.current) return;
+        saveGuidedConfigure();
+        isGuidedSetupRef.current = false;
+        guidedConfigureDataRef.current = null;
+        advancedConnectionAccessRef.current = {};
+        setGuidedProvider(null);
+        setGuidedSetup(false);
+      },
       saveConfigure: saveGuidedConfigure,
       validate: async () => {
         const isValid = (await guidedConfigureRef.current?.validate()) ?? false;
@@ -191,6 +202,7 @@ export function useSsoProviderCreate({
           ...advancedConnectionAccessRef.current,
           ...configureData,
         };
+        isGuidedCreatingRef.current = true;
         try {
           const created = await createProvider(data);
           if (!created) return false;
@@ -199,6 +211,8 @@ export function useSsoProviderCreate({
           return true;
         } catch {
           return false;
+        } finally {
+          isGuidedCreatingRef.current = false;
         }
       },
       complete: () => {

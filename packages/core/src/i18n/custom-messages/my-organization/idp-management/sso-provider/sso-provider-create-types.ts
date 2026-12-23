@@ -356,6 +356,7 @@ export interface SsoProviderCreateMessages extends SharedMessages {
   header?: {
     title?: string;
     back_button_text?: string;
+    change_provider_button_text?: string;
   };
   nextButtonLabel?: string;
   previousButtonLabel?: string;

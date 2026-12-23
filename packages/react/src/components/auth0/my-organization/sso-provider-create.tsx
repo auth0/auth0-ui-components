@@ -6,7 +6,7 @@ import {
   STRATEGY_DISPLAY_NAMES,
   toSsoAttributeMappings,
 } from '@auth0/universal-components-core';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { SsoGuidedSetup } from '@/components/auth0/my-organization/shared/idp-management/sso-guided-setup/sso-guided-setup';
 import ProviderConfigure from '@/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/provider-configure';
@@ -374,17 +374,35 @@ function SsoProviderCreateView(props: SsoProviderCreateViewProps) {
   }, [guidedProvider, strategy, permissions.canTestProvider, testMessages, tGuided, tTest]);
 
   const guidedConnectionName = getPrefixedConnectionName(details?.name, connectionNamePrefix);
+  const headerTitleRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <StyledScope style={currentStyles.variables}>
       <div className="w-full">
         <Header
           title={t('header.title')}
+          titleRef={headerTitleRef}
           backButton={
             backButton && {
               ...backButton,
               text: t('header.back_button_text'),
             }
+          }
+          actions={
+            guidedSetup?.isActive && !guidedSetup.provider && !isCreating
+              ? [
+                  {
+                    type: 'button',
+                    label: t('header.change_provider_button_text'),
+                    variant: 'outline',
+                    onClick: () => {
+                      guidedSetup.exit();
+                      headerTitleRef.current?.focus();
+                    },
+                    className: currentStyles?.classes?.['SsoProviderCreate-changeProviderButton'],
+                  },
+                ]
+              : undefined
           }
           className={currentStyles?.classes?.['SsoProviderCreate-header']}
         />
