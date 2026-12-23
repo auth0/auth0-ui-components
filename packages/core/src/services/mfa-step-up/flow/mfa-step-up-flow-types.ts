@@ -45,7 +45,15 @@ export interface MfaCustomStep {
 
 export interface MfaFlowConfig {
   add?: MfaCustomStep[];
-  hide?: { [P in MfaOptionalStepPath]?: boolean | MfaFlowCondition };
+  /** Hide a step that is optional. `true` always hides it. A function hides it when it returns `true`. */
+  hide?: {
+    /** The step that asks the user to install the authenticator app when enrolling with push. */
+    'enroll.install'?: boolean | MfaFlowCondition;
+    /** The step that shows the recovery code after enrolling. */
+    'enroll.recovery'?: boolean | MfaFlowCondition;
+    /** The step that asks the user to confirm before a challenge. Hidden by default when there is one option. */
+    'challenge.confirm'?: boolean | MfaFlowCondition;
+  };
   skipListForSingleOption?: boolean;
 }
 
