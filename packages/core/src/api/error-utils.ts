@@ -3,10 +3,39 @@
  * @module error-utils
  */
 
-import { isMfaStepUpError } from '../services/mfa-step-up/mfa-step-up-api-error';
+import { UNMET_REQUIREMENTS_ERROR } from '../services/mfa-step-up/mfa-step-up-api-constants';
+import { getApiErrorCode, isMfaStepUpError } from '../services/mfa-step-up/mfa-step-up-api-error';
 import { isMfaRequiredError } from '../services/mfa-step-up/mfa-step-up-api-utils';
 
 import { hasApiErrorBody, getStatusCode } from './api-error';
+
+/**
+ * @param result - What a request returned.
+ * @returns The JSON body of a `fetch` response that can still be read, taken from a clone so the
+ * caller keeps its own copy. `undefined` for anything else, or for a body that is not JSON.
+ */
+export async function readJsonBody(result: unknown): Promise<unknown> {
+  if (!(result instanceof Response) || result.bodyUsed || result.body?.locked) return undefined;
+  return result
+    .clone()
+    .json()
+    .catch(() => undefined);
+}
+
+/**
+ * @param error - Whatever a request failed with.
+ * @returns Whether it is an `unmet_authentication_requirements` error, which only a new login can fix.
+ */
+export const isUnmetRequirementsError = (error: unknown) =>
+  getApiErrorCode(error) === UNMET_REQUIREMENTS_ERROR;
+
+/**
+ * @param result - What a request returned.
+ * @returns Whether it is a failed response whose body says `unmet_authentication_requirements`, as
+ * an auth proxy reports it.
+ */
+export const isUnmetRequirementsResponse = async (result: unknown) =>
+  result instanceof Response && !result.ok && isUnmetRequirementsError(await readJsonBody(result));
 
 /**
  * Returns true if the given message string looks like a browser network failure.
