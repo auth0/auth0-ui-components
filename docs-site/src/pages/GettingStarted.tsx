@@ -908,8 +908,10 @@ export default function OrganizationManagementPage() {
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">-</td>
                   <td className="px-4 py-2 text-sm text-gray-500">
-                    Custom strings keyed by language code, deep-merged over the bundled English
-                    strings.
+                    Custom strings keyed by language code, deep-merged over the current language's
+                    bundled strings (missing bundled keys fall back to en-US).
+                    translations[fallbackLanguage] is used only when there is no entry for the
+                    current language.
                   </td>
                 </tr>
               </tbody>
