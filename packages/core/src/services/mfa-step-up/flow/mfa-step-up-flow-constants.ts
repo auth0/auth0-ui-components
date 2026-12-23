@@ -1,7 +1,12 @@
 import { FACTOR_TYPE_OTP, FACTOR_TYPE_PUSH } from '../mfa-step-up-api-constants';
 import { requiresContactInput } from '../mfa-step-up-api-utils';
 
-import type { BuiltInStep, HideRules, MfaFlowCondition } from './mfa-step-up-flow-types';
+import type {
+  BuiltInStep,
+  HideRules,
+  MfaFlowCondition,
+  MfaFlowConfig,
+} from './mfa-step-up-flow-types';
 
 /** Paths of the built-in steps. Use these instead of string literals so a typo cannot go unnoticed. */
 export const MFA_STEP = {
@@ -17,7 +22,11 @@ export const MFA_STEP = {
 } as const;
 
 /** The steps an integrator can hide. The others are needed for the flow to work. */
-export const OPTIONAL_STEPS = [MFA_STEP.install, MFA_STEP.recovery, MFA_STEP.confirm] as const;
+export const OPTIONAL_STEPS = [
+  MFA_STEP.install,
+  MFA_STEP.recovery,
+  MFA_STEP.confirm,
+] as const satisfies ReadonlyArray<keyof NonNullable<MfaFlowConfig['hide']>>;
 
 export const OPTIONAL_STEP_PATHS = new Set<string>(OPTIONAL_STEPS);
 
