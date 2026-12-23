@@ -60,6 +60,46 @@ describe('initializeMfaStepUpClient', () => {
     });
   });
 
+  describe('proxy client with the fetcher of the host', () => {
+    const hostFetcher = () =>
+      vi.fn(async (_url: string, _init?: RequestInit) => new Response('{}', { status: 200 }));
+
+    it('sends every request with it, and none with the global fetch', async () => {
+      const globalFetch = stubFetch(true, {});
+      const fetcher = hostFetcher();
+      const client = initializeMfaStepUpClient({ ...PROXY_AUTH, fetcher });
+
+      await client.getAuthenticators(MFA_TOKEN).catch(() => undefined);
+      await client.enroll({ mfaToken: MFA_TOKEN, factorType: 'otp' });
+      await client.challenge({
+        mfaToken: MFA_TOKEN,
+        challengeType: 'oob',
+        authenticatorId: 'auth-1',
+      });
+      await client.verify({ mfaToken: MFA_TOKEN, otp: '123456' });
+
+      expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+        `${PROXY_URL}/auth/mfa/authenticators`,
+        `${PROXY_URL}/auth/mfa/associate`,
+        `${PROXY_URL}/auth/mfa/challenge`,
+        `${PROXY_URL}/auth/mfa/verify`,
+      ]);
+      expect(globalFetch).not.toHaveBeenCalled();
+    });
+
+    it.each(['https://proxy.example.com/app', 'https://proxy.example.com/app/'])(
+      'keeps the path of the proxy URL: %s',
+      async (proxyUrl) => {
+        const fetcher = hostFetcher();
+        const client = initializeMfaStepUpClient({ mode: 'proxy', proxyUrl, fetcher });
+
+        await client.verify({ mfaToken: MFA_TOKEN, otp: '123456' });
+
+        expect(fetcher.mock.calls[0]?.[0]).toBe('https://proxy.example.com/app/auth/mfa/verify');
+      },
+    );
+  });
+
   describe('proxy client - getAuthenticators', () => {
     it('makes GET request to /auth/mfa/authenticators with Authorization header', async () => {
       const mockFetch = stubFetch(true, []);
