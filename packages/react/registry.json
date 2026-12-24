@@ -9,9 +9,11 @@
       "title": "Organization create component.",
       "description": "A block component for organization create.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
+        "@radix-ui/react-checkbox@1.1.1",
+        "@radix-ui/react-dialog@1.1.14",
         "@radix-ui/react-label@2.1.7",
         "@radix-ui/react-popover@1.1.14",
         "@radix-ui/react-radio-group@1.2.0",
@@ -24,6 +26,7 @@
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
@@ -55,6 +58,16 @@
           "target": "components/auth0/my-organization/shared/organization-management/organization-details/third-party-access-details.tsx"
         },
         {
+          "path": "src/components/auth0/shared/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copy-button.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/copyable-text-field.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copyable-text-field.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/form-actions.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/form-actions.tsx"
@@ -63,6 +76,66 @@
           "path": "src/components/auth0/shared/gate-keeper/gate-keeper.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
         },
         {
           "path": "src/components/auth0/shared/header.tsx",
@@ -105,9 +178,19 @@
           "target": "components/ui/card.tsx"
         },
         {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/checkbox.tsx"
+        },
+        {
           "path": "src/components/ui/color-picker.tsx",
           "type": "registry:component",
           "target": "components/ui/color-picker.tsx"
+        },
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/dialog.tsx"
         },
         {
           "path": "src/components/ui/form.tsx",
@@ -125,9 +208,24 @@
           "target": "components/ui/label.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
           "path": "src/components/ui/popover.tsx",
           "type": "registry:component",
           "target": "components/ui/popover.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -180,6 +278,11 @@
           "target": "hooks/my-account/use-organization-create.ts"
         },
         {
+          "path": "src/hooks/shared/use-copy-to-clipboard.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-copy-to-clipboard.ts"
+        },
+        {
           "path": "src/hooks/shared/use-core-client-initialization.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-core-client-initialization.ts"
@@ -193,6 +296,11 @@
           "path": "src/hooks/shared/use-error-handler.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-telemetry.ts",
@@ -268,6 +376,11 @@
           "path": "src/types/i18n-types.ts",
           "type": "registry:component",
           "target": "types/i18n-types.ts"
+        },
+        {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
         },
         {
           "path": "src/types/my-account/organization-management/organization-create-types.ts",
@@ -320,6 +433,11 @@
           "target": "lib/constants/form-constants.ts"
         },
         {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
           "path": "src/lib/constants/telemetry-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/telemetry-constants.ts"
@@ -345,6 +463,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -357,7 +490,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -366,14 +499,21 @@
       "title": "OrganizationSwitcher container component.",
       "description": "A block component for organization switcher.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
+        "@radix-ui/react-checkbox@1.1.1",
+        "@radix-ui/react-dialog@1.1.14",
         "@radix-ui/react-dropdown-menu@2.1.1",
+        "@radix-ui/react-label@2.1.7",
+        "@radix-ui/react-radio-group@1.2.0",
         "@radix-ui/react-slot@1.2.3",
         "@radix-ui/react-tooltip@1.2.7",
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
+        "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
@@ -384,9 +524,79 @@
           "target": "components/auth0/my-account/organization-switcher.tsx"
         },
         {
+          "path": "src/components/auth0/shared/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copy-button.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/copyable-text-field.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copyable-text-field.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/gate-keeper/gate-keeper.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
         },
         {
           "path": "src/components/auth0/shared/sonner.tsx",
@@ -419,14 +629,64 @@
           "target": "components/ui/card.tsx"
         },
         {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/checkbox.tsx"
+        },
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/dialog.tsx"
+        },
+        {
           "path": "src/components/ui/dropdown-menu.tsx",
           "type": "registry:component",
           "target": "components/ui/dropdown-menu.tsx"
         },
         {
+          "path": "src/components/ui/form.tsx",
+          "type": "registry:component",
+          "target": "components/ui/form.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:component",
+          "target": "components/ui/label.tsx"
+        },
+        {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
+        },
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/ui/radio-group.tsx"
+        },
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/separator.tsx"
+        },
+        {
           "path": "src/components/ui/spinner.tsx",
           "type": "registry:component",
           "target": "components/ui/spinner.tsx"
+        },
+        {
+          "path": "src/components/ui/text-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/text-field.tsx"
         },
         {
           "path": "src/components/ui/tooltip.tsx",
@@ -444,6 +704,11 @@
           "target": "hooks/my-account/use-organization-switcher.ts"
         },
         {
+          "path": "src/hooks/shared/use-copy-to-clipboard.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-copy-to-clipboard.ts"
+        },
+        {
           "path": "src/hooks/shared/use-core-client-initialization.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-core-client-initialization.ts"
@@ -452,6 +717,16 @@
           "path": "src/hooks/shared/use-core-client.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-core-client.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-error-handler.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-telemetry.ts",
@@ -529,6 +804,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-account/organization-management/organization-switcher-types.ts",
           "type": "registry:component",
           "target": "types/my-account/organization-management/organization-switcher-types.ts"
@@ -559,6 +839,16 @@
           "target": "types/use-poll-until-types.ts"
         },
         {
+          "path": "src/lib/constants/form-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
           "path": "src/lib/constants/my-account/organization-management/organization-management-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/my-account/organization-management/organization-management-constants.ts"
@@ -579,6 +869,26 @@
           "target": "lib/utils/shared/css-detection.ts"
         },
         {
+          "path": "src/lib/utils/use-id-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-id-compat.ts"
+        },
+        {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -591,7 +901,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -600,9 +910,9 @@
       "title": "OrganizationTable container component.",
       "description": "A block component for organization table.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -612,16 +922,16 @@
         "@radix-ui/react-select@2.2.5",
         "@radix-ui/react-slot@1.2.3",
         "@radix-ui/react-switch@1.1.0",
-        "@radix-ui/react-tabs@1.1.12",
         "@radix-ui/react-tooltip@1.2.7",
         "@tanstack/react-table@8.21.3",
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -800,6 +1110,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/header.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/header.tsx"
@@ -905,9 +1275,24 @@
           "target": "components/ui/link.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/modal.tsx",
           "type": "registry:component",
           "target": "components/ui/modal.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -938,11 +1323,6 @@
           "path": "src/components/ui/table.tsx",
           "type": "registry:component",
           "target": "components/ui/table.tsx"
-        },
-        {
-          "path": "src/components/ui/tabs.tsx",
-          "type": "registry:component",
-          "target": "components/ui/tabs.tsx"
         },
         {
           "path": "src/components/ui/text-field.tsx",
@@ -1023,6 +1403,11 @@
           "path": "src/hooks/shared/use-error-handler.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-permissions.ts",
@@ -1108,6 +1493,11 @@
           "path": "src/types/i18n-types.ts",
           "type": "registry:component",
           "target": "types/i18n-types.ts"
+        },
+        {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
         },
         {
           "path": "src/types/my-account/organization-management/organization-table-types.ts",
@@ -1200,6 +1590,11 @@
           "target": "lib/constants/form-constants.ts"
         },
         {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
           "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/my-organization/domain-management/domain-management-constants.ts"
@@ -1265,6 +1660,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -1277,7 +1687,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -1286,13 +1696,14 @@
       "title": "Multi-factor authentication management component.",
       "description": "Complete MFA management interface for enrolling, viewing, and deleting authentication factors. Supports TOTP authenticators, SMS, Email, Push notifications, and recovery codes.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
         "@radix-ui/react-dropdown-menu@2.1.1",
         "@radix-ui/react-label@2.1.7",
+        "@radix-ui/react-radio-group@1.2.0",
         "@radix-ui/react-slot@1.2.3",
         "@radix-ui/react-switch@1.1.0",
         "@radix-ui/react-tooltip@1.2.7",
@@ -1366,6 +1777,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/header.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/header.tsx"
@@ -1431,6 +1902,11 @@
           "target": "components/ui/link.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/otp-field.tsx",
           "type": "registry:component",
           "target": "components/ui/otp-field.tsx"
@@ -1439,6 +1915,11 @@
           "path": "src/components/ui/qr-code.tsx",
           "type": "registry:component",
           "target": "components/ui/qr-code.tsx"
+        },
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/ui/radio-group.tsx"
         },
         {
           "path": "src/components/ui/separator.tsx",
@@ -1496,6 +1977,11 @@
           "target": "hooks/shared/use-error-handler.ts"
         },
         {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
+        },
+        {
           "path": "src/hooks/shared/use-telemetry.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-telemetry.ts"
@@ -1569,6 +2055,11 @@
           "path": "src/types/i18n-types.ts",
           "type": "registry:component",
           "target": "types/i18n-types.ts"
+        },
+        {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
         },
         {
           "path": "src/types/my-account/user-mfa-management/factor-delete-modal-types.ts",
@@ -1611,9 +2102,19 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
         },
         {
           "path": "src/lib/constants/my-account/user-mfa-management/user-mfa-constants.ts",
@@ -1651,6 +2152,11 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
           "path": "src/assets/icons/apple-logo.tsx",
           "type": "registry:component",
           "target": "assets/icons/apple-logo.tsx"
@@ -1673,7 +2179,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -1682,16 +2188,22 @@
       "title": "Passkey management component.",
       "description": "A block component for user passkey management.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
+        "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
         "@radix-ui/react-dropdown-menu@2.1.1",
+        "@radix-ui/react-label@2.1.7",
+        "@radix-ui/react-radio-group@1.2.0",
         "@radix-ui/react-slot@1.2.3",
         "@radix-ui/react-switch@1.1.0",
         "@radix-ui/react-tooltip@1.2.7",
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
+        "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
@@ -1707,6 +2219,16 @@
           "target": "components/auth0/my-account/shared/user-passkey-management/passkey-action-modal.tsx"
         },
         {
+          "path": "src/components/auth0/shared/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copy-button.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/copyable-text-field.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copyable-text-field.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/form-actions.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/form-actions.tsx"
@@ -1715,6 +2237,66 @@
           "path": "src/components/auth0/shared/gate-keeper/gate-keeper.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
         },
         {
           "path": "src/components/auth0/shared/header.tsx",
@@ -1752,6 +2334,11 @@
           "target": "components/ui/card.tsx"
         },
         {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/checkbox.tsx"
+        },
+        {
           "path": "src/components/ui/dialog.tsx",
           "type": "registry:component",
           "target": "components/ui/dialog.tsx"
@@ -1762,9 +2349,44 @@
           "target": "components/ui/dropdown-menu.tsx"
         },
         {
+          "path": "src/components/ui/form.tsx",
+          "type": "registry:component",
+          "target": "components/ui/form.tsx"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:component",
+          "target": "components/ui/label.tsx"
+        },
+        {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/modal.tsx",
           "type": "registry:component",
           "target": "components/ui/modal.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
+        },
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/ui/radio-group.tsx"
+        },
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/separator.tsx"
         },
         {
           "path": "src/components/ui/spinner.tsx",
@@ -1775,6 +2397,11 @@
           "path": "src/components/ui/switch.tsx",
           "type": "registry:component",
           "target": "components/ui/switch.tsx"
+        },
+        {
+          "path": "src/components/ui/text-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/text-field.tsx"
         },
         {
           "path": "src/components/ui/tooltip.tsx",
@@ -1792,6 +2419,11 @@
           "target": "hooks/my-account/use-user-passkey.ts"
         },
         {
+          "path": "src/hooks/shared/use-copy-to-clipboard.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-copy-to-clipboard.ts"
+        },
+        {
           "path": "src/hooks/shared/use-core-client-initialization.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-core-client-initialization.ts"
@@ -1805,6 +2437,11 @@
           "path": "src/hooks/shared/use-error-handler.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-telemetry.ts",
@@ -1882,6 +2519,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-account/user-passkey-management/user-passkey-management-types.ts",
           "type": "registry:component",
           "target": "types/my-account/user-passkey-management/user-passkey-management-types.ts"
@@ -1907,6 +2549,21 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
+          "path": "src/lib/constants/form-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
           "path": "src/lib/constants/telemetry-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/telemetry-constants.ts"
@@ -1922,6 +2579,26 @@
           "target": "lib/utils/shared/css-detection.ts"
         },
         {
+          "path": "src/lib/utils/use-id-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-id-compat.ts"
+        },
+        {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -1934,7 +2611,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -1943,9 +2620,9 @@
       "title": "DomainTable container component.",
       "description": "A block component for domain table.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -1955,16 +2632,16 @@
         "@radix-ui/react-select@2.2.5",
         "@radix-ui/react-slot@1.2.3",
         "@radix-ui/react-switch@1.1.0",
-        "@radix-ui/react-tabs@1.1.12",
         "@radix-ui/react-tooltip@1.2.7",
         "@tanstack/react-table@8.21.3",
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -1986,6 +2663,16 @@
           "path": "src/components/auth0/my-organization/shared/domain-management/domain-delete/domain-delete-modal.tsx",
           "type": "registry:component",
           "target": "components/auth0/my-organization/shared/domain-management/domain-delete/domain-delete-modal.tsx"
+        },
+        {
+          "path": "src/components/auth0/my-organization/shared/domain-management/domain-discovery/domain-discovery-modal.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/my-organization/shared/domain-management/domain-discovery/domain-discovery-modal.tsx"
+        },
+        {
+          "path": "src/components/auth0/my-organization/shared/domain-management/domain-table/domain-discovery-switch.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/my-organization/shared/domain-management/domain-table/domain-discovery-switch.tsx"
         },
         {
           "path": "src/components/auth0/my-organization/shared/domain-management/domain-table/domain-table-actions-column.tsx",
@@ -2158,6 +2845,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/header.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/header.tsx"
@@ -2263,9 +3010,24 @@
           "target": "components/ui/link.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/modal.tsx",
           "type": "registry:component",
           "target": "components/ui/modal.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -2296,11 +3058,6 @@
           "path": "src/components/ui/table.tsx",
           "type": "registry:component",
           "target": "components/ui/table.tsx"
-        },
-        {
-          "path": "src/components/ui/tabs.tsx",
-          "type": "registry:component",
-          "target": "components/ui/tabs.tsx"
         },
         {
           "path": "src/components/ui/text-field.tsx",
@@ -2343,6 +3100,11 @@
           "target": "hooks/my-organization/shared/services/use-domain-table-service.ts"
         },
         {
+          "path": "src/hooks/my-organization/shared/services/use-idp-config-service.ts",
+          "type": "registry:component",
+          "target": "hooks/my-organization/shared/services/use-idp-config-service.ts"
+        },
+        {
           "path": "src/hooks/my-organization/use-domain-table.ts",
           "type": "registry:component",
           "target": "hooks/my-organization/use-domain-table.ts"
@@ -2376,6 +3138,11 @@
           "path": "src/hooks/shared/use-error-handler.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-permissions.ts",
@@ -2458,6 +3225,21 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/config/config-idp-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/config/config-idp-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/config/config-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/config/config-types.ts"
+        },
+        {
           "path": "src/types/my-organization/domain-management/domain-configure-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/domain-management/domain-configure-types.ts"
@@ -2471,6 +3253,11 @@
           "path": "src/types/my-organization/domain-management/domain-delete-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/domain-management/domain-delete-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/domain-management/domain-discovery-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/domain-management/domain-discovery-types.ts"
         },
         {
           "path": "src/types/my-organization/domain-management/domain-table-types.ts",
@@ -2538,6 +3325,11 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -2546,6 +3338,11 @@
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
         },
         {
           "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
@@ -2613,6 +3410,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -2625,7 +3437,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -2634,9 +3446,11 @@
       "title": "Organization details edit component.",
       "description": "A block component for organization details edit.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
+        "@radix-ui/react-checkbox@1.1.1",
+        "@radix-ui/react-dialog@1.1.14",
         "@radix-ui/react-label@2.1.7",
         "@radix-ui/react-popover@1.1.14",
         "@radix-ui/react-radio-group@1.2.0",
@@ -2649,6 +3463,7 @@
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
@@ -2685,6 +3500,16 @@
           "target": "components/auth0/my-organization/shared/organization-management/organization-details/third-party-access-details.tsx"
         },
         {
+          "path": "src/components/auth0/shared/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copy-button.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/copyable-text-field.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/copyable-text-field.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/form-actions.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/form-actions.tsx"
@@ -2693,6 +3518,66 @@
           "path": "src/components/auth0/shared/gate-keeper/gate-keeper.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
         },
         {
           "path": "src/components/auth0/shared/header.tsx",
@@ -2740,9 +3625,19 @@
           "target": "components/ui/card.tsx"
         },
         {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/checkbox.tsx"
+        },
+        {
           "path": "src/components/ui/color-picker.tsx",
           "type": "registry:component",
           "target": "components/ui/color-picker.tsx"
+        },
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/dialog.tsx"
         },
         {
           "path": "src/components/ui/form.tsx",
@@ -2760,9 +3655,29 @@
           "target": "components/ui/label.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
+          "path": "src/components/ui/modal.tsx",
+          "type": "registry:component",
+          "target": "components/ui/modal.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
           "path": "src/components/ui/popover.tsx",
           "type": "registry:component",
           "target": "components/ui/popover.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -2810,14 +3725,29 @@
           "target": "hooks/my-organization/shared/services/use-config-service.ts"
         },
         {
+          "path": "src/hooks/my-organization/shared/services/use-organization-delete-service.ts",
+          "type": "registry:component",
+          "target": "hooks/my-organization/shared/services/use-organization-delete-service.ts"
+        },
+        {
           "path": "src/hooks/my-organization/shared/services/use-organization-details-edit-service.ts",
           "type": "registry:component",
           "target": "hooks/my-organization/shared/services/use-organization-details-edit-service.ts"
         },
         {
+          "path": "src/hooks/my-organization/use-organization-delete.ts",
+          "type": "registry:component",
+          "target": "hooks/my-organization/use-organization-delete.ts"
+        },
+        {
           "path": "src/hooks/my-organization/use-organization-details-edit.ts",
           "type": "registry:component",
           "target": "hooks/my-organization/use-organization-details-edit.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-copy-to-clipboard.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-copy-to-clipboard.ts"
         },
         {
           "path": "src/hooks/shared/use-core-client-initialization.ts",
@@ -2833,6 +3763,11 @@
           "path": "src/hooks/shared/use-error-handler.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-permissions.ts",
@@ -2920,9 +3855,24 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-organization/config/config-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/config/config-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/domain-management/domain-table-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/domain-management/domain-table-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/organization-management/organization-delete-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/organization-management/organization-delete-types.ts"
         },
         {
           "path": "src/types/my-organization/organization-management/organization-details-edit-types.ts",
@@ -2955,9 +3905,24 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/my-organization/domain-management/domain-management-constants.ts"
         },
         {
           "path": "src/lib/constants/telemetry-constants.ts",
@@ -2968,6 +3933,11 @@
           "path": "src/lib/utils.ts",
           "type": "registry:component",
           "target": "lib/utils.ts"
+        },
+        {
+          "path": "src/lib/utils/my-organization/domain-management/domain-management-utils.ts",
+          "type": "registry:component",
+          "target": "lib/utils/my-organization/domain-management/domain-management-utils.ts"
         },
         {
           "path": "src/lib/utils/shared/css-detection.ts",
@@ -2990,6 +3960,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -3002,7 +3987,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -3011,9 +3996,9 @@
       "title": "Organization member detail component.",
       "description": "A block component for header.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -3029,10 +4014,11 @@
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -3236,6 +4222,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/middle-ellipsis-text.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/middle-ellipsis-text.tsx"
@@ -3329,6 +4375,21 @@
           "path": "src/components/ui/link.tsx",
           "type": "registry:component",
           "target": "components/ui/link.tsx"
+        },
+        {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -3436,6 +4497,11 @@
           "target": "hooks/shared/use-error-handler.ts"
         },
         {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
+        },
+        {
           "path": "src/hooks/shared/use-permissions.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-permissions.ts"
@@ -3511,6 +4577,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-organization/idp-management/sso-guided-setup/sso-guided-setup-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/idp-management/sso-guided-setup/sso-guided-setup-types.ts"
@@ -3581,6 +4652,11 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -3589,6 +4665,11 @@
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
         },
         {
           "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
@@ -3651,6 +4732,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -3663,7 +4759,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -3672,9 +4768,9 @@
       "title": "Organization member management component.",
       "description": "A block component for organization member management view.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -3691,10 +4787,11 @@
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -3923,6 +5020,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/header.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/header.tsx"
@@ -4036,6 +5193,21 @@
           "path": "src/components/ui/link.tsx",
           "type": "registry:component",
           "target": "components/ui/link.tsx"
+        },
+        {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -4153,6 +5325,11 @@
           "target": "hooks/shared/use-error-handler.ts"
         },
         {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
+        },
+        {
           "path": "src/hooks/shared/use-permissions.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-permissions.ts"
@@ -4233,6 +5410,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-organization/idp-management/sso-guided-setup/sso-guided-setup-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/idp-management/sso-guided-setup/sso-guided-setup-types.ts"
@@ -4308,6 +5490,11 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -4316,6 +5503,11 @@
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
         },
         {
           "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
@@ -4383,6 +5575,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -4395,7 +5602,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -4404,9 +5611,9 @@
       "title": "SSO provider creation container component.",
       "description": "A block component for sso provider create.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -4422,12 +5629,13 @@
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "react-markdown@8.0.7",
         "remark-gfm@3.0.1",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -4489,6 +5697,16 @@
           "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/common-configure-fields.tsx",
           "type": "registry:component",
           "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/common-configure-fields.tsx"
+        },
+        {
+          "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-defaults.ts",
+          "type": "registry:component",
+          "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-defaults.ts"
+        },
+        {
+          "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-fields.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/connection-access-fields.tsx"
         },
         {
           "path": "src/components/auth0/my-organization/shared/idp-management/sso-provider-create/provider-configure/google-apps-sso-configure-form.tsx",
@@ -4651,11 +5869,6 @@
           "target": "components/auth0/shared/copyable-text-field.tsx"
         },
         {
-          "path": "src/components/auth0/shared/data-pagination.tsx",
-          "type": "registry:component",
-          "target": "components/auth0/shared/data-pagination.tsx"
-        },
-        {
           "path": "src/components/auth0/shared/data-table.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/data-table.tsx"
@@ -4669,6 +5882,66 @@
           "path": "src/components/auth0/shared/gate-keeper/gate-keeper.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
         },
         {
           "path": "src/components/auth0/shared/header.tsx",
@@ -4689,11 +5962,6 @@
           "path": "src/components/auth0/shared/middle-ellipsis-text.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/middle-ellipsis-text.tsx"
-        },
-        {
-          "path": "src/components/auth0/shared/pagination.tsx",
-          "type": "registry:component",
-          "target": "components/auth0/shared/pagination.tsx"
         },
         {
           "path": "src/components/auth0/shared/permission-denied-tooltip.tsx",
@@ -4761,6 +6029,21 @@
           "target": "components/ui/checkbox.tsx"
         },
         {
+          "path": "src/components/ui/chip.tsx",
+          "type": "registry:component",
+          "target": "components/ui/chip.tsx"
+        },
+        {
+          "path": "src/components/ui/code-block.tsx",
+          "type": "registry:component",
+          "target": "components/ui/code-block.tsx"
+        },
+        {
+          "path": "src/components/ui/combobox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/combobox.tsx"
+        },
+        {
           "path": "src/components/ui/dialog.tsx",
           "type": "registry:component",
           "target": "components/ui/dialog.tsx"
@@ -4791,9 +6074,24 @@
           "target": "components/ui/link.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/markdown.tsx",
           "type": "registry:component",
           "target": "components/ui/markdown.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -4936,9 +6234,9 @@
           "target": "hooks/my-organization/use-sso-provider-create.ts"
         },
         {
-          "path": "src/hooks/shared/use-checkpoint-pagination.ts",
+          "path": "src/hooks/my-organization/use-sso-provider-test.ts",
           "type": "registry:component",
-          "target": "hooks/shared/use-checkpoint-pagination.ts"
+          "target": "hooks/my-organization/use-sso-provider-test.ts"
         },
         {
           "path": "src/hooks/shared/use-copy-to-clipboard.ts",
@@ -4961,9 +6259,19 @@
           "target": "hooks/shared/use-error-handler.ts"
         },
         {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
+        },
+        {
           "path": "src/hooks/shared/use-permissions.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-permissions.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-poll-until.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-poll-until.ts"
         },
         {
           "path": "src/hooks/shared/use-query-error-toast.ts",
@@ -5046,6 +6354,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-organization/config/config-idp-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/config/config-idp-types.ts"
@@ -5056,24 +6369,9 @@
           "target": "types/my-organization/config/config-types.ts"
         },
         {
-          "path": "src/types/my-organization/domain-management/domain-create-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/domain-management/domain-create-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/domain-management/domain-delete-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/domain-management/domain-delete-types.ts"
-        },
-        {
           "path": "src/types/my-organization/domain-management/domain-table-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/domain-management/domain-table-types.ts"
-        },
-        {
-          "path": "src/types/my-organization/domain-management/domain-verify-types.ts",
-          "type": "registry:component",
-          "target": "types/my-organization/domain-management/domain-verify-types.ts"
         },
         {
           "path": "src/types/my-organization/idp-management/sso-domain/sso-domain-tab-types.ts",
@@ -5181,6 +6479,11 @@
           "target": "lib/constants/form-constants.ts"
         },
         {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
           "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/my-organization/domain-management/domain-management-constants.ts"
@@ -5241,6 +6544,16 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
           "path": "src/assets/icons/entraid-logo.tsx",
           "type": "registry:component",
           "target": "assets/icons/entraid-logo.tsx"
@@ -5288,7 +6601,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -5297,9 +6610,9 @@
       "title": "SSO provider edit container component.",
       "description": "A block component for sso provider edit.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -5315,12 +6628,13 @@
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "react-markdown@8.0.7",
         "remark-gfm@3.0.1",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -5684,6 +6998,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/header.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/header.tsx"
@@ -5814,6 +7188,11 @@
           "target": "components/ui/link.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/markdown.tsx",
           "type": "registry:component",
           "target": "components/ui/markdown.tsx"
@@ -5822,6 +7201,16 @@
           "path": "src/components/ui/modal.tsx",
           "type": "registry:component",
           "target": "components/ui/modal.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -6009,6 +7398,11 @@
           "target": "hooks/shared/use-error-handler.ts"
         },
         {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
+        },
+        {
           "path": "src/hooks/shared/use-permissions.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-permissions.ts"
@@ -6099,6 +7493,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-organization/config/config-idp-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/config/config-idp-types.ts"
@@ -6154,6 +7553,16 @@
           "target": "types/my-organization/idp-management/sso-provider/sso-provider-tab-types.ts"
         },
         {
+          "path": "src/types/my-organization/idp-management/sso-provider/sso-provider-test-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/idp-management/sso-provider/sso-provider-test-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/idp-management/sso-provisioning/google-workspace-provisioning-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/idp-management/sso-provisioning/google-workspace-provisioning-types.ts"
+        },
+        {
           "path": "src/types/my-organization/idp-management/sso-provisioning/provisioning-manage-token-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/idp-management/sso-provisioning/provisioning-manage-token-types.ts"
@@ -6167,6 +7576,11 @@
           "path": "src/types/my-organization/idp-management/sso-provisioning/sso-provisioning-tab-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/idp-management/sso-provisioning/sso-provisioning-tab-types.ts"
+        },
+        {
+          "path": "src/types/my-organization/organization-management/organization-delete-types.ts",
+          "type": "registry:component",
+          "target": "types/my-organization/organization-management/organization-delete-types.ts"
         },
         {
           "path": "src/types/my-organization/organization-management/organization-details-edit-types.ts",
@@ -6199,6 +7613,11 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -6209,14 +7628,19 @@
           "target": "lib/constants/form-constants.ts"
         },
         {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/my-organization/domain-management/domain-management-constants.ts"
+        },
+        {
           "path": "src/lib/constants/my-organization/idp-management/idp-management-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/my-organization/idp-management/idp-management-constants.ts"
-        },
-        {
-          "path": "src/lib/constants/shared/constants.ts",
-          "type": "registry:component",
-          "target": "lib/constants/shared/constants.ts"
         },
         {
           "path": "src/lib/constants/telemetry-constants.ts",
@@ -6237,6 +7661,21 @@
           "path": "src/lib/utils/my-organization/domain-management/domain-management-utils.ts",
           "type": "registry:component",
           "target": "lib/utils/my-organization/domain-management/domain-management-utils.ts"
+        },
+        {
+          "path": "src/lib/utils/my-organization/idp-management/google-workspace-provisioning-utils.ts",
+          "type": "registry:component",
+          "target": "lib/utils/my-organization/idp-management/google-workspace-provisioning-utils.ts"
+        },
+        {
+          "path": "src/lib/utils/my-organization/idp-management/idp-management-utils.ts",
+          "type": "registry:component",
+          "target": "lib/utils/my-organization/idp-management/idp-management-utils.ts"
+        },
+        {
+          "path": "src/lib/utils/my-organization/idp-management/sso-provider-test-utils.ts",
+          "type": "registry:component",
+          "target": "lib/utils/my-organization/idp-management/sso-provider-test-utils.ts"
         },
         {
           "path": "src/lib/utils/shared/css-detection.ts",
@@ -6262,6 +7701,16 @@
           "path": "src/lib/utils/use-id-compat.ts",
           "type": "registry:component",
           "target": "lib/utils/use-id-compat.ts"
+        },
+        {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
         },
         {
           "path": "src/assets/icons/entraid-logo.tsx",
@@ -6311,7 +7760,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     },
     {
@@ -6320,9 +7769,9 @@
       "title": "SSO provider table container component.",
       "description": "A block component for sso provider table.",
       "dependencies": [
-        "@auth0/universal-components-core@3.7.0",
-        "@auth0/auth0-react@2.15.1",
-        "@hookform/resolvers@5.1.0",
+        "@auth0/universal-components-core@3.9.0",
+        "@auth0/auth0-react@2.30.0",
+        "@hookform/resolvers@5.2.2",
         "@radix-ui/react-accordion@1.2.0",
         "@radix-ui/react-checkbox@1.1.1",
         "@radix-ui/react-dialog@1.1.14",
@@ -6332,16 +7781,16 @@
         "@radix-ui/react-select@2.2.5",
         "@radix-ui/react-slot@1.2.3",
         "@radix-ui/react-switch@1.1.0",
-        "@radix-ui/react-tabs@1.1.12",
         "@radix-ui/react-tooltip@1.2.7",
         "@tanstack/react-table@8.21.3",
         "class-variance-authority@0.7.1",
         "clsx@2.1.1",
         "lucide-react@1.16.0",
+        "qrcode@1.5.4",
         "react-hook-form@7.57.0",
         "sonner@2.0.5",
         "tailwind-merge@3.3.0",
-        "zod@3.25.56"
+        "zod@4.6.6"
       ],
       "files": [
         {
@@ -6525,6 +7974,66 @@
           "target": "components/auth0/shared/gate-keeper/gate-keeper.tsx"
         },
         {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/authenticators-list.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/confirm-step.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/enrollment-steps.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-content.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/mfa-step-up-dialog.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/otp-code-form.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/push-challenge.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/action-row.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/authenticator-card.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/dialog-elements.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/shared/status-message.tsx"
+        },
+        {
+          "path": "src/components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx",
+          "type": "registry:component",
+          "target": "components/auth0/shared/gate-keeper/mfa-step-up/verify-form.tsx"
+        },
+        {
           "path": "src/components/auth0/shared/header.tsx",
           "type": "registry:component",
           "target": "components/auth0/shared/header.tsx"
@@ -6620,9 +8129,24 @@
           "target": "components/ui/link.tsx"
         },
         {
+          "path": "src/components/ui/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        },
+        {
           "path": "src/components/ui/modal.tsx",
           "type": "registry:component",
           "target": "components/ui/modal.tsx"
+        },
+        {
+          "path": "src/components/ui/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/ui/otp-field.tsx"
+        },
+        {
+          "path": "src/components/ui/qr-code.tsx",
+          "type": "registry:component",
+          "target": "components/ui/qr-code.tsx"
         },
         {
           "path": "src/components/ui/radio-group.tsx",
@@ -6653,11 +8177,6 @@
           "path": "src/components/ui/table.tsx",
           "type": "registry:component",
           "target": "components/ui/table.tsx"
-        },
-        {
-          "path": "src/components/ui/tabs.tsx",
-          "type": "registry:component",
-          "target": "components/ui/tabs.tsx"
         },
         {
           "path": "src/components/ui/text-field.tsx",
@@ -6733,6 +8252,11 @@
           "path": "src/hooks/shared/use-error-handler.ts",
           "type": "registry:component",
           "target": "hooks/shared/use-error-handler.ts"
+        },
+        {
+          "path": "src/hooks/shared/use-mfa-step-up.ts",
+          "type": "registry:component",
+          "target": "hooks/shared/use-mfa-step-up.ts"
         },
         {
           "path": "src/hooks/shared/use-permissions.ts",
@@ -6815,6 +8339,11 @@
           "target": "types/i18n-types.ts"
         },
         {
+          "path": "src/types/mfa-step-up-types.ts",
+          "type": "registry:component",
+          "target": "types/mfa-step-up-types.ts"
+        },
+        {
           "path": "src/types/my-organization/config/config-idp-types.ts",
           "type": "registry:component",
           "target": "types/my-organization/config/config-idp-types.ts"
@@ -6890,6 +8419,11 @@
           "target": "types/toast-types.ts"
         },
         {
+          "path": "src/types/use-poll-until-types.ts",
+          "type": "registry:component",
+          "target": "types/use-poll-until-types.ts"
+        },
+        {
           "path": "src/lib/constants/common-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/common-constants.ts"
@@ -6898,6 +8432,11 @@
           "path": "src/lib/constants/form-constants.ts",
           "type": "registry:component",
           "target": "lib/constants/form-constants.ts"
+        },
+        {
+          "path": "src/lib/constants/mfa-step-up-constants.ts",
+          "type": "registry:component",
+          "target": "lib/constants/mfa-step-up-constants.ts"
         },
         {
           "path": "src/lib/constants/my-organization/domain-management/domain-management-constants.ts",
@@ -6960,6 +8499,21 @@
           "target": "lib/utils/use-id-compat.ts"
         },
         {
+          "path": "src/lib/utils/use-sync-external-store-compat.ts",
+          "type": "registry:component",
+          "target": "lib/utils/use-sync-external-store-compat.ts"
+        },
+        {
+          "path": "src/assets/icons/apple-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/apple-logo.tsx"
+        },
+        {
+          "path": "src/assets/icons/google-logo.tsx",
+          "type": "registry:component",
+          "target": "assets/icons/google-logo.tsx"
+        },
+        {
           "path": "src/styles/globals.css",
           "type": "registry:component",
           "target": "styles/globals.css"
@@ -6972,7 +8526,7 @@
       ],
       "meta": {
         "framework": "react",
-        "coreVersion": "3.7.0"
+        "coreVersion": "3.9.0"
       }
     }
   ]
