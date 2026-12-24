@@ -596,12 +596,21 @@ async function generateBlockItem(blockFilePath) {
   // Add @auth0/universal-components-core with version at the front
   dependencies.unshift(`@auth0/universal-components-core@${coreVersion}`);
 
+  // Packages without bundled types need their @types package to compile
+  const devDependencies = Array.from(npmDeps)
+    .filter((dep) => dependencies.some((d) => d.startsWith(`${dep}@`)))
+    .map((dep) => `@types/${dep.replace(/^@/, '').replace('/', '__')}`)
+    .filter((typesPkg) => allDeclaredDeps[typesPkg])
+    .map((typesPkg) => `${typesPkg}@${allDeclaredDeps[typesPkg].replace(/^[\^~]/, '')}`)
+    .sort();
+
   return {
     name: `react/${blockName}`,
     type: 'registry:block',
     title,
     description,
     dependencies,
+    ...(devDependencies.length > 0 && { devDependencies }),
     files,
     meta: {
       framework: 'react',

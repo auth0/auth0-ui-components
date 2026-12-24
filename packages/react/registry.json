@@ -31,6 +31,7 @@
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-account/organization-create.tsx",
@@ -517,6 +518,7 @@
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-account/organization-switcher.tsx",
@@ -933,6 +935,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-account/organization-table.tsx",
@@ -1715,6 +1718,7 @@
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-account/user-mfa-management.tsx",
@@ -2207,6 +2211,7 @@
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-account/user-passkey-management.tsx",
@@ -2643,6 +2648,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/domain-table.tsx",
@@ -3468,6 +3474,7 @@
         "sonner@2.0.5",
         "tailwind-merge@3.3.0"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/organization-details-edit.tsx",
@@ -4020,6 +4027,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/organization-member-detail.tsx",
@@ -4793,6 +4801,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/organization-member-management.tsx",
@@ -5637,6 +5646,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/sso-provider-create.tsx",
@@ -6636,6 +6646,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/sso-provider-edit.tsx",
@@ -7792,6 +7803,7 @@
         "tailwind-merge@3.3.0",
         "zod@4.6.6"
       ],
+      "devDependencies": ["@types/qrcode@1.5.5"],
       "files": [
         {
           "path": "src/components/auth0/my-organization/sso-provider-table.tsx",
