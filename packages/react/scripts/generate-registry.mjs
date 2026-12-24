@@ -584,24 +584,22 @@ async function generateBlockItem(blockFilePath) {
   ]);
 
   const allDeclaredDeps = getNpmDependencies();
-  const dependencies = Array.from(npmDeps)
-    .filter((dep) => !peerDeps.has(dep) && !buildTools.has(dep))
-    .map((dep) => {
-      if (!allDeclaredDeps[dep]) return dep;
-      const version = allDeclaredDeps[dep].replace(/^[\^~]/, '');
-      return `${dep}@${version}`;
-    })
-    .sort();
+  const withVersion = (dep) =>
+    allDeclaredDeps[dep] ? `${dep}@${allDeclaredDeps[dep].replace(/^[\^~]/, '')}` : dep;
+
+  const depNames = Array.from(npmDeps).filter(
+    (dep) => !peerDeps.has(dep) && !buildTools.has(dep),
+  );
+  const dependencies = depNames.map(withVersion).sort();
 
   // Add @auth0/universal-components-core with version at the front
   dependencies.unshift(`@auth0/universal-components-core@${coreVersion}`);
 
   // Packages without bundled types need their @types package to compile
-  const devDependencies = Array.from(npmDeps)
-    .filter((dep) => dependencies.some((d) => d.startsWith(`${dep}@`)))
+  const devDependencies = depNames
     .map((dep) => `@types/${dep.replace(/^@/, '').replace('/', '__')}`)
     .filter((typesPkg) => allDeclaredDeps[typesPkg])
-    .map((typesPkg) => `${typesPkg}@${allDeclaredDeps[typesPkg].replace(/^[\^~]/, '')}`)
+    .map(withVersion)
     .sort();
 
   return {
