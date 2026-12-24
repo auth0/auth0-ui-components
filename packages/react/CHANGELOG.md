@@ -1,5 +1,24 @@
 # Changelog
 
+## [v3.9.0](https://github.com/auth0/auth0-ui-components/tree/v3.9.0) (2026-12-24)
+
+[Full Changelog](https://github.com/auth0/auth0-ui-components/compare/v3.8.0...v3.9.0)
+
+**Features**
+
+- feat(core,react): upgrade zod to v4 [\#707](https://github.com/auth0/auth0-ui-components/pull/707) ([chakrihacker](https://github.com/chakrihacker))
+- feat(react): add change provider action to guided setup [\#722](https://github.com/auth0/auth0-ui-components/pull/722) ([grandmaester](https://github.com/grandmaester))
+
+**Bug Fixes**
+
+- fix(react): give inline code chips their own text colour [\#706](https://github.com/auth0/auth0-ui-components/pull/706) ([harishsundar-okta](https://github.com/harishsundar-okta))
+- fix(core, react): use radio connection source in guided setup [\#711](https://github.com/auth0/auth0-ui-components/pull/711) ([grandmaester](https://github.com/grandmaester))
+- fix(core,react): fix otp label issue [\#715](https://github.com/auth0/auth0-ui-components/pull/715) ([NaveenChand755](https://github.com/NaveenChand755))
+
+**Deprecated**
+
+- feat(core,react): deprecate bundled fr and ja translations [\#719](https://github.com/auth0/auth0-ui-components/pull/719) ([chakrihacker](https://github.com/chakrihacker))
+
 ## [v3.8.0](https://github.com/auth0/auth0-ui-components/tree/v3.8.0) (2026-12-15)
 
 [Full Changelog](https://github.com/auth0/auth0-ui-components/compare/v3.7.0...v3.8.0)
